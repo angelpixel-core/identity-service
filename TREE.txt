@@ -1,0 +1,830 @@
+.
+├── .circleci
+│   └── config.yml
+├── .github
+│   ├── actions
+│   │   └── setup-environment
+│   │       └── action.yml
+│   └── workflows
+│       ├── cd.yml
+│       └── ci.yml
+├── .private
+│   └── PROMPT-1.txt
+├── .storybook
+│   ├── main.ts
+│   └── preview.ts
+├── bin
+│   └── identity
+├── deployments
+│   ├── helm
+│   │   └── identity-service
+│   │       ├── templates
+│   │       │   ├── _helpers.tpl
+│   │       │   ├── deployment.yaml
+│   │       │   ├── hpa.yaml
+│   │       │   ├── ingress.yaml
+│   │       │   ├── networkpolicy.yaml
+│   │       │   ├── poddisruptionbudget.yaml
+│   │       │   ├── secret-provider-class.yaml
+│   │       │   ├── service.yaml
+│   │       │   └── serviceaccount.yaml
+│   │       ├── Chart.yaml
+│   │       ├── values-local.yaml
+│   │       ├── values.schema.json
+│   │       └── values.yaml
+│   ├── ingress
+│   │   ├── ingress.yaml
+│   │   └── nginx.conf
+│   ├── tls
+│   │   ├── generate-local-certs.sh
+│   │   └── identity-tls-secret.yaml
+│   └── .DS_Store
+├── docs
+│   ├── adr
+│   │   ├── 0001-record-architecture-decisions.md
+│   │   ├── 0002-use-vertical-slice-and-hexagonal.md
+│   │   ├── 0003-multi-tenant-isolation-strategy.md
+│   │   ├── 0004-client-registry-authorization.md
+│   │   ├── 0005-postgresql-rls-strategy.md
+│   │   ├── 0006-oidc-session-flow.md
+│   │   ├── 0007-cloud-infrastructure-topology.md
+│   │   ├── 0008-import-ordering-and-path-aliases.md
+│   │   ├── 0009-root-tenant-and-platform-governance.md
+│   │   ├── 0010-tenant-policies-and-dynamic-onboarding.md
+│   │   └── 0011-webauthn-passkeys-and-kyc-verification.md
+│   ├── guides
+│   │   └── oidc-federation-credentials.md
+│   ├── showcase
+│   │   ├── .DS_Store
+│   │   ├── 01-identity-management.md
+│   │   ├── 02-client-registry.md
+│   │   ├── 03-rls-isolation.md
+│   │   ├── 04-oidc-server-sessions.md
+│   │   ├── 05-identity-federation.md
+│   │   ├── 06-cloud-infrastructure.md
+│   │   ├── 07-fintech-compliance.md
+│   │   ├── 08-distributed-observability.md
+│   │   ├── 09-enterprise-ui-portal.md
+│   │   ├── 10-tenant-policies-onboarding.md
+│   │   ├── 11-passkeys-and-kyc.md
+│   │   └── README.md
+│   ├── .DS_Store
+│   ├── ARCHITECTURE.md
+│   ├── PRD.md
+│   └── openapi.yaml
+├── infrastructure
+│   ├── local
+│   │   ├── floci
+│   │   ├── initdb.d
+│   │   │   ├── 001-create-user.sh
+│   │   │   ├── 002-create-databases.sh
+│   │   │   ├── 003-grant-permissions.sh
+│   │   │   ├── 004-enable-extensions.sh
+│   │   │   ├── 005-create-identity-schema.sql
+│   │   │   ├── 006-create-registered-clients.sql
+│   │   │   ├── 007-enable-postgresql-rls.sql
+│   │   │   ├── 008-create-federated-identities.sql
+│   │   │   ├── 009-extend-registered-clients-lifecycle.sql
+│   │   │   ├── 010-create-client-tenant-bindings.sql
+│   │   │   ├── 011-create-tenant-policies.sql
+│   │   │   ├── 012-add-users-phone.sql
+│   │   │   ├── 013-create-webauthn-credentials.sql
+│   │   │   ├── 014-create-user-kyc-verifications.sql
+│   │   │   └── 015-create-tenant-federated-providers.sql
+│   │   └── .DS_Store
+│   ├── terraform
+│   │   ├── environments
+│   │   │   └── local
+│   │   │       ├── .terraform.lock.hcl
+│   │   │       ├── main.tf
+│   │   │       ├── outputs.tf
+│   │   │       ├── providers.tf
+│   │   │       ├── terraform.tfvars.example
+│   │   │       └── variables.tf
+│   │   ├── modules
+│   │   │   ├── acr
+│   │   │   │   ├── main.tf
+│   │   │   │   ├── outputs.tf
+│   │   │   │   └── variables.tf
+│   │   │   ├── aks
+│   │   │   │   ├── main.tf
+│   │   │   │   ├── outputs.tf
+│   │   │   │   └── variables.tf
+│   │   │   ├── keyvault
+│   │   │   │   ├── main.tf
+│   │   │   │   ├── outputs.tf
+│   │   │   │   └── variables.tf
+│   │   │   ├── log_analytics
+│   │   │   │   ├── main.tf
+│   │   │   │   ├── outputs.tf
+│   │   │   │   └── variables.tf
+│   │   │   ├── postgres
+│   │   │   │   ├── main.tf
+│   │   │   │   ├── outputs.tf
+│   │   │   │   └── variables.tf
+│   │   │   └── storage
+│   │   │       ├── main.tf
+│   │   │       ├── outputs.tf
+│   │   │       └── variables.tf
+│   │   └── .DS_Store
+│   └── .DS_Store
+├── interfaces
+│   ├── http
+│   │   ├── client
+│   │   │   └── oauth2_m2m_client.ts
+│   │   ├── middlewares
+│   │   │   ├── auth_middleware.ts
+│   │   │   ├── client_authorization_middleware.ts
+│   │   │   ├── cross_tenant_guard.ts
+│   │   │   ├── require_root_admin.ts
+│   │   │   ├── security_audit_logger.ts
+│   │   │   ├── tenant_context_middleware.ts
+│   │   │   └── trace_context_middleware.ts
+│   │   ├── rest
+│   │   │   └── v1
+│   │   │       ├── audit
+│   │   │       │   └── audit_controller.ts
+│   │   │       ├── federation
+│   │   │       │   ├── federation_controller.ts
+│   │   │       │   └── schemas.ts
+│   │   │       ├── identity
+│   │   │       │   ├── controllers.ts
+│   │   │       │   ├── kyc_controller.ts
+│   │   │       │   ├── passkey_controller.ts
+│   │   │       │   ├── schemas.ts
+│   │   │       │   ├── tenant_federation_controller.ts
+│   │   │       │   ├── tenant_policy_controller.ts
+│   │   │       │   └── user_controller.ts
+│   │   │       ├── oauth2
+│   │   │       │   ├── authorize_controller.ts
+│   │   │       │   ├── client_bindings_controller.ts
+│   │   │       │   ├── client_controller.ts
+│   │   │       │   ├── schemas.ts
+│   │   │       │   ├── session_controller.ts
+│   │   │       │   └── token_controller.ts
+│   │   │       ├── oidc
+│   │   │       │   └── discovery_controller.ts
+│   │   │       ├── platform
+│   │   │       │   └── platform_controller.ts
+│   │   │       └── secrets
+│   │   │           └── secrets_controller.ts
+│   │   ├── .DS_Store
+│   │   └── server.ts
+│   ├── web
+│   │   └── client
+│   │       ├── contexts
+│   │       │   ├── auth
+│   │       │   │   └── ui
+│   │       │   │       ├── AuthPortal.stories.tsx
+│   │       │   │       ├── AuthPortalView.tsx
+│   │       │   │       ├── FederationPanel.tsx
+│   │       │   │       ├── OidcDiscoveryPanel.tsx
+│   │       │   │       └── PkceAndSessionsPanel.tsx
+│   │       │   ├── identity
+│   │       │   │   ├── data
+│   │       │   │   │   ├── api.ts
+│   │       │   │   │   └── queries.ts
+│   │       │   │   ├── domain
+│   │       │   │   │   └── types.ts
+│   │       │   │   └── ui
+│   │       │   │       └── components
+│   │       │   │           ├── KycVerificationPanel.tsx
+│   │       │   │           ├── PasskeysPanel.tsx
+│   │       │   │           ├── client_authorization_guard.stories.tsx
+│   │       │   │           ├── client_authorization_guard.tsx
+│   │       │   │           ├── login_form.tsx
+│   │       │   │           ├── register_form.stories.tsx
+│   │       │   │           ├── register_form.tsx
+│   │       │   │           ├── user_profile_card.stories.tsx
+│   │       │   │           └── user_profile_card.tsx
+│   │       │   ├── platform
+│   │       │   │   └── ui
+│   │       │   │       ├── AuditExplorerPanel.tsx
+│   │       │   │       ├── ClientBindingsPanel.tsx
+│   │       │   │       ├── PlatformConsole.stories.tsx
+│   │       │   │       ├── PlatformConsoleView.tsx
+│   │       │   │       ├── SecurityPosturePanel.tsx
+│   │       │   │       ├── SreObservabilityPanel.tsx
+│   │       │   │       ├── TenantPoliciesPanel.tsx
+│   │       │   │       └── VaultAndRotationPanel.tsx
+│   │       │   └── tenant
+│   │       │       └── ui
+│   │       │           ├── ClientRegistryPanel.tsx
+│   │       │           ├── M2mPlaygroundPanel.tsx
+│   │       │           ├── RlsAndCrossTenantLabPanel.tsx
+│   │       │           ├── TenantConsole.stories.tsx
+│   │       │           ├── TenantConsoleView.tsx
+│   │       │           ├── TenantFederatedProvidersPanel.tsx
+│   │       │           └── TenantPolicyPanel.tsx
+│   │       ├── design-system
+│   │       │   ├── components
+│   │       │   │   ├── M3Primitives.stories.tsx
+│   │       │   │   └── M3Primitives.tsx
+│   │       │   └── tokens.css
+│   │       ├── shared
+│   │       │   └── api_client.ts
+│   │       ├── shell
+│   │       │   └── BoundedShell.tsx
+│   │       ├── App.tsx
+│   │       ├── index.html
+│   │       ├── main.tsx
+│   │       └── styles.css
+│   └── .DS_Store
+├── scripts
+│   ├── dev
+│   │   ├── db-reset.ts
+│   │   ├── demo-m2m-client.ts
+│   │   └── tenant-rls.ts
+│   ├── infra
+│   │   ├── deploy-helm-rollout.sh
+│   │   ├── floci-proxy.mjs
+│   │   ├── test-cicd-pipeline.sh
+│   │   ├── test-helm-chart.sh
+│   │   ├── test-ingress-routing.sh
+│   │   └── test-terraform-floci.sh
+│   └── showcase
+│       └── capture-showcase.ts
+├── sdks
+│   ├── typescript
+│   │   ├── src
+│   │   │   ├── resources
+│   │   │   │   ├── README.md
+│   │   │   │   ├── auth_resource.ts
+│   │   │   │   ├── discovery_resource.ts
+│   │   │   │   ├── federation_resource.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   ├── oauth2_resource.ts
+│   │   │   │   └── users_resource.ts
+│   │   │   ├── types
+│   │   │   │   ├── README.md
+│   │   │   │   ├── auth.ts
+│   │   │   │   ├── common.ts
+│   │   │   │   ├── discovery.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   ├── oauth2.ts
+│   │   │   │   └── users.ts
+│   │   │   ├── README.md
+│   │   │   ├── auth.ts
+│   │   │   ├── client.ts
+│   │   │   ├── config.ts
+│   │   │   ├── errors.ts
+│   │   │   └── index.ts
+│   │   ├── tests
+│   │   │   ├── README.md
+│   │   │   ├── auth.test.ts
+│   │   │   ├── client.test.ts
+│   │   │   ├── discovery.test.ts
+│   │   │   ├── errors.test.ts
+│   │   │   ├── federation.test.ts
+│   │   │   ├── oauth2_auth_code.test.ts
+│   │   │   └── refresh_token.test.ts
+│   │   ├── .DS_Store
+│   │   ├── README.md
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── .DS_Store
+│   └── README.md
+├── src
+│   ├── contexts
+│   │   ├── identity
+│   │   │   ├── application
+│   │   │   │   ├── commands
+│   │   │   │   │   ├── authenticate_client_m2m
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── authenticate_passkey
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── delete_user
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── exchange_authorization_code
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   ├── dto.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── issue_authorization_code
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   ├── dto.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── link_or_provision_federated_user
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   ├── dto.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── login_user
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── manage_client_tenant_binding
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── manage_kyc_verification
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── process_federated_callback
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   ├── dto.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── register_client
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── register_passkey
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── register_tenant_federated_provider
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── register_user
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── remove_tenant_federated_provider
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── revoke_session
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── rotate_client_secret
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── rotate_refresh_token
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   ├── dto.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── update_client
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── update_user_profile
+│   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   └── upsert_tenant_policy
+│   │   │   │   │       └── handler.ts
+│   │   │   │   ├── dtos
+│   │   │   │   │   ├── client_validation
+│   │   │   │   │   │   └── dto.ts
+│   │   │   │   │   ├── oauth2_token
+│   │   │   │   │   │   └── dto.ts
+│   │   │   │   │   ├── register_user
+│   │   │   │   │   │   └── dto.ts
+│   │   │   │   │   └── user_profile
+│   │   │   │   │       └── dto.ts
+│   │   │   │   ├── ports
+│   │   │   │   │   ├── cache
+│   │   │   │   │   │   └── cache_provider.ts
+│   │   │   │   │   ├── database
+│   │   │   │   │   │   └── tenant_transaction_runner.ts
+│   │   │   │   │   ├── federation
+│   │   │   │   │   │   └── tenant_federated_providers_port.ts
+│   │   │   │   │   ├── kyc
+│   │   │   │   │   │   └── kyc_verification_port.ts
+│   │   │   │   │   ├── security
+│   │   │   │   │   │   ├── audit_logger.ts
+│   │   │   │   │   │   ├── hash_provider.ts
+│   │   │   │   │   │   ├── token_provider.ts
+│   │   │   │   │   │   └── webauthn_verifier_port.ts
+│   │   │   │   │   └── user
+│   │   │   │   │       └── repository.ts
+│   │   │   │   ├── queries
+│   │   │   │   │   ├── generate_federated_login_url
+│   │   │   │   │   │   ├── handler.ts
+│   │   │   │   │   │   └── query.ts
+│   │   │   │   │   ├── get_jwks
+│   │   │   │   │   │   ├── handler.ts
+│   │   │   │   │   │   └── query.ts
+│   │   │   │   │   ├── get_openid_configuration
+│   │   │   │   │   │   ├── handler.ts
+│   │   │   │   │   │   └── query.ts
+│   │   │   │   │   ├── get_public_auth_config
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── get_tenant_policy
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── get_user_profile
+│   │   │   │   │   │   ├── handler.ts
+│   │   │   │   │   │   └── query.ts
+│   │   │   │   │   ├── list_tenant_federated_providers
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── resolve_client_tenant_context
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   └── validate_client_origin
+│   │   │   │   │       ├── handler.ts
+│   │   │   │   │       └── query.ts
+│   │   │   │   ├── security
+│   │   │   │   │   └── audit_event_builder.ts
+│   │   │   │   └── services
+│   │   │   │       └── tenant_federated_provider_resolver.ts
+│   │   │   ├── domain
+│   │   │   │   ├── entities
+│   │   │   │   │   ├── authorization_code
+│   │   │   │   │   │   └── entity.ts
+│   │   │   │   │   ├── client_application
+│   │   │   │   │   │   └── aggregate.ts
+│   │   │   │   │   ├── client_tenant_binding
+│   │   │   │   │   │   └── entity.ts
+│   │   │   │   │   ├── federated_identity
+│   │   │   │   │   │   └── aggregate.ts
+│   │   │   │   │   ├── kyc_verification
+│   │   │   │   │   │   └── entity.ts
+│   │   │   │   │   ├── refresh_session
+│   │   │   │   │   │   └── aggregate.ts
+│   │   │   │   │   ├── tenant_federated_provider
+│   │   │   │   │   │   └── entity.ts
+│   │   │   │   │   ├── tenant_policy
+│   │   │   │   │   │   └── entity.ts
+│   │   │   │   │   ├── user
+│   │   │   │   │   │   └── aggregate.ts
+│   │   │   │   │   └── webauthn_credential
+│   │   │   │   │       └── entity.ts
+│   │   │   │   ├── exceptions
+│   │   │   │   │   ├── oauth2
+│   │   │   │   │   │   └── error.ts
+│   │   │   │   │   ├── security
+│   │   │   │   │   │   └── error.ts
+│   │   │   │   │   └── user
+│   │   │   │   │       └── error.ts
+│   │   │   │   ├── ports
+│   │   │   │   │   ├── crypto
+│   │   │   │   │   │   └── asymmetric_key_provider_port.ts
+│   │   │   │   │   ├── repositories
+│   │   │   │   │   │   ├── federated_identity_repository_port.ts
+│   │   │   │   │   │   ├── refresh_session_repository_port.ts
+│   │   │   │   │   │   └── tenant_federated_provider_repository_port.ts
+│   │   │   │   │   ├── security
+│   │   │   │   │   │   └── secret_cipher_port.ts
+│   │   │   │   │   ├── authorization_code_repository_port.ts
+│   │   │   │   │   ├── client_application_repository_port.ts
+│   │   │   │   │   ├── client_tenant_binding_repository_port.ts
+│   │   │   │   │   ├── external_identity_provider_port.ts
+│   │   │   │   │   ├── tenant_policy_repository_port.ts
+│   │   │   │   │   ├── user_kyc_verification_repository_port.ts
+│   │   │   │   │   └── webauthn_credential_repository_port.ts
+│   │   │   │   ├── security
+│   │   │   │   │   └── audit_sanitizer.ts
+│   │   │   │   ├── services
+│   │   │   │   │   └── pkce_validator.ts
+│   │   │   │   └── value_objects
+│   │   │   │       ├── client_id
+│   │   │   │       │   └── value.ts
+│   │   │   │       ├── client_secret
+│   │   │   │       │   └── value.ts
+│   │   │   │       ├── crypto
+│   │   │   │       │   ├── json_web_key.ts
+│   │   │   │       │   └── key_id.ts
+│   │   │   │       ├── email
+│   │   │   │       │   └── value.ts
+│   │   │   │       ├── grant_type
+│   │   │   │       │   └── value.ts
+│   │   │   │       ├── origin_domain
+│   │   │   │       │   └── value.ts
+│   │   │   │       ├── phone_number
+│   │   │   │       │   └── value.ts
+│   │   │   │       ├── scope
+│   │   │   │       │   └── value.ts
+│   │   │   │       ├── tenant_id
+│   │   │   │       │   └── value.ts
+│   │   │   │       └── tenant_session_context
+│   │   │   │           └── value.ts
+│   │   │   └── infrastructure
+│   │   │       ├── cache
+│   │   │       │   └── memory_cache_adapter.ts
+│   │   │       ├── federation
+│   │   │       │   ├── federation_state_manager.ts
+│   │   │       │   ├── generic_oidc_adapter.ts
+│   │   │       │   ├── google_oidc_adapter.ts
+│   │   │       │   ├── jwks_token_verifier.ts
+│   │   │       │   └── microsoft_entra_adapter.ts
+│   │   │       ├── kyc
+│   │   │       │   └── deterministic_kyc_adapter.ts
+│   │   │       ├── logging
+│   │   │       │   ├── console_security_audit_logger.ts
+│   │   │       │   └── memory_security_audit_logger.ts
+│   │   │       ├── persistence
+│   │   │       │   ├── database
+│   │   │       │   │   ├── dynamic_postgres_pool_manager.ts
+│   │   │       │   │   ├── postgres_ssl_config.ts
+│   │   │       │   │   └── tenant_aware_transaction_runner.ts
+│   │   │       │   ├── mappers
+│   │   │       │   │   ├── federated_identity
+│   │   │       │   │   │   └── mapper.ts
+│   │   │       │   │   └── user
+│   │   │       │   │       └── mapper.ts
+│   │   │       │   ├── models
+│   │   │       │   │   ├── federated_identity
+│   │   │       │   │   │   └── model.ts
+│   │   │       │   │   └── user
+│   │   │       │   │       └── model.ts
+│   │   │       │   └── repositories
+│   │   │       │       ├── authorization_code
+│   │   │       │       │   └── in_memory_repository.ts
+│   │   │       │       ├── client_application
+│   │   │       │       │   ├── in_memory_client_repository.ts
+│   │   │       │       │   └── postgres_client_repository.ts
+│   │   │       │       ├── client_tenant_binding
+│   │   │       │       │   ├── in_memory_client_tenant_binding_repository.ts
+│   │   │       │       │   └── postgres_client_tenant_binding_repository.ts
+│   │   │       │       ├── federated_identity
+│   │   │       │       │   ├── in_memory_federated_identity_repository.ts
+│   │   │       │       │   └── postgres_federated_identity_repository.ts
+│   │   │       │       ├── kyc
+│   │   │       │       │   ├── in_memory_user_kyc_verification_repository.ts
+│   │   │       │       │   └── postgres_user_kyc_verification_repository.ts
+│   │   │       │       ├── refresh_session
+│   │   │       │       │   └── in_memory_repository.ts
+│   │   │       │       ├── tenant_federated_provider
+│   │   │       │       │   ├── in_memory_repository.ts
+│   │   │       │       │   └── postgres_repository.ts
+│   │   │       │       ├── tenant_policy
+│   │   │       │       │   ├── in_memory_tenant_policy_repository.ts
+│   │   │       │       │   └── postgres_tenant_policy_repository.ts
+│   │   │       │       ├── user
+│   │   │       │       │   └── repository.ts
+│   │   │       │       └── webauthn
+│   │   │       │           ├── in_memory_webauthn_credential_repository.ts
+│   │   │       │           └── postgres_webauthn_credential_repository.ts
+│   │   │       └── security
+│   │   │           ├── aes_gcm_secret_cipher.ts
+│   │   │           ├── bcrypt_adapter.ts
+│   │   │           ├── jwt_adapter.ts
+│   │   │           ├── rsa_key_adapter.ts
+│   │   │           ├── secret_watcher_service.ts
+│   │   │           └── simplewebauthn_verifier_adapter.ts
+│   │   ├── shared
+│   │   │   ├── domain
+│   │   │   │   ├── exceptions
+│   │   │   │   │   └── domain_error.ts
+│   │   │   │   ├── health
+│   │   │   │   │   ├── dependency_probe.ts
+│   │   │   │   │   ├── health_check_port.ts
+│   │   │   │   │   ├── health_types.ts
+│   │   │   │   │   └── in_memory_health_adapter.ts
+│   │   │   │   ├── telemetry
+│   │   │   │   │   ├── in_memory_metrics_adapter.ts
+│   │   │   │   │   ├── metric_types.ts
+│   │   │   │   │   └── metrics_port.ts
+│   │   │   │   └── tracing
+│   │   │   │       └── trace_context.ts
+│   │   │   └── infrastructure
+│   │   │       ├── health
+│   │   │       │   └── probes
+│   │   │       │       ├── cache_probe.ts
+│   │   │       │       ├── keyvault_probe.ts
+│   │   │       │       └── postgres_probe.ts
+│   │   │       ├── telemetry
+│   │   │       │   ├── metrics_middleware.ts
+│   │   │       │   └── opentelemetry_metrics_adapter.ts
+│   │   │       └── tracing
+│   │   │           └── correlation_context_storage.ts
+│   │   └── .DS_Store
+│   └── .DS_Store
+├── tests
+│   ├── acceptance
+│   │   ├── features
+│   │   │   ├── client_credentials_grant.feature
+│   │   │   ├── client_lifecycle_and_rotation.feature
+│   │   │   ├── client_registry_validation.feature
+│   │   │   ├── client_tenant_bindings.feature
+│   │   │   ├── cross_tenant_zero_trust.feature
+│   │   │   ├── distributed_request_tracing.feature
+│   │   │   ├── dynamic_onboarding_validation.feature
+│   │   │   ├── external_oidc_connectors.feature
+│   │   │   ├── federated_account_linking.feature
+│   │   │   ├── generic_tenant_oidc_federation.feature
+│   │   │   ├── health_readiness_probes.feature
+│   │   │   ├── kyc_verification_and_jwt_claims.feature
+│   │   │   ├── oauth2_pkce_flow.feature
+│   │   │   ├── oidc_discovery.feature
+│   │   │   ├── opentelemetry_metrics.feature
+│   │   │   ├── per_tenant_federated_providers.feature
+│   │   │   ├── public_auth_config_contract.feature
+│   │   │   ├── refresh_token_rotation.feature
+│   │   │   ├── tenant_policy_management.feature
+│   │   │   ├── tenant_profile_read.feature
+│   │   │   ├── tenant_rls_isolation.feature
+│   │   │   ├── user_registration.feature
+│   │   │   ├── webauthn_passkey_authentication.feature
+│   │   │   └── webauthn_passkey_registration.feature
+│   │   ├── step_defs
+│   │   │   ├── test_client_credentials_grant_steps.ts
+│   │   │   ├── test_client_lifecycle_and_rotation_steps.ts
+│   │   │   ├── test_client_registry_validation_steps.ts
+│   │   │   ├── test_client_tenant_bindings_steps.ts
+│   │   │   ├── test_cross_tenant_zero_trust_steps.ts
+│   │   │   ├── test_distributed_request_tracing_steps.ts
+│   │   │   ├── test_dynamic_onboarding_validation_steps.ts
+│   │   │   ├── test_external_oidc_connectors_steps.ts
+│   │   │   ├── test_federated_account_linking_steps.ts
+│   │   │   ├── test_generic_tenant_oidc_federation_steps.ts
+│   │   │   ├── test_health_readiness_probes_steps.ts
+│   │   │   ├── test_kyc_verification_and_jwt_claims_steps.ts
+│   │   │   ├── test_oauth2_pkce_flow_steps.ts
+│   │   │   ├── test_oidc_discovery_steps.ts
+│   │   │   ├── test_opentelemetry_metrics_steps.ts
+│   │   │   ├── test_per_tenant_federated_providers_steps.ts
+│   │   │   ├── test_public_auth_config_contract_steps.ts
+│   │   │   ├── test_refresh_token_rotation_steps.ts
+│   │   │   ├── test_tenant_policy_management_steps.ts
+│   │   │   ├── test_tenant_profile_read_steps.ts
+│   │   │   ├── test_tenant_rls_isolation_steps.ts
+│   │   │   ├── test_user_registration_steps.ts
+│   │   │   ├── test_webauthn_passkey_authentication_steps.ts
+│   │   │   └── test_webauthn_passkey_registration_steps.ts
+│   │   └── .DS_Store
+│   ├── e2e
+│   │   ├── m2m
+│   │   │   └── client_credentials_flow.spec.ts
+│   │   ├── security
+│   │   │   └── tenant_rls_isolation.spec.ts
+│   │   ├── web
+│   │   │   ├── auth_portal_oidc_federation.spec.tsx
+│   │   │   ├── client_registry_origin.spec.tsx
+│   │   │   ├── m3_shell_and_route_guards.spec.tsx
+│   │   │   ├── platform_console.spec.tsx
+│   │   │   ├── register_form.spec.tsx
+│   │   │   ├── tenant_console.spec.tsx
+│   │   │   └── user_profile_card.spec.tsx
+│   │   └── .DS_Store
+│   ├── integration
+│   │   ├── identity
+│   │   │   ├── federation
+│   │   │   │   └── test_generic_tenant_oidc_api.ts
+│   │   │   ├── infrastructure
+│   │   │   │   └── federation
+│   │   │   │       ├── test_google_adapter.ts
+│   │   │   │       └── test_microsoft_entra_adapter.ts
+│   │   │   ├── interfaces
+│   │   │   │   ├── test_client_authorization_middleware.ts
+│   │   │   │   ├── test_dynamic_onboarding_api.ts
+│   │   │   │   ├── test_federation_api.ts
+│   │   │   │   ├── test_health_probes.ts
+│   │   │   │   ├── test_kyc_verification_api.ts
+│   │   │   │   ├── test_oauth2_auth_code_flow.ts
+│   │   │   │   ├── test_oauth2_token_m2m.ts
+│   │   │   │   ├── test_oidc_discovery_api.ts
+│   │   │   │   ├── test_passkey_authentication_api.ts
+│   │   │   │   ├── test_passkey_registration_api.ts
+│   │   │   │   ├── test_profile_api.ts
+│   │   │   │   ├── test_public_auth_config_api.ts
+│   │   │   │   ├── test_refresh_token_rotation.ts
+│   │   │   │   ├── test_register_api.ts
+│   │   │   │   ├── test_server_dependency_injection.ts
+│   │   │   │   ├── test_swagger_api_docs.ts
+│   │   │   │   ├── test_tenant_federated_providers_api.ts
+│   │   │   │   ├── test_tenant_policy_api.ts
+│   │   │   │   └── test_user_deletion_api.ts
+│   │   │   ├── oauth2
+│   │   │   │   ├── test_client_tenant_bindings_api.ts
+│   │   │   │   ├── test_clients_lifecycle_api.ts
+│   │   │   │   └── test_oauth2_clients_list_api.ts
+│   │   │   ├── repositories
+│   │   │   │   ├── test_federated_identity_repository.ts
+│   │   │   │   ├── test_postgres_client_repository.ts
+│   │   │   │   └── test_postgres_repository.ts
+│   │   │   ├── security
+│   │   │   │   ├── test_audit_events_api.ts
+│   │   │   │   ├── test_database_tls_hardening.ts
+│   │   │   │   ├── test_platform_posture_api.ts
+│   │   │   │   ├── test_secrets_rotation_api.ts
+│   │   │   │   ├── test_structured_audit_logging.ts
+│   │   │   │   └── test_zero_downtime_secret_rotation.ts
+│   │   │   └── tracing
+│   │   │       └── test_database_trace_propagation.ts
+│   │   ├── interfaces
+│   │   │   └── http
+│   │   │       ├── test_health_readiness_endpoints.ts
+│   │   │       └── test_metrics_endpoint.ts
+│   │   ├── security
+│   │   │   ├── test_cross_tenant_penetration.ts
+│   │   │   ├── test_rls_policies.ts
+│   │   │   ├── test_root_tenant_governance.ts
+│   │   │   └── test_tenant_aware_transaction_runner.ts
+│   │   └── .DS_Store
+│   ├── unit
+│   │   ├── identity
+│   │   │   ├── application
+│   │   │   │   ├── federation
+│   │   │   │   │   ├── test_federated_handlers.ts
+│   │   │   │   │   └── test_link_or_provision_handler.ts
+│   │   │   │   ├── oauth2
+│   │   │   │   │   ├── test_authenticate_client_m2m_handler.ts
+│   │   │   │   │   ├── test_exchange_authorization_code_handler.ts
+│   │   │   │   │   └── test_issue_authorization_code_handler.ts
+│   │   │   │   ├── oidc
+│   │   │   │   │   ├── test_get_jwks_handler.ts
+│   │   │   │   │   └── test_get_openid_configuration_handler.ts
+│   │   │   │   ├── security
+│   │   │   │   │   └── test_audit_event_builder.ts
+│   │   │   │   ├── session
+│   │   │   │   │   ├── test_revoke_session_handler.ts
+│   │   │   │   │   └── test_rotate_refresh_token_handler.ts
+│   │   │   │   ├── test_authenticate_passkey_handlers.ts
+│   │   │   │   ├── test_delete_user_handler.ts
+│   │   │   │   ├── test_get_public_auth_config_handler.ts
+│   │   │   │   ├── test_get_user_profile_handler.ts
+│   │   │   │   ├── test_kyc_handlers.ts
+│   │   │   │   ├── test_ports_contracts.ts
+│   │   │   │   ├── test_register_and_login_policy.ts
+│   │   │   │   ├── test_register_passkey_handlers.ts
+│   │   │   │   ├── test_register_user_handler.ts
+│   │   │   │   ├── test_update_user_profile_handler.ts
+│   │   │   │   └── test_validate_client_origin_handler.ts
+│   │   │   ├── domain
+│   │   │   │   ├── client_registry
+│   │   │   │   │   ├── test_client_application.ts
+│   │   │   │   │   ├── test_client_id.ts
+│   │   │   │   │   ├── test_client_secret.ts
+│   │   │   │   │   ├── test_grant_type_and_scope.ts
+│   │   │   │   │   └── test_origin_domain.ts
+│   │   │   │   ├── crypto
+│   │   │   │   │   ├── test_json_web_key.ts
+│   │   │   │   │   └── test_key_id.ts
+│   │   │   │   ├── federation
+│   │   │   │   │   └── test_federated_identity_aggregate.ts
+│   │   │   │   ├── oauth2
+│   │   │   │   │   ├── test_authorization_code_entity.ts
+│   │   │   │   │   └── test_pkce_validator.ts
+│   │   │   │   ├── security
+│   │   │   │   │   └── test_audit_sanitizer.ts
+│   │   │   │   ├── session
+│   │   │   │   │   └── test_refresh_session_aggregate.ts
+│   │   │   │   ├── test_client_lifecycle_and_rotation.ts
+│   │   │   │   ├── test_client_tenant_binding.ts
+│   │   │   │   ├── test_email.ts
+│   │   │   │   ├── test_phone_number.ts
+│   │   │   │   ├── test_root_tenant.ts
+│   │   │   │   ├── test_tenant_federated_provider.ts
+│   │   │   │   ├── test_tenant_id.ts
+│   │   │   │   ├── test_tenant_policy.ts
+│   │   │   │   ├── test_tenant_session_context.ts
+│   │   │   │   ├── test_user_aggregate.ts
+│   │   │   │   ├── test_user_kyc_verification.ts
+│   │   │   │   └── test_webauthn_credential.ts
+│   │   │   ├── infrastructure
+│   │   │   │   ├── database
+│   │   │   │   │   ├── test_dynamic_postgres_pool_manager.ts
+│   │   │   │   │   ├── test_postgres_ssl_config.ts
+│   │   │   │   │   └── test_tenant_aware_transaction_runner.ts
+│   │   │   │   ├── federation
+│   │   │   │   │   ├── test_federation_state_manager.ts
+│   │   │   │   │   ├── test_generic_oidc_adapter.ts
+│   │   │   │   │   ├── test_google_oidc_adapter.ts
+│   │   │   │   │   ├── test_jwks_token_verifier.ts
+│   │   │   │   │   └── test_microsoft_entra_adapter.ts
+│   │   │   │   ├── logging
+│   │   │   │   │   └── test_console_security_audit_logger.ts
+│   │   │   │   ├── mappers
+│   │   │   │   │   └── test_user_mapper.ts
+│   │   │   │   ├── repositories
+│   │   │   │   │   ├── test_in_memory_auth_code_repository.ts
+│   │   │   │   │   ├── test_in_memory_federated_identity_repository.ts
+│   │   │   │   │   ├── test_in_memory_refresh_session_repository.ts
+│   │   │   │   │   └── test_postgres_user_repository.ts
+│   │   │   │   ├── security
+│   │   │   │   │   ├── test_rsa_key_adapter.ts
+│   │   │   │   │   ├── test_rsa_key_rollover.ts
+│   │   │   │   │   └── test_secret_watcher_service.ts
+│   │   │   │   ├── test_bcrypt_adapter.ts
+│   │   │   │   ├── test_jwt_adapter.ts
+│   │   │   │   ├── test_memory_cache_adapter.ts
+│   │   │   │   └── test_memory_security_audit_logger.ts
+│   │   │   └── interfaces
+│   │   │       ├── test_auth_middleware.ts
+│   │   │       ├── test_cross_tenant_guard.ts
+│   │   │       ├── test_federation_controller.ts
+│   │   │       ├── test_oauth2_schemas.ts
+│   │   │       ├── test_session_controller.ts
+│   │   │       └── test_user_controller.ts
+│   │   ├── interfaces
+│   │   │   └── http
+│   │   │       └── middlewares
+│   │   │           └── test_trace_context_middleware.ts
+│   │   ├── shared
+│   │   │   ├── domain
+│   │   │   │   ├── health
+│   │   │   │   │   ├── test_health_types.ts
+│   │   │   │   │   └── test_in_memory_health_adapter.ts
+│   │   │   │   ├── telemetry
+│   │   │   │   │   ├── test_in_memory_metrics_adapter.ts
+│   │   │   │   │   └── test_metric_types.ts
+│   │   │   │   └── tracing
+│   │   │   │       └── test_trace_context.ts
+│   │   │   └── infrastructure
+│   │   │       ├── health
+│   │   │       │   ├── test_cache_probe.ts
+│   │   │       │   ├── test_keyvault_probe.ts
+│   │   │       │   └── test_postgres_probe.ts
+│   │   │       ├── telemetry
+│   │   │       │   ├── test_metrics_middleware.ts
+│   │   │       │   └── test_opentelemetry_metrics_adapter.ts
+│   │   │       └── tracing
+│   │   │           └── test_correlation_context_storage.ts
+│   │   ├── .DS_Store
+│   │   └── smoke.test.ts
+│   ├── .DS_Store
+│   └── setup.ts
+├── .DS_Store
+├── .dockerignore
+├── .env
+├── .env.example
+├── .gitignore
+├── .tool-versions
+├── Dockerfile
+├── Dockerfile.production
+├── README.md
+├── TREE.txt
+├── compose.yml
+├── jest.config.js
+├── package-lock.json
+├── package.json
+├── tsconfig.json
+└── vite.config.mts
+
+249 directories, 579 files

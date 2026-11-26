@@ -1,4 +1,4 @@
-import { OAuth2M2MClient } from '../interfaces/http/client/oauth2_m2m_client';
+import { OAuth2M2MClient } from '../../interfaces/http/client/oauth2_m2m_client';
 
 async function main(): Promise<void> {
   const baseUrl = process.env.IDP_BASE_URL || 'http://localhost:4000';

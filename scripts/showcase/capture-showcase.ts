@@ -2,7 +2,7 @@ import { chromium, Page } from 'playwright';
 import path from 'path';
 import fs from 'fs';
 
-const SCREENSHOT_DIR = path.resolve(__dirname, '../docs/showcase/assets/screenshots');
+const SCREENSHOT_DIR = path.resolve(__dirname, '../../docs/showcase/assets/screenshots');
 
 async function captureWithFocus(page: Page, selector: string, filename: string): Promise<void> {
   await page.evaluate((sel) => {

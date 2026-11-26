@@ -161,7 +161,7 @@ jobs:
             mkdir -p ~/.kube
             echo "${AKS_KUBECONFIG}" > ~/.kube/config
             chmod 600 ~/.kube/config
-            bash scripts/deploy-helm-rollout.sh \
+            bash scripts/infra/deploy-helm-rollout.sh \
               --release "${HELM_RELEASE_NAME}" \
               --namespace "${K8S_NAMESPACE}" \
               --registry "${ACR_LOGIN_SERVER}" \
@@ -169,7 +169,7 @@ jobs:
               --timeout 120s
           else
             echo "AKS_KUBECONFIG not configured; running deterministic dry-run rollout and rollback circuit breaker verification..."
-            bash scripts/deploy-helm-rollout.sh \
+            bash scripts/infra/deploy-helm-rollout.sh \
               --release "${HELM_RELEASE_NAME}" \
               --namespace "${K8S_NAMESPACE}" \
               --registry "${ACR_LOGIN_SERVER}" \

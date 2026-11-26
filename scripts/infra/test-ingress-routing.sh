@@ -12,7 +12,7 @@ YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CERTS_DIR="${ROOT_DIR}/deployments/tls/certs"
 CA_CRT="${CERTS_DIR}/auth-ca.crt"
 DOMAIN="auth.angelpixel.local"

@@ -662,7 +662,7 @@ async function handleTenantDomain(action, flags, rawJson) {
   const { spawnSync } = await import('child_process');
   const path = await import('path');
   const { fileURLToPath } = await import('url');
-  const scriptPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/tenant-rls.ts');
+  const scriptPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/dev/tenant-rls.ts');
 
   const args = [scriptPath, action];
 
@@ -1530,7 +1530,7 @@ async function handleOpsDomain(action, flags, baseUrl, rawJson) {
     const { spawnSync } = await import('child_process');
     const path = await import('path');
     const { fileURLToPath } = await import('url');
-    const scriptPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/db-reset.ts');
+    const scriptPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/dev/db-reset.ts');
 
     const args = [scriptPath];
     if (noSeeds) args.push('--no-seeds');

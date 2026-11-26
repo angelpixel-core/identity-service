@@ -123,7 +123,7 @@ export async function resetDatabase(options: ResetOptions = {}): Promise<void> {
     log(`${colors.green}✓ Schema 'public' purged and recreated (${schemaLatency}ms)${colors.reset}`);
 
     // 4. Execute DDL Migrations from infrastructure/local/initdb.d/
-    const initDir = path.resolve(__dirname, '../infrastructure/local/initdb.d');
+    const initDir = path.resolve(__dirname, '../../infrastructure/local/initdb.d');
     const ddlFiles = [
       '005-create-identity-schema.sql',
       '006-create-registered-clients.sql',

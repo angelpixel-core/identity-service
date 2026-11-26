@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const tlsDir = path.resolve(__dirname, '../infrastructure/local/floci/.tls');
+const tlsDir = path.resolve(__dirname, '../../infrastructure/local/floci/.tls');
 const certPath = process.env.FLOCI_TLS_CERT || path.join(tlsDir, 'floci-az.crt');
 const keyPath = process.env.FLOCI_TLS_KEY || path.join(tlsDir, 'floci-az.key');
 const targetHost = process.env.FLOCI_TARGET_HOST || 'localhost';
