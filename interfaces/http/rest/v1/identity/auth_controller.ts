@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_user/handler';
 import { LoginUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/login_user/handler';
 import { GetUserProfileQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_user_profile/handler';
+import { GetPublicAuthConfigQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_public_auth_config/handler';
 import { LoginUserSchema, RegisterUserSchema } from './schemas';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import {
@@ -17,7 +18,8 @@ export class AuthController {
   constructor(
     private readonly registerHandler: RegisterUserCommandHandler,
     private readonly getProfileHandler?: GetUserProfileQueryHandler,
-    private readonly loginHandler?: LoginUserCommandHandler
+    private readonly loginHandler?: LoginUserCommandHandler,
+    private readonly getPublicAuthConfigHandler?: GetPublicAuthConfigQueryHandler
   ) {}
 
   public register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -168,6 +170,62 @@ export class AuthController {
         res.status(404).json({ error: error.message });
         return;
       }
+      next(error);
+    }
+  };
+
+  public getAuthConfig = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!this.getPublicAuthConfigHandler) {
+        res.status(501).json({ error: 'Public auth config handler not configured' });
+        return;
+      }
+
+      const clientId = (req.query.client_id as string) || '';
+      const tenantId = (req.query.tenant_id as string) || undefined;
+      const domain = (req.query.domain as string) || undefined;
+      const redirectUri = (req.query.redirect_uri as string) || undefined;
+      const origin = (req.headers.origin as string) || undefined;
+
+      const { dto, etag } = await this.getPublicAuthConfigHandler.execute({
+        clientId,
+        tenantId,
+        domain,
+        redirectUri,
+        origin,
+        ip: req.ip,
+      });
+
+      const quotedEtag = `"${etag}"`;
+      res.setHeader('ETag', quotedEtag);
+      res.setHeader('Cache-Control', 'private, max-age=60');
+
+      const ifNoneMatch = req.headers['if-none-match'];
+      if (ifNoneMatch === quotedEtag || ifNoneMatch === etag) {
+        res.status(304).end();
+        return;
+      }
+
+      res.status(200).json(dto);
+    } catch (error) {
+      if (error instanceof OAuth2AuthenticationError) {
+        res.status(error.statusCode).json({
+          error: error.errorCode,
+          error_description: error.errorDescription,
+          message: error.errorDescription,
+        });
+        return;
+      }
+
+      if (error instanceof DomainValidationError) {
+        const status = (error as Error & { statusCode?: number }).statusCode ?? 400;
+        res.status(status).json({
+          error: status === 404 ? 'not_found' : status === 409 ? 'conflict' : 'validation_error',
+          message: error.message,
+        });
+        return;
+      }
+
       next(error);
     }
   };

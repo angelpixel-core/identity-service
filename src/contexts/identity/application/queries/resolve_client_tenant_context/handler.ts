@@ -1,5 +1,5 @@
-import { ClientTenantBindingRepositoryPort } from '../../../domain/ports/client_tenant_binding_repository_port';
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/client_application_repository_port';
+import { ClientTenantBindingRepositoryPort } from '../../../domain/ports/repositories/client_tenant_binding_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { ClientTenantBinding } from '../../../domain/entities/client_tenant_binding/entity';
@@ -164,5 +164,34 @@ export class ResolveClientTenantContextQueryHandler {
       allowedRedirectUris: binding.getAllowedRedirectUris(),
       allowedCorsOrigins: binding.getAllowedCorsOrigins().map((o) => o.getValue()),
     };
+  }
+
+  /**
+   * Resuelve el contexto solo cuando existen parámetros explícitos (tenantId/domain)
+   * o bindings registrados para el clientId; en caso contrario retorna null.
+   */
+  public async resolveIfBoundOrExplicit(
+    query: ResolveClientTenantContextQuery
+  ): Promise<ResolvedClientTenantContextDTO | null> {
+    const hasExplicitTenant = Boolean(query.tenantId && query.tenantId.trim());
+    const hasExplicitDomain = Boolean(query.domain && query.domain.trim());
+
+    let hasBindings = false;
+    if (!hasExplicitTenant && !hasExplicitDomain && query.clientId && query.clientId.trim()) {
+      try {
+        const existingBindings = await this.bindingRepository.findByClientId(
+          ClientId.create(query.clientId)
+        );
+        hasBindings = existingBindings.length > 0;
+      } catch {
+        hasBindings = false;
+      }
+    }
+
+    if (!hasExplicitTenant && !hasExplicitDomain && !hasBindings) {
+      return null;
+    }
+
+    return this.execute(query);
   }
 }

@@ -3,7 +3,7 @@ import {
   KycStatus,
   UserKycVerification,
 } from '../../../../domain/entities/kyc_verification/entity';
-import { UserKycVerificationRepositoryPort } from '../../../../domain/ports/user_kyc_verification_repository_port';
+import { UserKycVerificationRepositoryPort } from '../../../../domain/ports/repositories/user_kyc_verification_repository_port';
 import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
 import { DatabaseClient } from '../user/repository';
 

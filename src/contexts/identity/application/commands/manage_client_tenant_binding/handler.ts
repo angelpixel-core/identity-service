@@ -3,8 +3,8 @@ import {
   ClientTenantBinding,
   normalizeCustomDomain,
 } from '../../../domain/entities/client_tenant_binding/entity';
-import { ClientTenantBindingRepositoryPort } from '../../../domain/ports/client_tenant_binding_repository_port';
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/client_application_repository_port';
+import { ClientTenantBindingRepositoryPort } from '../../../domain/ports/repositories/client_tenant_binding_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';

@@ -4,7 +4,7 @@ import { TenantPolicy } from '../../../../src/contexts/identity/domain/entities/
 import { Email } from '../../../../src/contexts/identity/domain/value_objects/email/value';
 import { TenantId } from '../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { UserRepositoryPort } from '../../../../src/contexts/identity/application/ports/user/repository';
+import { UserRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
 import { InMemoryWebAuthnCredentialRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/webauthn/in_memory_webauthn_credential_repository';
 import { InMemoryTenantPolicyRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
 import { InMemoryRefreshSessionRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';

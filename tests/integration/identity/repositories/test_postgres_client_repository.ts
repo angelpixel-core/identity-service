@@ -1,7 +1,7 @@
 import { ClientApplication } from '../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 import { ClientId } from '../../../../src/contexts/identity/domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { ClientApplicationRepositoryPort } from '../../../../src/contexts/identity/domain/ports/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
 import { PostgresClientApplicationRepository, DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/postgres_client_repository';
 
 describe('Infrastructure Persistence: PostgresClientApplicationRepository', () => {

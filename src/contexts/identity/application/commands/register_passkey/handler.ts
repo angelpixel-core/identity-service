@@ -1,8 +1,8 @@
 import { randomUUID } from 'crypto';
 import { WebAuthnCredential } from '../../../domain/entities/webauthn_credential/entity';
-import { WebAuthnCredentialRepositoryPort } from '../../../domain/ports/webauthn_credential_repository_port';
+import { WebAuthnCredentialRepositoryPort } from '../../../domain/ports/repositories/webauthn_credential_repository_port';
 import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';

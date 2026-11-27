@@ -19,11 +19,13 @@ import { UpdateUserProfileCommandHandler } from '../../src/contexts/identity/app
 import { DeleteUserCommandHandler } from '../../src/contexts/identity/application/commands/delete_user/handler';
 import { GetUserProfileQueryHandler } from '../../src/contexts/identity/application/queries/get_user_profile/handler';
 import { ValidateClientOriginQueryHandler } from '../../src/contexts/identity/application/queries/validate_client_origin/handler';
+import { ListClientsQueryHandler } from '../../src/contexts/identity/application/queries/list_clients/handler';
+import { ListClientTenantBindingsQueryHandler } from '../../src/contexts/identity/application/queries/list_client_tenant_bindings/handler';
 import { AuthenticateClientM2MCommandHandler } from '../../src/contexts/identity/application/commands/authenticate_client_m2m/handler';
 import { RegisterClientCommandHandler } from '../../src/contexts/identity/application/commands/register_client/handler';
 import { UpdateClientCommandHandler } from '../../src/contexts/identity/application/commands/update_client/handler';
 import { RotateClientSecretCommandHandler } from '../../src/contexts/identity/application/commands/rotate_client_secret/handler';
-import { UserRepositoryPort } from '../../src/contexts/identity/application/ports/user/repository';
+import { UserRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/user_repository_port';
 import { HashProviderPort } from '../../src/contexts/identity/application/ports/security/hash_provider';
 import { TokenProviderPort } from '../../src/contexts/identity/application/ports/security/token_provider';
 import { SecurityAuditLoggerPort } from '../../src/contexts/identity/application/ports/security/audit_logger';
@@ -34,9 +36,8 @@ import { InMemorySecurityAuditLogger } from '../../src/contexts/identity/infrast
 import { ConsoleSecurityAuditLogger } from '../../src/contexts/identity/infrastructure/logging/console_security_audit_logger';
 import { MemoryCacheAdapter } from '../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
 import { PostgresUserRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
-import { User } from '../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { InMemoryUserRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/user/in_memory_user_repository';
+import { createDevFederationHttpClient } from '../../src/contexts/identity/infrastructure/federation/dev_federation_http_client';
 import { MetricsPort } from '../../src/contexts/shared/domain/telemetry/metrics_port';
 import { HealthCheckPort } from '../../src/contexts/shared/domain/health/health_check_port';
 import { OpenTelemetryMetricsAdapter } from '../../src/contexts/shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
@@ -45,12 +46,12 @@ import { createMetricsMiddleware } from '../../src/contexts/shared/infrastructur
 import { traceContextMiddleware } from './middlewares/trace_context_middleware';
 import { tenantContextMiddleware } from './middlewares/tenant_context_middleware';
 import { createAuthMiddleware } from './middlewares/auth_middleware';
-import { createCrossTenantGuard } from './middlewares/security_audit_logger';
+import { createCrossTenantGuard } from './middlewares/cross_tenant_guard';
 import { clientAuthorizationMiddleware } from './middlewares/client_authorization_middleware';
-import { ClientApplicationRepositoryPort } from '../../src/contexts/identity/domain/ports/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
 import { PostgresClientApplicationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_application/postgres_client_repository';
 import { InMemoryClientApplicationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { ClientTenantBindingRepositoryPort } from '../../src/contexts/identity/domain/ports/client_tenant_binding_repository_port';
+import { ClientTenantBindingRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/client_tenant_binding_repository_port';
 import { PostgresClientTenantBindingRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_tenant_binding/postgres_client_tenant_binding_repository';
 import { InMemoryClientTenantBindingRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_tenant_binding/in_memory_client_tenant_binding_repository';
 import {
@@ -69,16 +70,16 @@ import { PostgresTenantFederatedProviderRepository } from '../../src/contexts/id
 import { RegisterTenantFederatedProviderCommandHandler } from '../../src/contexts/identity/application/commands/register_tenant_federated_provider/handler';
 import { RemoveTenantFederatedProviderCommandHandler } from '../../src/contexts/identity/application/commands/remove_tenant_federated_provider/handler';
 import { ListTenantFederatedProvidersQueryHandler } from '../../src/contexts/identity/application/queries/list_tenant_federated_providers/handler';
-import { TenantFederationController } from './rest/v1/identity/tenant_federation_controller';
+import { TenantFederationController } from './rest/v1/tenants/tenant_federation_controller';
 import { TenantFederatedProviderResolver } from '../../src/contexts/identity/application/services/tenant_federated_provider_resolver';
 import { ClientBindingsController } from './rest/v1/oauth2/client_bindings_controller';
-import { TenantPolicyRepositoryPort } from '../../src/contexts/identity/domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/tenant_policy_repository_port';
 import { PostgresTenantPolicyRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/postgres_tenant_policy_repository';
 import { InMemoryTenantPolicyRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
 import { GetTenantPolicyQueryHandler } from '../../src/contexts/identity/application/queries/get_tenant_policy/handler';
 import { UpsertTenantPolicyCommandHandler } from '../../src/contexts/identity/application/commands/upsert_tenant_policy/handler';
-import { TenantPolicyController } from './rest/v1/identity/tenant_policy_controller';
-import { WebAuthnCredentialRepositoryPort } from '../../src/contexts/identity/domain/ports/webauthn_credential_repository_port';
+import { TenantPolicyController } from './rest/v1/tenants/tenant_policy_controller';
+import { WebAuthnCredentialRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/webauthn_credential_repository_port';
 import { PostgresWebAuthnCredentialRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/webauthn/postgres_webauthn_credential_repository';
 import { InMemoryWebAuthnCredentialRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/webauthn/in_memory_webauthn_credential_repository';
 import { WebAuthnVerifierPort } from '../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
@@ -94,7 +95,7 @@ import {
   VerifyPasskeyAuthenticationCommandHandler,
 } from '../../src/contexts/identity/application/commands/authenticate_passkey/handler';
 import { PasskeyController } from './rest/v1/identity/passkey_controller';
-import { UserKycVerificationRepositoryPort } from '../../src/contexts/identity/domain/ports/user_kyc_verification_repository_port';
+import { UserKycVerificationRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/user_kyc_verification_repository_port';
 import { PostgresUserKycVerificationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/kyc/postgres_user_kyc_verification_repository';
 import { InMemoryUserKycVerificationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/kyc/in_memory_user_kyc_verification_repository';
 import { KycVerificationPort } from '../../src/contexts/identity/application/ports/kyc/kyc_verification_port';
@@ -108,12 +109,12 @@ import {
 import { KycController } from './rest/v1/identity/kyc_controller';
 import { TenantTransactionRunnerPort } from '../../src/contexts/identity/application/ports/database/tenant_transaction_runner';
 import { TenantAwareTransactionRunner } from '../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
-import { AuthController } from './rest/v1/identity/controllers';
+import { AuthController } from './rest/v1/identity/auth_controller';
 import { UserController } from './rest/v1/identity/user_controller';
 import { OAuth2ClientController } from './rest/v1/oauth2/client_controller';
 import { OAuth2TokenController } from './rest/v1/oauth2/token_controller';
 import { OAuth2AuthorizeController } from './rest/v1/oauth2/authorize_controller';
-import { AuthorizationCodeRepositoryPort } from '../../src/contexts/identity/domain/ports/authorization_code_repository_port';
+import { AuthorizationCodeRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/authorization_code_repository_port';
 import { InMemoryAuthorizationCodeRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
 import { IssueAuthorizationCodeCommandHandler } from '../../src/contexts/identity/application/commands/issue_authorization_code/handler';
 import { ExchangeAuthorizationCodeCommandHandler } from '../../src/contexts/identity/application/commands/exchange_authorization_code/handler';
@@ -141,42 +142,16 @@ import { InMemoryFederatedIdentityRepository } from '../../src/contexts/identity
 import { FederationController } from './rest/v1/federation/federation_controller';
 import { createRequireRootAdminMiddleware } from './middlewares/require_root_admin';
 import { SecretsController } from './rest/v1/secrets/secrets_controller';
+import { GetSecretsStatusQueryHandler } from '../../src/contexts/identity/application/queries/get_secrets_status/handler';
+import { RotateSigningKeyCommandHandler } from '../../src/contexts/identity/application/commands/rotate_signing_key/handler';
+import { RotateDbCredentialsCommandHandler } from '../../src/contexts/identity/application/commands/rotate_db_credentials/handler';
 import { AuditController } from './rest/v1/audit/audit_controller';
+import { ListSecurityAuditEventsQueryHandler } from '../../src/contexts/identity/application/queries/list_security_audit_events/handler';
 import { PlatformController } from './rest/v1/platform/platform_controller';
+import { GetPlatformPostureQueryHandler } from '../../src/contexts/identity/application/queries/get_platform_posture/handler';
+import { HealthController } from './rest/v1/health/health_controller';
+import { MetricsController } from './rest/v1/health/metrics_controller';
 
-/**
- * Implementación en memoria del repositorio para testing e inicialización desacoplada.
- */
-class InMemoryUserRepository implements UserRepositoryPort {
-  private readonly users: Map<string, User> = new Map();
-
-  public async save(user: User): Promise<void> {
-    const key = `${user.getTenantId().getValue()}:${user.getId()}`;
-    this.users.set(key, user);
-  }
-
-  public async findByEmail(email: Email, tenantId: TenantId): Promise<User | null> {
-    for (const user of this.users.values()) {
-      if (
-        user.getTenantId().equals(tenantId) &&
-        user.getEmail().equals(email)
-      ) {
-        return user;
-      }
-    }
-    return null;
-  }
-
-  public async findById(id: string, tenantId: TenantId): Promise<User | null> {
-    const key = `${tenantId.getValue()}:${id}`;
-    return this.users.get(key) ?? null;
-  }
-
-  public async delete(id: string, tenantId: TenantId): Promise<boolean> {
-    const key = `${tenantId.getValue()}:${id}`;
-    return this.users.delete(key);
-  }
-}
 
 export interface AppDependencies {
   userRepository?: UserRepositoryPort;
@@ -588,11 +563,11 @@ export function createApp(deps?: AppDependencies): Express {
     auditLogger
   );
 
-  const authController = new AuthController(registerUserHandler, getProfileHandler, loginUserHandler);
   const userController = new UserController(getProfileHandler, updateUserProfileHandler, deleteUserHandler);
+  const listClientsHandler = new ListClientsQueryHandler(clientRepository);
   const oauth2ClientController = new OAuth2ClientController(
     validateClientOriginHandler,
-    clientRepository,
+    listClientsHandler,
     registerClientHandler,
     updateClientHandler,
     rotateClientSecretHandler
@@ -627,83 +602,7 @@ export function createApp(deps?: AppDependencies): Express {
 
   const federationStateManager = deps?.federationStateManager ?? new FederationStateManager();
 
-  const devFederationHttpClient =
-    process.env.NODE_ENV !== 'production'
-      ? async (url: string, init?: any) => {
-          if (url.includes('certs') || url.includes('keys')) {
-            const localJwks = await asymmetricKeyProvider.getPublicKeyJwks();
-            const isLiveGoogle = url.includes('google') && Boolean(process.env.GOOGLE_CLIENT_ID);
-            const isLiveMicrosoft =
-              url.includes('microsoft') && Boolean(process.env.MICROSOFT_CLIENT_ID);
-            if (isLiveGoogle || isLiveMicrosoft) {
-              const res = await fetch(url, init);
-              if (res.ok) {
-                const remoteJwks = (await res.json()) as { keys?: unknown[] };
-                return {
-                  ...remoteJwks,
-                  keys: [...(remoteJwks.keys ?? []), ...(localJwks.keys ?? [])],
-                };
-              }
-            }
-            return localJwks;
-          }
-          if (url.includes('token') && init?.body) {
-            const params = new URLSearchParams(String(init.body));
-            const code = params.get('code') || '';
-            const nonce = params.get('nonce') || undefined;
-            if (code.startsWith('dev_')) {
-              const isMicrosoft = url.includes('microsoft');
-              const emailMap: Record<string, string> = {
-                dev_google_jit_2026: 'valeria.mendoza@acme-corp.com',
-                dev_google_link_2026: 'lead.architect@acme-corp.com',
-                dev_msft_sso_2026: 'carlos.ibanez@acme-corp.com',
-                dev_unverified_2026: 'unverified.attacker@acme-corp.com',
-              };
-              const subMap: Record<string, string> = {
-                dev_google_jit_2026: 'google-sub-jit-2026',
-                dev_google_link_2026: 'google-sub-linked-2026',
-                dev_msft_sso_2026: 'msft-sub-2026',
-                dev_unverified_2026: 'google-sub-unverified-2026',
-              };
-              const nameMap: Record<string, string> = {
-                dev_google_jit_2026: 'Valeria Mendoza (Google SSO)',
-                dev_google_link_2026: 'Sofia Valenzuela (Linked Google)',
-                dev_msft_sso_2026: 'Carlos Ibanez (Microsoft Entra)',
-                dev_unverified_2026: 'Unverified External Account',
-              };
-
-              const idToken = await asymmetricKeyProvider.signToken(
-                {
-                  iss: isMicrosoft
-                    ? 'https://login.microsoftonline.com/common/v2.0'
-                    : 'https://accounts.google.com',
-                  aud: isMicrosoft
-                    ? process.env.MICROSOFT_CLIENT_ID || 'mock-msft-client-id'
-                    : process.env.GOOGLE_CLIENT_ID || 'mock-google-client-id',
-                  sub: subMap[code] || `dev-sub-${code}`,
-                  ...(isMicrosoft ? { oid: `oid-${code}` } : {}),
-                  email: emailMap[code] || `${code}@acme-corp.com`,
-                  email_verified: code !== 'dev_unverified_2026',
-                  name: nameMap[code] || 'Federated Demo User',
-                  ...(nonce ? { nonce } : {}),
-                },
-                { expiresIn: 3600 }
-              );
-
-              return {
-                id_token: idToken,
-                access_token: `mock_external_access_${code}`,
-              };
-            }
-          }
-          const res = await fetch(url, init);
-          if (!res.ok) {
-            const errorText = await res.text();
-            throw new Error(`HTTP ${res.status} from ${url}: ${errorText}`);
-          }
-          return res.json();
-        }
-      : undefined;
+  const devFederationHttpClient = createDevFederationHttpClient(asymmetricKeyProvider);
 
   const googleAdapter =
     deps?.googleOidcAdapter ?? new GoogleOidcAdapter({ httpClient: devFederationHttpClient });
@@ -791,8 +690,17 @@ export function createApp(deps?: AppDependencies): Express {
       cacheProvider
     )
   );
+  const authController = new AuthController(
+    registerUserHandler,
+    getProfileHandler,
+    loginUserHandler,
+    getPublicAuthConfigHandler
+  );
+  const listClientTenantBindingsHandler = new ListClientTenantBindingsQueryHandler(
+    clientTenantBindingRepository
+  );
   const clientBindingsController = new ClientBindingsController(
-    clientTenantBindingRepository,
+    listClientTenantBindingsHandler,
     new CreateClientTenantBindingCommandHandler(
       clientTenantBindingRepository,
       clientRepository,
@@ -808,8 +716,7 @@ export function createApp(deps?: AppDependencies): Express {
       clientTenantBindingRepository,
       auditLogger,
       cacheProvider
-    ),
-    getPublicAuthConfigHandler
+    )
   );
 
   const tenantPolicyController = new TenantPolicyController(
@@ -869,8 +776,7 @@ export function createApp(deps?: AppDependencies): Express {
 
   const authorizeController = new OAuth2AuthorizeController(
     issueAuthCodeHandler,
-    resolveClientTenantContextHandler,
-    clientTenantBindingRepository
+    resolveClientTenantContextHandler
   );
   const sessionController = new OAuth2SessionController(rotateRefreshTokenHandler, revokeSessionHandler);
   const oauth2TokenController = new OAuth2TokenController(
@@ -881,143 +787,23 @@ export function createApp(deps?: AppDependencies): Express {
   const authMiddleware = createAuthMiddleware(tokenProvider, auditLogger);
   const crossTenantGuard = createCrossTenantGuard(auditLogger);
 
-  // Rutas de Diagnóstico y Health Probes (US-13 & US-14)
-  const evaluateReadiness = async (): Promise<{
-    isHealthy: boolean;
-    dbStatus: 'OK' | 'DOWN';
-    cacheStatus: 'OK' | 'DOWN';
-    keyvaultStatus?: 'OK' | 'DOWN';
-  }> => {
-    let dbStatus: 'OK' | 'DOWN' = 'OK';
-    let cacheStatus: 'OK' | 'DOWN' = 'OK';
-    let keyvaultStatus: 'OK' | 'DOWN' | undefined;
-
-    try {
-      if (deps?.dbHealthCheck) {
-        const dbOk = await deps.dbHealthCheck();
-        if (!dbOk) {
-          dbStatus = 'DOWN';
-        }
-      } else if (poolManager) {
-        await poolManager.query('SELECT 1');
-      }
-    } catch {
-      dbStatus = 'DOWN';
-    }
-
-    try {
-      if (deps?.cacheHealthCheck) {
-        const cacheOk = await deps.cacheHealthCheck();
-        if (!cacheOk) {
-          cacheStatus = 'DOWN';
-        }
-      } else {
-        await cacheProvider.get('__health_probe__');
-      }
-    } catch {
-      cacheStatus = 'DOWN';
-    }
-
-    if (deps?.keyVaultHealthCheck) {
-      try {
-        const kvOk = await deps.keyVaultHealthCheck();
-        keyvaultStatus = kvOk ? 'OK' : 'DOWN';
-      } catch {
-        keyvaultStatus = 'DOWN';
-      }
-    }
-
-    const isHealthy =
-      dbStatus === 'OK' &&
-      cacheStatus === 'OK' &&
-      (keyvaultStatus === undefined || keyvaultStatus === 'OK');
-    return { isHealthy, dbStatus, cacheStatus, keyvaultStatus };
-  };
-
-  // Sonda de Liveness (Kubernetes): /health/live y alias canónico /health/liveness
-  const handleLiveness = async (req: Request, res: Response): Promise<void> => {
-    if (deps?.healthCheckPort) {
-      const report = await deps.healthCheckPort.checkLiveness();
-      res.status(200).json({
-        status: report.status,
-        checks: report.checks,
-        protocol: req.protocol,
-        timestamp: report.timestamp,
-      });
-      return;
-    }
-
-    res.status(200).json({
-      status: 'UP',
-      checks: {
-        liveness: 'OK',
-      },
-      protocol: req.protocol,
-      timestamp: new Date().toISOString(),
-    });
-  };
-  app.get('/health/live', handleLiveness);
-  app.get('/health/liveness', handleLiveness);
-
-  // Sonda de Readiness (Kubernetes): /health/ready y alias canónico /health/readiness
-  const handleReadiness = async (_req: Request, res: Response): Promise<void> => {
-    if (deps?.healthCheckPort) {
-      const report = await deps.healthCheckPort.checkReadiness();
-      const statusCode = report.status === 'DOWN' ? 503 : 200;
-      res.status(statusCode).json(report);
-      return;
-    }
-
-    const { isHealthy, dbStatus, cacheStatus, keyvaultStatus } = await evaluateReadiness();
-    const statusCode = isHealthy ? 200 : 503;
-
-    res.status(statusCode).json({
-      status: isHealthy ? 'UP' : 'DOWN',
-      checks: {
-        database: dbStatus,
-        cache: cacheStatus,
-        ...(keyvaultStatus !== undefined ? { keyvault: keyvaultStatus } : {}),
-      },
-      timestamp: new Date().toISOString(),
-    });
-  };
-  app.get('/health/ready', handleReadiness);
-  app.get('/health/readiness', handleReadiness);
-
-  // Sonda Combinada / Diagnóstico de Infraestructura
-  app.get('/health', async (_req: Request, res: Response): Promise<void> => {
-    if (deps?.healthCheckPort) {
-      const report = await deps.healthCheckPort.checkHealth();
-      const statusCode = report.status === 'DOWN' ? 503 : 200;
-      res.status(statusCode).json(report);
-      return;
-    }
-
-    const { isHealthy, dbStatus, cacheStatus, keyvaultStatus } = await evaluateReadiness();
-    const statusCode = isHealthy ? 200 : 503;
-
-    res.status(statusCode).json({
-      status: isHealthy ? 'UP' : 'DOWN',
-      checks: {
-        liveness: 'OK',
-        database: dbStatus,
-        cache: cacheStatus,
-        ...(keyvaultStatus !== undefined ? { keyvault: keyvaultStatus } : {}),
-      },
-      timestamp: new Date().toISOString(),
-    });
+  // Rutas de Diagnóstico, Health Probes (US-13 & US-14) y Métricas OpenMetrics (US-21)
+  const healthController = new HealthController({
+    healthCheckPort: deps?.healthCheckPort,
+    dbHealthCheck: deps?.dbHealthCheck,
+    cacheHealthCheck: deps?.cacheHealthCheck,
+    keyVaultHealthCheck: deps?.keyVaultHealthCheck,
+    poolManager,
+    cacheProvider,
   });
+  const metricsController = new MetricsController(metricsAdapter);
 
-  // Endpoint de Métricas Estructuradas Prometheus / OpenMetrics (US-21)
-  app.get('/metrics', async (_req: Request, res: Response) => {
-    try {
-      const metrics = await metricsAdapter.getMetrics();
-      res.setHeader('Content-Type', metricsAdapter.getMetricsContentType());
-      res.status(200).send(metrics);
-    } catch {
-      res.status(500).send('# Error exporting metrics\n');
-    }
-  });
+  app.get('/health/live', healthController.getLiveness);
+  app.get('/health/liveness', healthController.getLiveness);
+  app.get('/health/ready', healthController.getReadiness);
+  app.get('/health/readiness', healthController.getReadiness);
+  app.get('/health', healthController.getHealth);
+  app.get('/metrics', metricsController.getMetrics);
 
   // Rutas de Descubrimiento OIDC y JWKS (RFC 8414 & RFC 7517)
   app.get('/.well-known/openid-configuration', discoveryController.getOpenIdConfiguration);
@@ -1104,11 +890,23 @@ export function createApp(deps?: AppDependencies): Express {
 
   // Rutas de Gobernanza de Secretos en Caliente (US-16 & ADR-0009 — Root Superadmin Only)
   const requireRootAdmin = createRequireRootAdminMiddleware(auditLogger);
-  const secretsController = new SecretsController({
+  const getSecretsStatusHandler = new GetSecretsStatusQueryHandler({
     asymmetricKeyProvider,
+    getPool,
+  });
+  const rotateSigningKeyHandler = new RotateSigningKeyCommandHandler({
+    asymmetricKeyProvider,
+    auditLogger,
+  });
+  const rotateDbCredentialsHandler = new RotateDbCredentialsCommandHandler({
     getPool,
     getDefaultDatabaseUrl: () => resolvedDbUrl || process.env.DATABASE_URL,
     auditLogger,
+  });
+  const secretsController = new SecretsController({
+    getSecretsStatusHandler,
+    rotateSigningKeyHandler,
+    rotateDbCredentialsHandler,
   });
 
   app.get('/api/v1/secrets/status', authMiddleware, requireRootAdmin, secretsController.getStatus);
@@ -1126,16 +924,18 @@ export function createApp(deps?: AppDependencies): Express {
   );
 
   // Rutas de Auditoría Estructurada de Seguridad (US-19 & ADR-0009 — Root Superadmin Only)
-  const auditController = new AuditController({ auditLogger });
+  const listSecurityAuditEventsHandler = new ListSecurityAuditEventsQueryHandler(auditLogger);
+  const auditController = new AuditController(listSecurityAuditEventsHandler);
   app.get('/api/v1/audit/events', authMiddleware, requireRootAdmin, auditController.getEvents);
   app.get('/api/v1/audit/stream', authMiddleware, requireRootAdmin, auditController.streamEvents);
 
   // Rutas de Postura Agregada de Plataforma (US-26 & ADR-0009 — Root Superadmin Only)
-  const platformController = new PlatformController({
+  const getPlatformPostureHandler = new GetPlatformPostureQueryHandler({
     asymmetricKeyProvider,
     getPool,
     auditLogger,
   });
+  const platformController = new PlatformController(getPlatformPostureHandler);
   app.get('/api/v1/platform/posture', authMiddleware, requireRootAdmin, platformController.getPosture);
 
   // Rutas de Operaciones y Reseed (Dev/Test Ops)
@@ -1190,7 +990,7 @@ export function createApp(deps?: AppDependencies): Express {
     authMiddleware,
     oauth2ClientController.rotateClientSecret
   );
-  app.get('/api/v1/auth/config', clientBindingsController.getAuthConfig);
+  app.get('/api/v1/auth/config', authController.getAuthConfig);
   app.get(
     '/api/v1/clients/:clientId/bindings',
     tenantContextMiddleware,

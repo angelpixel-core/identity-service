@@ -1,64 +1,26 @@
 import { HttpTransport, RequestOptions } from '../types/common';
+import {
+  FederatedCallbackParams,
+  FederatedCallbackResponse,
+  FederatedLoginParams,
+  FederatedLoginResponse,
+} from '../types/federation';
 
-export interface FederatedLoginParams {
-  tenantId: string;
-  redirectUri: string;
-  clientId?: string;
-  prompt?: string;
-  loginHint?: string;
-}
-
-export interface FederatedLoginResponse {
-  url: string;
-  state: string;
-  nonce: string;
-}
-
-export interface FederatedCallbackParams {
-  code: string;
-  state: string;
-}
-
-export interface FederatedCallbackResponse {
-  status: string;
-  tokens?: {
-    access_token: string;
-    token_type: string;
-    expires_in: number;
-    refresh_token?: string;
-  };
-  user?: {
-    id: string;
-    email: string;
-    tenantId: string;
-  };
-  isNewUser?: boolean;
-  linked?: boolean;
-  userProfile: {
-    provider: 'google' | 'microsoft';
-    externalSubjectId: string;
-    email: string;
-    emailVerified: boolean;
-    name?: string;
-    picture?: string;
-    rawClaims?: Record<string, unknown>;
-  };
-  statePayload: {
-    tenantId: string;
-    clientId?: string;
-    redirectUri: string;
-    provider: string;
-  };
-}
+export type {
+  FederatedCallbackParams,
+  FederatedCallbackResponse,
+  FederatedLoginParams,
+  FederatedLoginResponse,
+};
 
 export class FederationResource {
-  constructor(private readonly transport: HttpTransport) { }
+  constructor(private readonly transport: HttpTransport) {}
 
   /**
    * Retrieves authorization URL and cryptographic state/nonce for external provider login
    */
   public async getLoginUrl(
-    provider: 'google' | 'microsoft',
+    provider: string,
     params: FederatedLoginParams,
     options?: RequestOptions
   ): Promise<FederatedLoginResponse> {
@@ -93,7 +55,7 @@ export class FederationResource {
    * Processes the external IdP callback authorization code
    */
   public async processCallback(
-    provider: 'google' | 'microsoft',
+    provider: string,
     params: FederatedCallbackParams,
     options?: RequestOptions
   ): Promise<FederatedCallbackResponse> {

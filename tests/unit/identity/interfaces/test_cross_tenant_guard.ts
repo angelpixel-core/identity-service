@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { createCrossTenantGuard } from '../../../../interfaces/http/middlewares/security_audit_logger';
+import { createCrossTenantGuard } from '../../../../interfaces/http/middlewares/cross_tenant_guard';
 import { SecurityAuditLoggerPort } from '../../../../src/contexts/identity/application/ports/security/audit_logger';
 
 describe('HTTP Interface Middleware: createCrossTenantGuard', () => {

@@ -1,10 +1,9 @@
 import type { Request, Response, NextFunction } from 'express';
 import type {
-  SecurityAuditLoggerPort,
   SecurityAuditQueryFilters,
   SecurityAuditSeverity,
 } from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
-import { matchesAuditFilters } from '../../../../../src/contexts/identity/infrastructure/logging/console_security_audit_logger';
+import type { ListSecurityAuditEventsQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_security_audit_events/handler';
 
 const ALLOWED_SEVERITIES: ReadonlySet<string> = new Set([
   'INFO',
@@ -14,10 +13,6 @@ const ALLOWED_SEVERITIES: ReadonlySet<string> = new Set([
   'CRITICAL',
 ]);
 
-export interface AuditControllerDeps {
-  readonly auditLogger: SecurityAuditLoggerPort;
-}
-
 /**
  * REST Driver Controller: AuditController (US-19 & ADR-0009)
  * Expone la consulta e inspección en tiempo real de eventos canónicos de auditoría
@@ -25,7 +20,9 @@ export interface AuditControllerDeps {
  * exclusivamente para operadores del Root Tenant ('system' + rol 'superadmin').
  */
 export class AuditController {
-  constructor(private readonly deps: AuditControllerDeps) {}
+  constructor(
+    private readonly listAuditEventsHandler: ListSecurityAuditEventsQueryHandler
+  ) {}
 
   private parseQueryFilters(req: Request, res: Response): SecurityAuditQueryFilters | null {
     const tenantId =
@@ -86,10 +83,7 @@ export class AuditController {
         return;
       }
 
-      const events =
-        typeof this.deps.auditLogger.getRecentEvents === 'function'
-          ? this.deps.auditLogger.getRecentEvents(filters)
-          : [];
+      const { events, bufferCapacity } = this.listAuditEventsHandler.execute(filters);
 
       if (format === 'ndjson') {
         res.status(200);
@@ -99,16 +93,11 @@ export class AuditController {
         return;
       }
 
-      const bufferMax =
-        typeof (this.deps.auditLogger as any).getBufferCapacity === 'function'
-          ? (this.deps.auditLogger as any).getBufferCapacity()
-          : 500;
-
       res.status(200).json({
         status: 'ACTIVE',
         source: 'IN_PROCESS_SECURITY_AUDIT_RING_BUFFER',
         retentionPolicy: {
-          inProcessBufferMax: bufferMax,
+          inProcessBufferMax: bufferCapacity,
           cloudWormRetentionDays: 365,
           targetTable: 'IdentitySecurityAudit_CL',
         },
@@ -143,13 +132,9 @@ export class AuditController {
       }
       res.write(': connected\n\n');
 
-      const unsubscribe =
-        typeof this.deps.auditLogger.subscribe === 'function'
-          ? this.deps.auditLogger.subscribe((event) => {
-              if (!matchesAuditFilters(event, filters)) return;
-              res.write(`event: audit\ndata: ${JSON.stringify(event)}\n\n`);
-            })
-          : () => {};
+      const unsubscribe = this.listAuditEventsHandler.subscribe(filters, (event) => {
+        res.write(`event: audit\ndata: ${JSON.stringify(event)}\n\n`);
+      });
 
       const heartbeat = setInterval(() => {
         res.write(': heartbeat\n\n');

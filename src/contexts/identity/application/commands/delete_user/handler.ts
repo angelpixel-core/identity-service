@@ -1,5 +1,5 @@
 // 4. Capa de Aplicación (Puertos y Contratos)
-import type { UserRepositoryPort } from '@identity/application/ports/user/repository';
+import type { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
 import type { CacheProviderPort } from '@identity/application/ports/cache/cache_provider';
 import type { DeleteUserCommand } from '@identity/application/commands/delete_user/command';
 

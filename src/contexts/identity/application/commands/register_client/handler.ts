@@ -5,7 +5,7 @@ import {
   ClientStatus,
   ClientType,
 } from '../../../domain/entities/client_application/aggregate';
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../domain/value_objects/origin_domain/value';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';

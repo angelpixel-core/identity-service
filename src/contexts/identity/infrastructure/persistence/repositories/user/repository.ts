@@ -1,4 +1,4 @@
-import { UserRepositoryPort } from '../../../../application/ports/user/repository';
+import { UserRepositoryPort } from '../../../../domain/ports/repositories/user_repository_port';
 import { User } from '../../../../domain/entities/user/aggregate';
 import { Email } from '../../../../domain/value_objects/email/value';
 import { TenantId } from '../../../../domain/value_objects/tenant_id/value';

@@ -1,5 +1,5 @@
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/client_application_repository_port';
-import { AuthorizationCodeRepositoryPort } from '../../../domain/ports/authorization_code_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
+import { AuthorizationCodeRepositoryPort } from '../../../domain/ports/repositories/authorization_code_repository_port';
 import { HashProviderPort } from '../../ports/security/hash_provider';
 import { AsymmetricKeyProviderPort } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
 import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';

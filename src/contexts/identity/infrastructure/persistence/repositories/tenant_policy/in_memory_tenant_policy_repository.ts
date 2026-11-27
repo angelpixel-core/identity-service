@@ -1,4 +1,4 @@
-import { TenantPolicyRepositoryPort } from '../../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../../domain/ports/repositories/tenant_policy_repository_port';
 import { TenantPolicy } from '../../../../domain/entities/tenant_policy/entity';
 import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
 

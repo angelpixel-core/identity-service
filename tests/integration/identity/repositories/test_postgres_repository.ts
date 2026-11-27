@@ -1,7 +1,7 @@
 import { User } from '../../../../src/contexts/identity/domain/entities/user/aggregate';
 import { Email } from '../../../../src/contexts/identity/domain/value_objects/email/value';
 import { TenantId } from '../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { UserRepositoryPort } from '../../../../src/contexts/identity/application/ports/user/repository';
+import { UserRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
 import { PostgresUserRepository, DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
 
 describe('Infrastructure Persistence: PostgresUserRepository', () => {

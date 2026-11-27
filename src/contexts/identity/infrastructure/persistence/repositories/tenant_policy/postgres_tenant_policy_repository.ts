@@ -1,4 +1,4 @@
-import { TenantPolicyRepositoryPort } from '../../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../../domain/ports/repositories/tenant_policy_repository_port';
 import {
   TenantAllowedAuthMethods,
   TenantKycPolicy,

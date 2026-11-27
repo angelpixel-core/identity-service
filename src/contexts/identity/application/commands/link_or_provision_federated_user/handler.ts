@@ -1,4 +1,4 @@
-import { UserRepositoryPort } from '../../ports/user/repository';
+import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
 import { FederatedIdentityRepositoryPort } from '../../../domain/ports/repositories/federated_identity_repository_port';
 import { TokenProviderPort } from '../../ports/security/token_provider';
 import { RefreshSessionRepositoryPort } from '../../../domain/ports/repositories/refresh_session_repository_port';

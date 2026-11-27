@@ -1,4 +1,4 @@
-import { ClientApplicationRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
 import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider';
 import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider';
 import { SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger';

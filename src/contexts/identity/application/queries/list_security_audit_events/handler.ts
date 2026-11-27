@@ -1,0 +1,50 @@
+import {
+  CanonicalSecurityAuditEvent,
+  SecurityAuditLoggerPort,
+  SecurityAuditQueryFilters,
+  matchesAuditFilters,
+} from '../../ports/security/audit_logger';
+
+export interface ListSecurityAuditEventsResult {
+  readonly events: CanonicalSecurityAuditEvent[];
+  readonly bufferCapacity: number;
+}
+
+/**
+ * Query Handler: ListSecurityAuditEvents (US-19 & ADR-0009)
+ * Encapsula la consulta del ring-buffer de auditoría y la suscripción filtrada para SSE.
+ */
+export class ListSecurityAuditEventsQueryHandler {
+  constructor(private readonly auditLogger: SecurityAuditLoggerPort) {}
+
+  public execute(filters: SecurityAuditQueryFilters): ListSecurityAuditEventsResult {
+    const events =
+      typeof this.auditLogger.getRecentEvents === 'function'
+        ? this.auditLogger.getRecentEvents(filters)
+        : [];
+
+    const bufferCapacity =
+      typeof (this.auditLogger as any).getBufferCapacity === 'function'
+        ? (this.auditLogger as any).getBufferCapacity()
+        : 500;
+
+    return {
+      events,
+      bufferCapacity,
+    };
+  }
+
+  public subscribe(
+    filters: SecurityAuditQueryFilters,
+    onEvent: (event: CanonicalSecurityAuditEvent) => void
+  ): () => void {
+    if (typeof this.auditLogger.subscribe !== 'function') {
+      return () => {};
+    }
+
+    return this.auditLogger.subscribe((event) => {
+      if (!matchesAuditFilters(event, filters)) return;
+      onEvent(event);
+    });
+  }
+}

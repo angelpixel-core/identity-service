@@ -1,4 +1,4 @@
-import { ClientApplicationRepositoryPort } from '../../../../domain/ports/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../../domain/ports/repositories/client_application_repository_port';
 import {
   ClientApplication,
   ClientProfile,

@@ -2,7 +2,7 @@ import {
   WebAuthnCredential,
   WebAuthnDeviceType,
 } from '../../../../domain/entities/webauthn_credential/entity';
-import { WebAuthnCredentialRepositoryPort } from '../../../../domain/ports/webauthn_credential_repository_port';
+import { WebAuthnCredentialRepositoryPort } from '../../../../domain/ports/repositories/webauthn_credential_repository_port';
 import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
 import { DatabaseClient } from '../user/repository';
 

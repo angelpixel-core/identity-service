@@ -1,4 +1,4 @@
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
 import { CacheProviderPort } from '../../ports/cache/cache_provider';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../domain/value_objects/origin_domain/value';

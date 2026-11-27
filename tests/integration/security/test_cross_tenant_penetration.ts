@@ -9,7 +9,7 @@ import { createApp } from '@interfaces/http/server';
 import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
 
 // 4. Capa de Aplicación (Puertos e Interfaces)
-import type { UserRepositoryPort } from '@identity/application/ports/user/repository';
+import type { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
 
 // 5. Capa de Dominio (Agregados, Value Objects y Excepciones Puras)
 import { User } from '@identity/domain/entities/user/aggregate';

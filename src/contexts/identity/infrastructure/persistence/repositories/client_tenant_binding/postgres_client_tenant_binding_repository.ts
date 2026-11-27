@@ -1,4 +1,4 @@
-import { ClientTenantBindingRepositoryPort } from '../../../../domain/ports/client_tenant_binding_repository_port';
+import { ClientTenantBindingRepositoryPort } from '../../../../domain/ports/repositories/client_tenant_binding_repository_port';
 import {
   ClientTenantBinding,
   normalizeCustomDomain,

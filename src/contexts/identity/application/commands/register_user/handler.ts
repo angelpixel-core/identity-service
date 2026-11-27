@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { RegisterUserCommand } from './command';
 import { RegisterUserResponseDTO } from '../../dtos/register_user/dto';
-import { UserRepositoryPort } from '../../ports/user/repository';
+import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
 import { HashProviderPort } from '../../ports/security/hash_provider';
 import { TokenProviderPort } from '../../ports/security/token_provider';
 import { User } from '../../../domain/entities/user/aggregate';
@@ -9,7 +9,7 @@ import { Email } from '../../../domain/value_objects/email/value';
 import { PhoneNumber } from '../../../domain/value_objects/phone_number/value';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { KycClaimsResolver } from '../manage_kyc_verification/handler';
 import {

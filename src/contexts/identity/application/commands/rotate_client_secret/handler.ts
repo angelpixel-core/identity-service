@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';

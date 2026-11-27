@@ -130,14 +130,11 @@
 │   └── .DS_Store
 ├── interfaces
 │   ├── http
-│   │   ├── client
-│   │   │   └── oauth2_m2m_client.ts
 │   │   ├── middlewares
 │   │   │   ├── auth_middleware.ts
 │   │   │   ├── client_authorization_middleware.ts
 │   │   │   ├── cross_tenant_guard.ts
 │   │   │   ├── require_root_admin.ts
-│   │   │   ├── security_audit_logger.ts
 │   │   │   ├── tenant_context_middleware.ts
 │   │   │   └── trace_context_middleware.ts
 │   │   ├── rest
@@ -147,13 +144,14 @@
 │   │   │       ├── federation
 │   │   │       │   ├── federation_controller.ts
 │   │   │       │   └── schemas.ts
+│   │   │       ├── health
+│   │   │       │   ├── health_controller.ts
+│   │   │       │   └── metrics_controller.ts
 │   │   │       ├── identity
-│   │   │       │   ├── controllers.ts
+│   │   │       │   ├── auth_controller.ts
 │   │   │       │   ├── kyc_controller.ts
 │   │   │       │   ├── passkey_controller.ts
 │   │   │       │   ├── schemas.ts
-│   │   │       │   ├── tenant_federation_controller.ts
-│   │   │       │   ├── tenant_policy_controller.ts
 │   │   │       │   └── user_controller.ts
 │   │   │       ├── oauth2
 │   │   │       │   ├── authorize_controller.ts
@@ -166,8 +164,13 @@
 │   │   │       │   └── discovery_controller.ts
 │   │   │       ├── platform
 │   │   │       │   └── platform_controller.ts
-│   │   │       └── secrets
-│   │   │           └── secrets_controller.ts
+│   │   │       ├── secrets
+│   │   │       │   └── secrets_controller.ts
+│   │   │       ├── shared
+│   │   │       │   └── caller_context.ts
+│   │   │       └── tenants
+│   │   │           ├── tenant_federation_controller.ts
+│   │   │           └── tenant_policy_controller.ts
 │   │   ├── .DS_Store
 │   │   └── server.ts
 │   ├── web
@@ -260,6 +263,7 @@
 │   │   │   │   ├── auth.ts
 │   │   │   │   ├── common.ts
 │   │   │   │   ├── discovery.ts
+│   │   │   │   ├── federation.ts
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── oauth2.ts
 │   │   │   │   └── users.ts
@@ -337,9 +341,13 @@
 │   │   │   │   │   ├── rotate_client_secret
 │   │   │   │   │   │   ├── command.ts
 │   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── rotate_db_credentials
+│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── rotate_refresh_token
 │   │   │   │   │   │   ├── command.ts
 │   │   │   │   │   │   ├── dto.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── rotate_signing_key
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── update_client
 │   │   │   │   │   │   ├── command.ts
@@ -367,13 +375,11 @@
 │   │   │   │   │   │   └── tenant_federated_providers_port.ts
 │   │   │   │   │   ├── kyc
 │   │   │   │   │   │   └── kyc_verification_port.ts
-│   │   │   │   │   ├── security
-│   │   │   │   │   │   ├── audit_logger.ts
-│   │   │   │   │   │   ├── hash_provider.ts
-│   │   │   │   │   │   ├── token_provider.ts
-│   │   │   │   │   │   └── webauthn_verifier_port.ts
-│   │   │   │   │   └── user
-│   │   │   │   │       └── repository.ts
+│   │   │   │   │   └── security
+│   │   │   │   │       ├── audit_logger.ts
+│   │   │   │   │       ├── hash_provider.ts
+│   │   │   │   │       ├── token_provider.ts
+│   │   │   │   │       └── webauthn_verifier_port.ts
 │   │   │   │   ├── queries
 │   │   │   │   │   ├── generate_federated_login_url
 │   │   │   │   │   │   ├── handler.ts
@@ -384,13 +390,23 @@
 │   │   │   │   │   ├── get_openid_configuration
 │   │   │   │   │   │   ├── handler.ts
 │   │   │   │   │   │   └── query.ts
+│   │   │   │   │   ├── get_platform_posture
+│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── get_public_auth_config
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── get_secrets_status
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── get_tenant_policy
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── get_user_profile
 │   │   │   │   │   │   ├── handler.ts
 │   │   │   │   │   │   └── query.ts
+│   │   │   │   │   ├── list_client_tenant_bindings
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── list_clients
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── list_security_audit_events
+│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── list_tenant_federated_providers
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── resolve_client_tenant_context
@@ -435,18 +451,19 @@
 │   │   │   │   │   ├── crypto
 │   │   │   │   │   │   └── asymmetric_key_provider_port.ts
 │   │   │   │   │   ├── repositories
+│   │   │   │   │   │   ├── authorization_code_repository_port.ts
+│   │   │   │   │   │   ├── client_application_repository_port.ts
+│   │   │   │   │   │   ├── client_tenant_binding_repository_port.ts
 │   │   │   │   │   │   ├── federated_identity_repository_port.ts
 │   │   │   │   │   │   ├── refresh_session_repository_port.ts
-│   │   │   │   │   │   └── tenant_federated_provider_repository_port.ts
+│   │   │   │   │   │   ├── tenant_federated_provider_repository_port.ts
+│   │   │   │   │   │   ├── tenant_policy_repository_port.ts
+│   │   │   │   │   │   ├── user_kyc_verification_repository_port.ts
+│   │   │   │   │   │   ├── user_repository_port.ts
+│   │   │   │   │   │   └── webauthn_credential_repository_port.ts
 │   │   │   │   │   ├── security
 │   │   │   │   │   │   └── secret_cipher_port.ts
-│   │   │   │   │   ├── authorization_code_repository_port.ts
-│   │   │   │   │   ├── client_application_repository_port.ts
-│   │   │   │   │   ├── client_tenant_binding_repository_port.ts
-│   │   │   │   │   ├── external_identity_provider_port.ts
-│   │   │   │   │   ├── tenant_policy_repository_port.ts
-│   │   │   │   │   ├── user_kyc_verification_repository_port.ts
-│   │   │   │   │   └── webauthn_credential_repository_port.ts
+│   │   │   │   │   └── external_identity_provider_port.ts
 │   │   │   │   ├── security
 │   │   │   │   │   └── audit_sanitizer.ts
 │   │   │   │   ├── services
@@ -477,6 +494,7 @@
 │   │   │       ├── cache
 │   │   │       │   └── memory_cache_adapter.ts
 │   │   │       ├── federation
+│   │   │       │   ├── dev_federation_http_client.ts
 │   │   │       │   ├── federation_state_manager.ts
 │   │   │       │   ├── generic_oidc_adapter.ts
 │   │   │       │   ├── google_oidc_adapter.ts
@@ -526,6 +544,7 @@
 │   │   │       │       │   ├── in_memory_tenant_policy_repository.ts
 │   │   │       │       │   └── postgres_tenant_policy_repository.ts
 │   │   │       │       ├── user
+│   │   │       │       │   ├── in_memory_user_repository.ts
 │   │   │       │       │   └── repository.ts
 │   │   │       │       └── webauthn
 │   │   │       │           ├── in_memory_webauthn_credential_repository.ts
@@ -827,4 +846,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-249 directories, 579 files
+257 directories, 590 files

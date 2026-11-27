@@ -4,9 +4,9 @@ import {
   KycStatus,
   UserKycVerification,
 } from '../../../domain/entities/kyc_verification/entity';
-import { UserKycVerificationRepositoryPort } from '../../../domain/ports/user_kyc_verification_repository_port';
+import { UserKycVerificationRepositoryPort } from '../../../domain/ports/repositories/user_kyc_verification_repository_port';
 import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';

@@ -1,19 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
 import { ValidateClientOriginQueryHandler } from '../../../../../src/contexts/identity/application/queries/validate_client_origin/handler';
-import { ClientApplicationRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/client_application_repository_port';
+import { ListClientsQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_clients/handler';
 import {
   ClientValidationErrorCode,
   ClientValidationResultDTO,
 } from '../../../../../src/contexts/identity/application/dtos/client_validation/dto';
-import {
-  RegisterClientCommandHandler,
-  toClientSafeViewDTO,
-} from '../../../../../src/contexts/identity/application/commands/register_client/handler';
+import { RegisterClientCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_client/handler';
 import { UpdateClientCommandHandler } from '../../../../../src/contexts/identity/application/commands/update_client/handler';
 import { RotateClientSecretCommandHandler } from '../../../../../src/contexts/identity/application/commands/rotate_client_secret/handler';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 
 /**
  * Mapa de traducción de códigos de error de aplicación a códigos de estado HTTP estándar OAuth2/OIDC.
@@ -66,20 +62,7 @@ export function extractClientValidationParams(req: Request): {
   };
 }
 
-function getCallerContext(req: Request): {
-  tenantId: string;
-  userId?: string;
-  isRootOperator: boolean;
-} {
-  const tenantId = req.tenantId || (req.headers['x-tenant-id'] as string | undefined) || 'acme-corp';
-  const roles = Array.isArray(req.userRoles) ? req.userRoles : [];
-  const isRootOperator = Boolean(req.isRootAdmin) || (tenantId === 'system' && roles.includes('superadmin'));
-  return {
-    tenantId,
-    userId: req.userId,
-    isRootOperator,
-  };
-}
+import { getCallerContext } from '../shared/caller_context';
 
 /**
  * REST Driver Controller: OAuth2ClientController
@@ -88,7 +71,7 @@ function getCallerContext(req: Request): {
 export class OAuth2ClientController {
   constructor(
     private readonly validateClientOriginHandler: ValidateClientOriginQueryHandler,
-    private readonly clientRepository?: ClientApplicationRepositoryPort,
+    private readonly listClientsHandler?: ListClientsQueryHandler,
     private readonly registerClientHandler?: RegisterClientCommandHandler,
     private readonly updateClientHandler?: UpdateClientCommandHandler,
     private readonly rotateClientSecretHandler?: RotateClientSecretCommandHandler
@@ -123,20 +106,13 @@ export class OAuth2ClientController {
   ): Promise<void> => {
     try {
       const { tenantId, isRootOperator } = getCallerContext(req);
-
-      let clients: ClientApplication[] = [];
-      if (
-        !isRootOperator &&
-        req.headers['x-tenant-id'] &&
-        this.clientRepository &&
-        typeof this.clientRepository.findByTenantId === 'function'
-      ) {
-        clients = await this.clientRepository.findByTenantId(tenantId);
-      } else if (this.clientRepository && typeof this.clientRepository.findAll === 'function') {
-        clients = await this.clientRepository.findAll();
-      }
-
-      const safeClients = clients.map((client) => toClientSafeViewDTO(client));
+      const safeClients = this.listClientsHandler
+        ? await this.listClientsHandler.execute({
+            tenantId,
+            isRootOperator,
+            hasExplicitTenantHeader: Boolean(req.headers['x-tenant-id']),
+          })
+        : [];
 
       res.status(200).json({
         count: safeClients.length,

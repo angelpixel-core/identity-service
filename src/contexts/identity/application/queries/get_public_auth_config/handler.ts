@@ -4,7 +4,7 @@ import {
   TenantAllowedAuthMethods,
   TenantPolicy,
 } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { CacheProviderPort } from '../../ports/cache/cache_provider';
 import {

@@ -1,5 +1,5 @@
 // Pending client contract to be closed in Fase 2 (Clausura Bottom-Up)
-import { OAuth2M2MClient } from '../../../interfaces/http/client/oauth2_m2m_client';
+import { OAuth2M2MClient } from '../../../sdks/typescript/src';
 
 describe('M2M E2E Spec: OAuth2 Client Credentials & Scoped Grant', () => {
   it('should authenticate confidential client and receive signed Bearer token with granted scopes', async () => {

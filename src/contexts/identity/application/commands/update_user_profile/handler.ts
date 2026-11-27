@@ -1,4 +1,4 @@
-import { UserRepositoryPort } from '../../ports/user/repository';
+import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
 import { CacheProviderPort } from '../../ports/cache/cache_provider';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { Email } from '../../../domain/value_objects/email/value';

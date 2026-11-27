@@ -1,4 +1,4 @@
-import { UserRepositoryPort } from '../../../../src/contexts/identity/application/ports/user/repository';
+import { UserRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
 import { CacheProviderPort } from '../../../../src/contexts/identity/application/ports/cache/cache_provider';
 import { User } from '../../../../src/contexts/identity/domain/entities/user/aggregate';
 import { Email } from '../../../../src/contexts/identity/domain/value_objects/email/value';

@@ -1,4 +1,4 @@
-import { UserRepositoryPort } from '../../../../src/contexts/identity/application/ports/user/repository';
+import { UserRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
 import { HashProviderPort } from '../../../../src/contexts/identity/application/ports/security/hash_provider';
 import { TokenProviderPort } from '../../../../src/contexts/identity/application/ports/security/token_provider';
 import { User } from '../../../../src/contexts/identity/domain/entities/user/aggregate';

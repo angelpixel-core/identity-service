@@ -12,9 +12,7 @@ import {
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 
-function paramStr(val: string | string[] | undefined): string {
-  return (Array.isArray(val) ? val[0] : val) ?? '';
-}
+import { paramStr } from '../shared/caller_context';
 
 /**
  * REST Driver Controller: PasskeyController (US-35)

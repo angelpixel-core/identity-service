@@ -1,5 +1,5 @@
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/client_application_repository_port';
-import { AuthorizationCodeRepositoryPort } from '../../../domain/ports/authorization_code_repository_port';
+import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
+import { AuthorizationCodeRepositoryPort } from '../../../domain/ports/repositories/authorization_code_repository_port';
 import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { AuthorizationCode } from '../../../domain/entities/authorization_code/entity';

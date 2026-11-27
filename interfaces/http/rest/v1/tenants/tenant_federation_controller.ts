@@ -6,27 +6,7 @@ import { FederatedProviderProtocol } from '../../../../../src/contexts/identity/
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 
-function getCallerContext(req: Request): {
-  tenantId: string;
-  userId: string;
-  roles: string[];
-  isRootOperator: boolean;
-} {
-  const tenantId = req.tenantId || (req.headers['x-tenant-id'] as string | undefined) || 'acme-corp';
-  const roles = Array.isArray(req.userRoles) ? req.userRoles : [];
-  const isRootOperator =
-    Boolean(req.isRootAdmin) || (tenantId === 'system' && roles.includes('superadmin'));
-  return {
-    tenantId,
-    userId: req.userId || 'unknown-actor',
-    roles,
-    isRootOperator,
-  };
-}
-
-function paramStr(val: string | string[] | undefined): string {
-  return (Array.isArray(val) ? val[0] : val) ?? '';
-}
+import { getCallerContext, paramStr } from '../shared/caller_context';
 
 /**
  * REST Driver Controller: TenantFederationController (US-33)
@@ -107,7 +87,7 @@ export class TenantFederationController {
         callerTenantId: caller.tenantId,
         callerRoles: caller.roles,
         isRootOperator: caller.isRootOperator,
-        actorId: caller.userId,
+        actorId: caller.actorId,
         providerKey,
         displayName,
         protocol,
@@ -144,7 +124,7 @@ export class TenantFederationController {
         callerTenantId: caller.tenantId,
         callerRoles: caller.roles,
         isRootOperator: caller.isRootOperator,
-        actorId: caller.userId,
+        actorId: caller.actorId,
         providerKey,
       });
 

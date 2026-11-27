@@ -1,10 +1,10 @@
-import { UserRepositoryPort } from '../../ports/user/repository';
+import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
 import { HashProviderPort } from '../../ports/security/hash_provider';
 import { TokenProviderPort } from '../../ports/security/token_provider';
 import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { Email } from '../../../domain/value_objects/email/value';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';

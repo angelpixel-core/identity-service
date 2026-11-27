@@ -1,6 +1,6 @@
-import { WebAuthnCredentialRepositoryPort } from '../../../domain/ports/webauthn_credential_repository_port';
+import { WebAuthnCredentialRepositoryPort } from '../../../domain/ports/repositories/webauthn_credential_repository_port';
 import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { RefreshSession } from '../../../domain/entities/refresh_session/aggregate';
 import { RefreshSessionRepositoryPort } from '../../../domain/ports/repositories/refresh_session_repository_port';
 import { Email } from '../../../domain/value_objects/email/value';
@@ -10,7 +10,7 @@ import { CacheProviderPort } from '../../ports/cache/cache_provider';
 import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
 import { TokenProviderPort } from '../../ports/security/token_provider';
 import { WebAuthnVerifierPort } from '../../ports/security/webauthn_verifier_port';
-import { UserRepositoryPort } from '../../ports/user/repository';
+import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
 import { ResolveClientTenantContextQueryHandler } from '../../queries/resolve_client_tenant_context/handler';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { KycClaimsResolver } from '../manage_kyc_verification/handler';
