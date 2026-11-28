@@ -1,20 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ClientApiClient,
+  ClientValidationError,
+  ClientValidationResponse,
+  defaultClientValidationApi,
+} from '../../../data/client_validation_api';
 
-export interface ClientValidationResponse {
-  authorized: boolean;
-  clientId: string;
-  clientType: 'confidential' | 'public';
-}
-
-export interface ClientValidationError {
-  status?: number;
-  errorCode?: string;
-  message?: string;
-}
-
-export interface ClientApiClient {
-  validateOrigin: (params: { clientId: string; origin?: string }) => Promise<ClientValidationResponse>;
-}
+export type { ClientApiClient, ClientValidationError, ClientValidationResponse };
 
 export interface ClientAuthorizationGuardProps {
   clientId: string;
@@ -37,31 +29,7 @@ export function ClientAuthorizationGuard({
   const [authorized, setAuthorized] = useState<boolean>(false);
   const [error, setError] = useState<ClientValidationError | null>(null);
 
-  const defaultApiClient: ClientApiClient = {
-    validateOrigin: async ({ clientId: id, origin }) => {
-      const targetOrigin = origin || (typeof window !== 'undefined' ? window.location.origin : '');
-      const response = await fetch('/api/v1/oauth2/clients/validate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(targetOrigin ? { Origin: targetOrigin } : {}),
-        },
-        body: JSON.stringify({ clientId: id }),
-      });
-
-      const body = await response.json();
-      if (!response.ok) {
-        throw {
-          status: response.status,
-          errorCode: body.error || 'client_authorization_failed',
-          message: body.message || 'Client authorization failed',
-        };
-      }
-      return body;
-    },
-  };
-
-  const client = apiClient ?? defaultApiClient;
+  const client = apiClient ?? defaultClientValidationApi;
 
   const performValidation = useCallback(async () => {
     setLoading(true);

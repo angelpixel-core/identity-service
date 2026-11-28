@@ -1,4 +1,4 @@
-import { AuthSession, LoginCredentials, RegisterCredentials } from '../domain/types';
+import { AuthSession, LoginCredentials, RegisterCredentials, UserProfile } from '../domain/types';
 import { apiRequest } from '../../../shared/api_client';
 
 /**
@@ -8,6 +8,7 @@ import { apiRequest } from '../../../shared/api_client';
 export interface AuthApiClient {
   register(credentials: RegisterCredentials): Promise<AuthSession>;
   login?(credentials: LoginCredentials): Promise<AuthSession>;
+  getProfile?(session: Pick<AuthSession, 'token' | 'tenantId'>): Promise<UserProfile>;
 }
 
 /**
@@ -54,6 +55,20 @@ export class DefaultAuthApiClient implements AuthApiClient {
 
     if (!response.ok) {
       throw new Error(response.data?.message || response.data?.error || 'Failed to sign in');
+    }
+
+    return response.data;
+  }
+
+  public async getProfile(session: Pick<AuthSession, 'token' | 'tenantId'>): Promise<UserProfile> {
+    const response = await apiRequest<UserProfile & { error?: string }>(`${this.baseUrl}/auth/me`, {
+      method: 'GET',
+      token: session.token,
+      tenantId: session.tenantId,
+    });
+
+    if (!response.ok) {
+      throw new Error(response.data?.error || 'Failed to fetch profile');
     }
 
     return response.data;

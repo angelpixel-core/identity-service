@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { DefaultAuthApiClient } from './contexts/identity/data/api';
 import { AuthSession, UserProfile } from './contexts/identity/domain/types';
 import { BoundedShell, PlatformNavTab, resolveSurfaceFromPath } from './shell/BoundedShell';
 import { AuthPortalView } from './contexts/auth/ui/views/AuthPortalView';
 import { TenantConsoleView } from './contexts/tenant/ui/views/TenantConsoleView';
 import { PlatformConsoleView } from './contexts/platform/ui/views/PlatformConsoleView';
+
+const authApiClient = new DefaultAuthApiClient();
 
 export function App() {
   const [platformTab, setPlatformTab] = useState<PlatformNavTab>('posture');
@@ -44,21 +47,7 @@ export function App() {
       throw new Error('No active session');
     }
 
-    const response = await fetch('/api/v1/auth/me', {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${activeSession.token}`,
-        'x-tenant-id': activeSession.tenantId,
-      },
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Failed to fetch profile');
-    }
-
-    return data;
+    return authApiClient.getProfile(activeSession);
   };
 
   const activePath =

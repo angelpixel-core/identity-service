@@ -1,7 +1,12 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { AuthApiClient, DefaultAuthApiClient } from '../../../data/api';
+import {
+  buildPasskeyRequestOptions,
+  requestPasskeyLoginOptions,
+  serializeAssertionCredential,
+  verifyPasskeyLogin,
+} from '../../../data/passkeys_api';
 import { AuthSession } from '../../../domain/types';
-import { apiRequest } from '../../../../../shared/api_client';
 
 export interface LoginFormProps {
   readonly apiClient?: AuthApiClient;
@@ -10,26 +15,6 @@ export interface LoginFormProps {
   readonly disabled?: boolean;
   readonly passkeysEnabled?: boolean;
   readonly clientId?: string;
-}
-
-function base64urlToUint8Array(base64url: string): Uint8Array {
-  const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
-  const base64 = (base64url + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const raw = atob(base64);
-  const output = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i += 1) {
-    output[i] = raw.charCodeAt(i);
-  }
-  return output;
-}
-
-function bufferToBase64url(buf: ArrayBuffer | Uint8Array): string {
-  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i += 1) {
-    binary += String.fromCharCode(bytes[i] ?? 0);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 /**
@@ -79,37 +64,13 @@ export function LoginForm({
 
     setIsLoading(true);
     try {
-      const optRes = await apiRequest<Record<string, any> & { message?: string; error?: string }>(
-        '/api/v1/auth/passkeys/login/options',
-        {
-          method: 'POST',
-          tenantId,
-          body: {
-            ...(email.trim() ? { email: email.trim() } : {}),
-            ...(clientId ? { clientId } : {}),
-          },
-        }
-      );
-
-      if (!optRes.ok) {
-        setError(optRes.data?.message ?? optRes.data?.error ?? 'No se pudo iniciar login con Passkey');
-        return;
-      }
-
-      const opts = optRes.data;
-      const publicKey: PublicKeyCredentialRequestOptions = {
-        ...opts,
-        challenge: base64urlToUint8Array(String(opts.challenge)) as unknown as BufferSource,
-        allowCredentials: Array.isArray(opts.allowCredentials)
-          ? opts.allowCredentials.map((cred: any) => ({
-              ...cred,
-              id: base64urlToUint8Array(String(cred.id)) as unknown as BufferSource,
-            }))
-          : [],
-      };
-
+      const opts = await requestPasskeyLoginOptions({
+        tenantId,
+        email: email.trim() || undefined,
+        clientId,
+      });
       const assertion = (await navigator.credentials.get({
-        publicKey,
+        publicKey: buildPasskeyRequestOptions(opts),
       })) as PublicKeyCredential | null;
 
       if (!assertion) {
@@ -117,41 +78,13 @@ export function LoginForm({
         return;
       }
 
-      const authResponse = assertion.response as AuthenticatorAssertionResponse;
-      const verifyPayload = {
-        id: assertion.id,
-        rawId: bufferToBase64url(assertion.rawId),
-        type: assertion.type,
-        response: {
-          authenticatorData: bufferToBase64url(authResponse.authenticatorData),
-          clientDataJSON: bufferToBase64url(authResponse.clientDataJSON),
-          signature: bufferToBase64url(authResponse.signature),
-          ...(authResponse.userHandle
-            ? { userHandle: bufferToBase64url(authResponse.userHandle) }
-            : {}),
-        },
-        clientExtensionResults: assertion.getClientExtensionResults?.() ?? {},
-      };
-
-      const verifyRes = await apiRequest<AuthSession & { message?: string; error?: string }>(
-        '/api/v1/auth/passkeys/login/verify',
-        {
-          method: 'POST',
-          tenantId,
-          body: {
-            ...(clientId ? { clientId } : {}),
-            challenge: String(opts.challenge),
-            response: verifyPayload,
-          },
-        }
-      );
-
-      if (!verifyRes.ok) {
-        setError(verifyRes.data?.message ?? verifyRes.data?.error ?? 'Fallo al verificar Passkey');
-        return;
-      }
-
-      onSuccess?.(verifyRes.data);
+      const session = await verifyPasskeyLogin({
+        tenantId,
+        clientId,
+        challenge: String(opts.challenge),
+        response: serializeAssertionCredential(assertion),
+      });
+      onSuccess?.(session);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error autenticando con Passkey');
     } finally {

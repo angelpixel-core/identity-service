@@ -4,41 +4,22 @@ import {
   M3Button,
   M3Chip,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  buildPasskeyCreationOptions,
+  listRegisteredPasskeys,
+  PasskeySummaryItem,
+  requestPasskeyRegistrationOptions,
+  revokeRegisteredPasskey,
+  serializeAttestationCredential,
+  verifyPasskeyRegistration,
+} from '../../../data/passkeys_api';
 import { AuthSession } from '../../../domain/types';
 
-export interface PasskeySummaryItem {
-  readonly id: string;
-  readonly credentialId: string;
-  readonly deviceType: 'singleDevice' | 'multiDevice';
-  readonly backedUp: boolean;
-  readonly transports: readonly string[];
-  readonly createdAt: string;
-}
+export type { PasskeySummaryItem };
 
 export interface PasskeysPanelProps {
   readonly session: AuthSession;
   readonly clientId?: string;
-}
-
-function base64urlToUint8Array(base64url: string): Uint8Array {
-  const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
-  const base64 = (base64url + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const raw = atob(base64);
-  const output = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i += 1) {
-    output[i] = raw.charCodeAt(i);
-  }
-  return output;
-}
-
-function bufferToBase64url(buf: ArrayBuffer | Uint8Array): string {
-  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i += 1) {
-    binary += String.fromCharCode(bytes[i] ?? 0);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 /**
@@ -54,13 +35,7 @@ export function PasskeysPanel({ session, clientId }: PasskeysPanelProps) {
   const loadPasskeys = async () => {
     setLoading(true);
     try {
-      const res = await apiRequest<{ passkeys?: PasskeySummaryItem[] }>('/api/v1/auth/passkeys', {
-        token: session.token,
-        tenantId: session.tenantId,
-      });
-      if (res.ok) {
-        setPasskeys(Array.isArray(res.data?.passkeys) ? res.data.passkeys : []);
-      }
+      setPasskeys(await listRegisteredPasskeys(session));
     } catch {
       // ignore initial fetch error in offline/mocked environments
     } finally {
@@ -83,43 +58,9 @@ export function PasskeysPanel({ session, clientId }: PasskeysPanelProps) {
 
     setRegistering(true);
     try {
-      const optionsRes = await apiRequest<
-        Record<string, any> & { message?: string; error?: string }
-      >('/api/v1/auth/passkeys/register/options', {
-        method: 'POST',
-        token: session.token,
-        tenantId: session.tenantId,
-        body: {
-          email: session.email,
-          ...(clientId ? { clientId } : {}),
-        },
-      });
-
-      if (!optionsRes.ok) {
-        setError(optionsRes.data?.message ?? optionsRes.data?.error ?? 'Error iniciando registro Passkey');
-        return;
-      }
-
-      const opts = optionsRes.data;
-      const publicKey: PublicKeyCredentialCreationOptions = {
-        ...opts,
-        rp: opts.rp,
-        pubKeyCredParams: Array.isArray(opts.pubKeyCredParams) ? opts.pubKeyCredParams : [],
-        challenge: base64urlToUint8Array(String(opts.challenge)) as unknown as BufferSource,
-        user: {
-          ...opts.user,
-          id: base64urlToUint8Array(String(opts.user?.id ?? session.userId)) as unknown as BufferSource,
-        },
-        excludeCredentials: Array.isArray(opts.excludeCredentials)
-          ? opts.excludeCredentials.map((cred: any) => ({
-              ...cred,
-              id: base64urlToUint8Array(String(cred.id)) as unknown as BufferSource,
-            }))
-          : [],
-      };
-
+      const opts = await requestPasskeyRegistrationOptions(session, clientId);
       const credential = (await navigator.credentials.create({
-        publicKey,
+        publicKey: buildPasskeyCreationOptions(opts, session.userId),
       })) as PublicKeyCredential | null;
 
       if (!credential) {
@@ -127,36 +68,10 @@ export function PasskeysPanel({ session, clientId }: PasskeysPanelProps) {
         return;
       }
 
-      const attestation = credential.response as AuthenticatorAttestationResponse;
-      const verifyPayload = {
-        id: credential.id,
-        rawId: bufferToBase64url(credential.rawId),
-        type: credential.type,
-        response: {
-          clientDataJSON: bufferToBase64url(attestation.clientDataJSON),
-          attestationObject: bufferToBase64url(attestation.attestationObject),
-          transports:
-            typeof attestation.getTransports === 'function' ? attestation.getTransports() : [],
-        },
-        clientExtensionResults: credential.getClientExtensionResults?.() ?? {},
-      };
-
-      const verifyRes = await apiRequest<
-        PasskeySummaryItem & { message?: string; error?: string }
-      >('/api/v1/auth/passkeys/register/verify', {
-        method: 'POST',
-        token: session.token,
-        tenantId: session.tenantId,
-        body: {
-          ...(clientId ? { clientId } : {}),
-          response: verifyPayload,
-        },
+      await verifyPasskeyRegistration(session, {
+        clientId,
+        response: serializeAttestationCredential(credential),
       });
-
-      if (!verifyRes.ok) {
-        setError(verifyRes.data?.message ?? verifyRes.data?.error ?? 'Verificación WebAuthn fallida');
-        return;
-      }
 
       setSuccess('Passkey biométrica registrada correctamente.');
       await loadPasskeys();
@@ -169,19 +84,12 @@ export function PasskeysPanel({ session, clientId }: PasskeysPanelProps) {
 
   const handleRevoke = async (id: string) => {
     setError(null);
-    const res = await apiRequest<{ message?: string; error?: string }>(
-      `/api/v1/auth/passkeys/${encodeURIComponent(id)}`,
-      {
-        method: 'DELETE',
-        token: session.token,
-        tenantId: session.tenantId,
-      }
-    );
-    if (!res.ok) {
-      setError(res.data?.message ?? res.data?.error ?? 'No se pudo revocar la Passkey');
-      return;
+    try {
+      await revokeRegisteredPasskey(session, id);
+      await loadPasskeys();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo revocar la Passkey');
     }
-    await loadPasskeys();
   };
 
   return (

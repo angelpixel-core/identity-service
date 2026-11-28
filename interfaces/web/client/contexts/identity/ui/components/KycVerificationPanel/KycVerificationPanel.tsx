@@ -4,22 +4,38 @@ import {
   M3Button,
   M3Chip,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  fetchKycStatus,
+  KycStatusSnapshot,
+  startKycVerificationSession,
+} from '../../../data/kyc_api';
 import { AuthSession } from '../../../domain/types';
 import { KycBadgeStatus } from '../UserProfileCard';
 
-export interface KycStatusSnapshot {
-  readonly status: KycBadgeStatus;
-  readonly level: string;
-  readonly kycVerified: boolean;
-  readonly providerRef: string | null;
-}
+export type { KycStatusSnapshot };
 
 export interface KycVerificationPanelProps {
   readonly session: AuthSession;
   readonly kycMinLevel?: string;
   readonly kycRequired?: boolean;
   readonly onStatusChange?: (status: KycBadgeStatus) => void;
+}
+
+const KYC_CHIP_TONES: Record<KycBadgeStatus, 'success' | 'warning' | 'error' | 'neutral'> = {
+  VERIFIED: 'success',
+  PENDING: 'warning',
+  REJECTED: 'error',
+  UNVERIFIED: 'neutral',
+};
+
+async function probeCameraPermissionSilently(): Promise<void> {
+  if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    stream.getTracks().forEach((t) => t.stop());
+  } catch {
+    // Fallback limpio a flujo determinista cuando no hay cámara o permisos
+  }
 }
 
 /**
@@ -39,13 +55,10 @@ export function KycVerificationPanel({
 
   const loadStatus = async () => {
     try {
-      const res = await apiRequest<KycStatusSnapshot>('/api/v1/auth/kyc/status', {
-        token: session.token,
-        tenantId: session.tenantId,
-      });
-      if (res.ok && res.data?.status) {
-        setSnapshot(res.data);
-        onStatusChange?.(res.data.status);
+      const next = await fetchKycStatus(session);
+      if (next) {
+        setSnapshot(next);
+        onStatusChange?.(next.status);
       }
     } catch {
       // ignore offline/mocked environments
@@ -61,34 +74,12 @@ export function KycVerificationPanel({
     setError(null);
     setNotice(null);
     try {
-      // Verificación opcional de cámara en cliente (sin enviar ni almacenar video en el core)
-      if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          stream.getTracks().forEach((t) => t.stop());
-        } catch {
-          // Fallback limpio a flujo determinista cuando no hay cámara o permisos
-        }
-      }
-
-      const res = await apiRequest<
-        KycStatusSnapshot & { sessionUrl?: string; mode?: string; message?: string; error?: string }
-      >('/api/v1/auth/kyc/sessions', {
-        method: 'POST',
-        token: session.token,
-        tenantId: session.tenantId,
-        body: { level: kycMinLevel === 'biometric_liveness' ? 'biometric_liveness' : 'basic' },
-      });
-
-      if (!res.ok) {
-        setError(res.data?.message ?? res.data?.error ?? 'No se pudo iniciar la verificación KYC');
-        return;
-      }
-
-      setSnapshot(res.data);
-      onStatusChange?.(res.data.status);
+      await probeCameraPermissionSilently();
+      const created = await startKycVerificationSession(session, kycMinLevel);
+      setSnapshot(created);
+      onStatusChange?.(created.status);
       setNotice(
-        `Sesión KYC iniciada (${res.data.providerRef ?? 'pending'}). Completa la verificación con el proveedor.`
+        `Sesión KYC iniciada (${created.providerRef ?? 'pending'}). Completa la verificación con el proveedor.`
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error iniciando verificación KYC');
@@ -130,15 +121,7 @@ export function KycVerificationPanel({
         <div className="m3-cluster" style={{ marginBottom: '0.5rem' }}>
           <M3Chip
             label={`Estado: ${snapshot.status}`}
-            tone={
-              snapshot.status === 'VERIFIED'
-                ? 'success'
-                : snapshot.status === 'PENDING'
-                  ? 'warning'
-                  : snapshot.status === 'REJECTED'
-                    ? 'error'
-                    : 'neutral'
-            }
+            tone={KYC_CHIP_TONES[snapshot.status] ?? 'neutral'}
             testId="kyc-panel-status-chip"
           />
           <M3Chip label={`Nivel: ${snapshot.level}`} tone="neutral" />
