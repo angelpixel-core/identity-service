@@ -7,7 +7,7 @@ import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/err
 import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
 import { WebAuthnVerifierPort } from '../../ports/security/webauthn_verifier_port';
 import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
-import { ResolveClientTenantContextQueryHandler } from '../../queries/resolve_client_tenant_context/handler';
+import { ResolveClientTenantContextQueryHandler } from '../../slices/clients/queries/resolve_client_tenant_context/handler';
 import {
   WEBAUTHN_CHALLENGE_TTL_SECONDS,
   resolveWebAuthnRelyingParty,

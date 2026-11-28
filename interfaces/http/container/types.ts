@@ -28,7 +28,7 @@ import type { FederationStateManager } from '../../../src/contexts/identity/infr
 import type { TenantFederatedProviderResolver } from '../../../src/contexts/identity/application/services/tenant_federated_provider_resolver';
 import type { KycClaimsResolver } from '../../../src/contexts/identity/application/services/kyc_claims_resolver';
 import type { LinkOrProvisionFederatedUserCommandHandler } from '../../../src/contexts/identity/application/commands/link_or_provision_federated_user/handler';
-import type { ValidateClientOriginQueryHandler } from '../../../src/contexts/identity/application/queries/validate_client_origin/handler';
+import type { ValidateClientOriginQueryHandler } from '../../../src/contexts/identity/application/slices/clients/queries/validate_client_origin/handler';
 import type { MetricsPort } from '../../../src/contexts/shared/domain/telemetry/metrics_port';
 import type { HealthCheckPort } from '../../../src/contexts/shared/domain/health/health_check_port';
 import type { AuthController } from '../rest/v1/identity/auth.controller';

@@ -12,7 +12,7 @@ import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port'
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { TenantPolicyDTO, toTenantPolicyDTO } from '../../queries/get_tenant_policy/handler';
 import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
-import { invalidateAuthConfigCacheForTenant } from '../../queries/get_public_auth_config/handler';
+import { invalidateAuthConfigCacheForTenant } from '../../slices/auth_users/queries/get_public_auth_config/handler';
 
 export interface UpsertTenantPolicyCommand {
   readonly targetTenantId: string;

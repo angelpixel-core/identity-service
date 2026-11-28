@@ -8,8 +8,8 @@ import {
   DomainValidationError,
   ConflictError,
 } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { RegisterUserCommand } from '../../../../../src/contexts/identity/application/commands/register_user/command';
-import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_user/handler';
+import { RegisterUserCommand } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/register_user/command';
+import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/register_user/handler';
 
 describe('Application Command Handler: RegisterUserCommandHandler', () => {
   let userRepository: jest.Mocked<UserRepositoryPort>;

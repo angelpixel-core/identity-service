@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { ClientApplicationRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
 import { CacheProviderPort } from '../../../src/contexts/identity/application/ports/cache/cache_provider_port';
-import { ValidateClientOriginQueryHandler } from '../../../src/contexts/identity/application/queries/validate_client_origin/handler';
-import { ClientValidationResultDTO } from '../../../src/contexts/identity/application/dtos/client_validation/dto';
+import { ValidateClientOriginQueryHandler } from '../../../src/contexts/identity/application/slices/clients/queries/validate_client_origin/handler';
+import { ClientValidationResultDTO } from '../../../src/contexts/identity/application/slices/clients/dtos/client_validation/dto';
 import {
   extractClientValidationParams,
   mapValidationErrorToHttpStatus,

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { IssueAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/commands/issue_authorization_code/handler';
-import { ResolveClientTenantContextQueryHandler } from '../../../../../src/contexts/identity/application/queries/resolve_client_tenant_context/handler';
+import { ResolveClientTenantContextQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 
 function readAuthorizeParam(req: Request, key: string): string | undefined {

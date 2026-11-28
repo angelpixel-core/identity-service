@@ -10,11 +10,11 @@ import { InMemoryClientTenantBindingRepository } from '../../../../../src/contex
 import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
 import { MemoryCacheAdapter } from '../../../../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
 import { DefaultTenantFederatedProvidersAdapter } from '../../../../../src/contexts/identity/application/ports/federation/tenant_federated_providers_port';
-import { ResolveClientTenantContextQueryHandler } from '../../../../../src/contexts/identity/application/queries/resolve_client_tenant_context/handler';
+import { ResolveClientTenantContextQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
 import {
   GetPublicAuthConfigQueryHandler,
   invalidateAuthConfigCacheForTenant,
-} from '../../../../../src/contexts/identity/application/queries/get_public_auth_config/handler';
+} from '../../../../../src/contexts/identity/application/slices/auth_users/queries/get_public_auth_config/handler';
 
 describe('Unit: US-31 GetPublicAuthConfigQueryHandler', () => {
   const setup = async () => {

@@ -3,8 +3,8 @@ import { CacheProviderPort } from '../../../../../src/contexts/identity/applicat
 import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { ValidateClientOriginQueryHandler } from '../../../../../src/contexts/identity/application/queries/validate_client_origin/handler';
-import { CachedRegisteredClientDTO } from '../../../../../src/contexts/identity/application/dtos/client_validation/dto';
+import { ValidateClientOriginQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/validate_client_origin/handler';
+import { CachedRegisteredClientDTO } from '../../../../../src/contexts/identity/application/slices/clients/dtos/client_validation/dto';
 
 describe('Application Query Handler: ValidateClientOriginQueryHandler', () => {
   let clientRepository: jest.Mocked<ClientApplicationRepositoryPort>;

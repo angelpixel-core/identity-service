@@ -8,8 +8,8 @@ import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/
 import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider_port';
 import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
 import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
-import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_user/handler';
-import { LoginUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/login_user/handler';
+import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/register_user/handler';
+import { LoginUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/login_user/handler';
 
 class InMemoryUserRepo implements UserRepositoryPort {
   private readonly users = new Map<string, User>();

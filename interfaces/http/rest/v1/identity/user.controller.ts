@@ -2,9 +2,9 @@
 import type { Request, Response, NextFunction } from 'express';
 
 // 4. Capa de Aplicación (Puertos, Casos de Uso y DTOs)
-import type { GetUserProfileQueryHandler } from '@identity/application/queries/get_user_profile/handler';
-import type { UpdateUserProfileCommandHandler } from '@identity/application/commands/update_user_profile/handler';
-import type { DeleteUserCommandHandler } from '@identity/application/commands/delete_user/handler';
+import type { GetUserProfileQueryHandler } from '@identity/application/slices/auth_users/queries/get_user_profile/handler';
+import type { UpdateUserProfileCommandHandler } from '@identity/application/slices/auth_users/commands/update_user_profile/handler';
+import type { DeleteUserCommandHandler } from '@identity/application/slices/auth_users/commands/delete_user/handler';
 
 // 5. Capa de Dominio (Excepciones y Value Objects)
 import { DomainValidationError } from '@identity/domain/exceptions/user/error';

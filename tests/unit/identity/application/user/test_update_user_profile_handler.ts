@@ -3,7 +3,7 @@ import { CacheProviderPort } from '../../../../../src/contexts/identity/applicat
 import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
 import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
 import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { UpdateUserProfileCommandHandler } from '../../../../../src/contexts/identity/application/commands/update_user_profile/handler';
+import { UpdateUserProfileCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/update_user_profile/handler';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 
 describe('Application Command Handler: UpdateUserProfileCommandHandler', () => {

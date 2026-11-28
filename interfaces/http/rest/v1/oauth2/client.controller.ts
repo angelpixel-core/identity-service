@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
-import { ValidateClientOriginQueryHandler } from '../../../../../src/contexts/identity/application/queries/validate_client_origin/handler';
-import { ListClientsQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_clients/handler';
+import { ValidateClientOriginQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/validate_client_origin/handler';
+import { ListClientsQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/list_clients/handler';
 import {
   ClientValidationErrorCode,
   ClientValidationResultDTO,
-} from '../../../../../src/contexts/identity/application/dtos/client_validation/dto';
-import { RegisterClientCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_client/handler';
-import { UpdateClientCommandHandler } from '../../../../../src/contexts/identity/application/commands/update_client/handler';
-import { RotateClientSecretCommandHandler } from '../../../../../src/contexts/identity/application/commands/rotate_client_secret/handler';
+} from '../../../../../src/contexts/identity/application/slices/clients/dtos/client_validation/dto';
+import { RegisterClientCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/register_client/handler';
+import { UpdateClientCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/update_client/handler';
+import { RotateClientSecretCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/rotate_client_secret/handler';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 

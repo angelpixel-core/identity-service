@@ -5,7 +5,7 @@ import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
 import { WebAuthnVerifierPort } from '../../ports/security/webauthn_verifier_port';
-import { ResolveClientTenantContextQueryHandler } from '../../queries/resolve_client_tenant_context/handler';
+import { ResolveClientTenantContextQueryHandler } from '../../slices/clients/queries/resolve_client_tenant_context/handler';
 import {
   WEBAUTHN_CHALLENGE_TTL_SECONDS,
   resolveWebAuthnRelyingParty,

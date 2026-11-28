@@ -3,9 +3,9 @@ import { CacheProviderPort } from '../../../../../src/contexts/identity/applicat
 import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
 import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
 import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { GetUserProfileQuery } from '../../../../../src/contexts/identity/application/queries/get_user_profile/query';
-import { GetUserProfileQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_user_profile/handler';
-import { UserProfileDTO } from '../../../../../src/contexts/identity/application/dtos/user_profile/dto';
+import { GetUserProfileQuery } from '../../../../../src/contexts/identity/application/slices/auth_users/queries/get_user_profile/query';
+import { GetUserProfileQueryHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/queries/get_user_profile/handler';
+import { UserProfileDTO } from '../../../../../src/contexts/identity/application/slices/auth_users/dtos/user_profile/dto';
 
 describe('Application Query Handler: GetUserProfileQueryHandler', () => {
   let userRepository: jest.Mocked<UserRepositoryPort>;

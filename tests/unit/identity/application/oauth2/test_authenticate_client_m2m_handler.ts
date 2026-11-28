@@ -5,9 +5,9 @@ import { SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/ap
 import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { AuthenticateClientM2MCommand } from '../../../../../src/contexts/identity/application/commands/authenticate_client_m2m/command';
-import { AuthenticateClientM2MCommandHandler } from '../../../../../src/contexts/identity/application/commands/authenticate_client_m2m/handler';
-import { OAuth2TokenResponseDTO } from '../../../../../src/contexts/identity/application/dtos/oauth2_token/dto';
+import { AuthenticateClientM2MCommand } from '../../../../../src/contexts/identity/application/slices/clients/commands/authenticate_client_m2m/command';
+import { AuthenticateClientM2MCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/authenticate_client_m2m/handler';
+import { OAuth2TokenResponseDTO } from '../../../../../src/contexts/identity/application/slices/clients/dtos/oauth2_token/dto';
 import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('Application Command Handler: AuthenticateClientM2MCommandHandler (RFC 6749 Client Credentials & RFC 7519 JWT)', () => {
