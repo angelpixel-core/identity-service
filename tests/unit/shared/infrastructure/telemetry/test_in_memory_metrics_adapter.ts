@@ -1,4 +1,4 @@
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('Telemetry Domain: InMemoryMetricsAdapter (US-21)', () => {
   let adapter: InMemoryMetricsAdapter;
