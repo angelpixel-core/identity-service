@@ -8,7 +8,7 @@ import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_
 import { AuthenticateClientM2MCommand } from '../../../../../src/contexts/identity/application/commands/authenticate_client_m2m/command';
 import { AuthenticateClientM2MCommandHandler } from '../../../../../src/contexts/identity/application/commands/authenticate_client_m2m/handler';
 import { OAuth2TokenResponseDTO } from '../../../../../src/contexts/identity/application/dtos/oauth2_token/dto';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('Application Command Handler: AuthenticateClientM2MCommandHandler (RFC 6749 Client Credentials & RFC 7519 JWT)', () => {
   let clientRepository: jest.Mocked<ClientApplicationRepositoryPort>;

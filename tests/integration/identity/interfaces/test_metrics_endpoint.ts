@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../../../../interfaces/http/server';
-import { InMemoryMetricsAdapter } from '../../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 import { OpenTelemetryMetricsAdapter } from '../../../../src/contexts/shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
 
 describe('Integration API: Structured Metrics & Prometheus Endpoint (US-21)', () => {

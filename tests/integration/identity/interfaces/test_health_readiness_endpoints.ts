@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../../../../interfaces/http/server';
-import { InMemoryHealthAdapter } from '../../../../src/contexts/shared/domain/health/in_memory_health_adapter';
+import { InMemoryHealthAdapter } from '../../../../src/contexts/shared/infrastructure/health/in_memory_health_adapter';
 import { PostgresProbe, SqlQueryClient } from '../../../../src/contexts/shared/infrastructure/health/probes/postgres_probe';
 import { CacheProbe, CacheCheckProvider } from '../../../../src/contexts/shared/infrastructure/health/probes/cache_probe';
 import { KeyVaultProbe, KeyVaultProvider } from '../../../../src/contexts/shared/infrastructure/health/probes/keyvault_probe';

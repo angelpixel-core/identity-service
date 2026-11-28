@@ -1,6 +1,6 @@
 import type { Express } from 'express';
 import type { DynamicPostgresPoolManager } from '../../../src/contexts/identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
-import { InMemoryMetricsAdapter } from '../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 import { OpenTelemetryMetricsAdapter } from '../../../src/contexts/shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
 import { InMemorySecurityAuditLogger } from '../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
 import { ConsoleSecurityAuditLogger } from '../../../src/contexts/identity/infrastructure/logging/console_security_audit_logger';

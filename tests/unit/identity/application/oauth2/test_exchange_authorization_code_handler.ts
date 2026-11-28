@@ -8,7 +8,7 @@ import { AuthorizationCode } from '../../../../../src/contexts/identity/domain/e
 import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('Application Command: ExchangeAuthorizationCodeCommandHandler (RFC 6749 & RFC 7636)', () => {
   let clientRepository: InMemoryClientApplicationRepository;

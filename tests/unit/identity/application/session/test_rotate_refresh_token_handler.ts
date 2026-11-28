@@ -3,7 +3,7 @@ import { InMemoryRefreshSessionRepository } from '../../../../../src/contexts/id
 import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
 import { RsaKeyAdapter } from '../../../../../src/contexts/identity/infrastructure/security/rsa_key_adapter';
 import { RefreshSession } from '../../../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('Application Command: RotateRefreshTokenCommandHandler (US-09)', () => {
   let sessionRepository: InMemoryRefreshSessionRepository;

@@ -5,7 +5,7 @@ import { CrossTenantContextViolationError } from '../../../../../src/contexts/id
 import { DatabaseClient } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
 import { TraceContext } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
 import { CorrelationContextStorage } from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 interface MockPoolClient extends DatabaseClient {
   query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }>;

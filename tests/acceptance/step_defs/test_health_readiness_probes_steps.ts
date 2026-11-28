@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../../../interfaces/http/server';
-import { InMemoryHealthAdapter } from '../../../src/contexts/shared/domain/health/in_memory_health_adapter';
+import { InMemoryHealthAdapter } from '../../../src/contexts/shared/infrastructure/health/in_memory_health_adapter';
 import { DependencyProbe } from '../../../src/contexts/shared/domain/health/dependency_probe';
 import { ProbeResult } from '../../../src/contexts/shared/domain/health/health_types';
 

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 import { Request, Response, NextFunction } from 'express';
 import { createMetricsMiddleware } from '../../../../../src/contexts/shared/infrastructure/telemetry/metrics_middleware';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
+import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('createMetricsMiddleware (US-21 HTTP Telemetry)', () => {
   let metricsAdapter: InMemoryMetricsAdapter;
