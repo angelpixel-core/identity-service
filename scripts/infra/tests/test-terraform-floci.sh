@@ -11,7 +11,7 @@ BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 TF_ENV_DIR="${ROOT_DIR}/infrastructure/terraform/environments/local"
 TLS_DIR="${ROOT_DIR}/infrastructure/local/floci/.tls"
 PROXY_SCRIPT="${ROOT_DIR}/scripts/infra/floci-proxy.mjs"

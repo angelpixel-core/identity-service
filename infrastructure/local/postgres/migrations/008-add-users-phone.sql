@@ -3,8 +3,4 @@
 -- Bounded Context: identity / registration
 -- ==============================================================================
 
-\c identity_db;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT NULL;
-
-\c identity_test_db;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT NULL;

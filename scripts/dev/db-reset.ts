@@ -59,13 +59,12 @@ async function flushRedis(redisUrlOrPort?: string): Promise<boolean> {
 }
 
 function extractDbSql(rawContent: string, noSeeds = false): string {
-  // Discard tests db part if present
-  const dbPart = rawContent.split(/\\c\s+identity_test_db;/i)[0];
-  // Remove \c identity_db; directives
+  // Defensive compatibility: discard test db section and \c directives if ever present
+  const dbPart = rawContent.split(/\\c\s+identity_test_db;/i)[0] ?? '';
   let cleanSql = dbPart.replace(/\\c\s+identity_db;/gi, '').trim();
 
   if (noSeeds && cleanSql.includes('INSERT INTO registered_clients')) {
-    cleanSql = cleanSql.split(/INSERT INTO registered_clients/i)[0].trim();
+    cleanSql = (cleanSql.split(/INSERT INTO registered_clients/i)[0] ?? '').trim();
   }
 
   return cleanSql;
@@ -122,26 +121,30 @@ export async function resetDatabase(options: ResetOptions = {}): Promise<void> {
     const schemaLatency = Math.round(performance.now() - startSchema);
     log(`${colors.green}✓ Schema 'public' purged and recreated (${schemaLatency}ms)${colors.reset}`);
 
-    // 4. Execute DDL Migrations from infrastructure/local/initdb.d/
-    const initDir = path.resolve(__dirname, '../../infrastructure/local/initdb.d');
-    const ddlFiles = [
-      '005-create-identity-schema.sql',
-      '006-create-registered-clients.sql',
-      '007-enable-postgresql-rls.sql',
-      '008-create-federated-identities.sql',
-    ];
+    // 4. Execute DDL Migrations dynamically from infrastructure/local/postgres/migrations/
+    const migrationsDir = path.resolve(__dirname, '../../infrastructure/local/postgres/migrations');
+    if (!fs.existsSync(migrationsDir)) {
+      throw new Error(`Migrations directory not found: ${migrationsDir}`);
+    }
+
+    const ddlFiles = fs
+      .readdirSync(migrationsDir)
+      .filter((file) => file.endsWith('.sql'))
+      .sort((a, b) => a.localeCompare(b));
+
+    if (ddlFiles.length === 0) {
+      throw new Error(`No SQL migration files found in: ${migrationsDir}`);
+    }
 
     for (const file of ddlFiles) {
       const startFile = performance.now();
-      const filePath = path.join(initDir, file);
-      if (!fs.existsSync(filePath)) {
-        throw new Error(`Migration file not found: ${filePath}`);
-      }
-
+      const filePath = path.join(migrationsDir, file);
       const rawSql = fs.readFileSync(filePath, 'utf-8');
       const cleanSql = extractDbSql(rawSql, options.noSeeds);
 
-      await client.query(cleanSql);
+      if (cleanSql.length > 0) {
+        await client.query(cleanSql);
+      }
       const fileLatency = Math.round(performance.now() - startFile);
       log(`${colors.green}✓ Executed migration: ${file} (${fileLatency}ms)${colors.reset}`);
     }
@@ -172,12 +175,26 @@ export async function resetDatabase(options: ResetOptions = {}): Promise<void> {
       log(`${colors.green}✓ Seeded Platform Root Superadmin '${rootEmail}' in tenant '${rootTenantId}' (${seedLatency}ms)${colors.reset}`);
     }
 
-    // 6. Verify Row Counts
-    const usersCount = (await client.query('SELECT COUNT(*)::int as count FROM users')).rows[0].count;
-    const clientsCount = (await client.query('SELECT COUNT(*)::int as count FROM registered_clients')).rows[0].count;
-    const fedCount = (await client.query('SELECT COUNT(*)::int as count FROM federated_identities')).rows[0].count;
+    // 6. Verify Row Counts across all migrated tables
+    const migratedTables = [
+      'users',
+      'registered_clients',
+      'federated_identities',
+      'client_tenant_bindings',
+      'tenant_policies',
+      'webauthn_credentials',
+      'user_kyc_verifications',
+      'tenant_federated_providers',
+    ] as const;
 
-    log(`${colors.cyan}📊 Database Status:${colors.reset} users: ${usersCount}, registered_clients: ${clientsCount}, federated_identities: ${fedCount}`);
+    const statusSummary: string[] = [];
+    for (const tableName of migratedTables) {
+      const result = await client.query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM ${tableName}`);
+      const count = result.rows[0]?.count ?? 0;
+      statusSummary.push(`${tableName}: ${count}`);
+    }
+
+    log(`${colors.cyan}📊 Database Status:${colors.reset} ${statusSummary.join(', ')}`);
 
     // 7. Redis Flush
     const redisOk = await flushRedis(process.env.REDIS_URL || 'redis://localhost:6379');

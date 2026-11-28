@@ -149,14 +149,14 @@ jobs:
                 --name "<< pipeline.parameters.aks_cluster_name >>" \
                 --overwrite-existing
 
-              bash scripts/deploy-helm-rollout.sh \
+              bash scripts/infra/deploy-helm-rollout.sh \
                 --release "<< pipeline.parameters.helm_release_name >>" \
                 --namespace "<< pipeline.parameters.k8s_namespace >>" \
                 --registry "<< pipeline.parameters.acr_login_server >>" \
                 --image-tag "${SHA_TAG}" \
                 --timeout 120s
             else
-              bash scripts/deploy-helm-rollout.sh \
+              bash scripts/infra/deploy-helm-rollout.sh \
                 --release "<< pipeline.parameters.helm_release_name >>" \
                 --namespace "<< pipeline.parameters.k8s_namespace >>" \
                 --registry "<< pipeline.parameters.acr_login_server >>" \

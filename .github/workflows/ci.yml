@@ -64,10 +64,12 @@ jobs:
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -d identity_db -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp"; CREATE EXTENSION IF NOT EXISTS "pgcrypto";'
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -d identity_test_db -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp"; CREATE EXTENSION IF NOT EXISTS "pgcrypto";'
 
-          # 3. Aplicar todas las migraciones DDL en orden ascendente (005, 006, 007, 008)
-          for sql_file in infrastructure/local/initdb.d/*.sql; do
-            echo "Applying $sql_file..."
-            docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U postgres -d postgres < "$sql_file"
+          # 3. Aplicar todas las migraciones DDL en orden ascendente en ambas bases de datos
+          for target_db in "${POSTGRES_DB}" "${POSTGRES_TEST_DB}"; do
+            for sql_file in infrastructure/local/postgres/migrations/*.sql; do
+              echo "Applying $sql_file to $target_db..."
+              docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U postgres -d "$target_db" < "$sql_file"
+            done
           done
 
       - name: Set up Node.js & dependencies

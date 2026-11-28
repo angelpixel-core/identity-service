@@ -33,11 +33,11 @@
     "test:e2e": "NODE_ENV=test jest --config jest.config.js tests/e2e",
     "test:sdk": "NODE_ENV=test jest --config jest.config.js sdks/typescript/tests",
     "cert:generate": "bash deployments/tls/generate-local-certs.sh",
-    "test:ingress": "bash scripts/infra/test-ingress-routing.sh",
-    "test:helm": "bash scripts/infra/test-helm-chart.sh",
-    "test:cicd": "bash scripts/infra/test-cicd-pipeline.sh",
-    "test:infra": "bash scripts/infra/test-terraform-floci.sh",
-    "test:infra:apply": "bash scripts/infra/test-terraform-floci.sh --apply",
+    "test:ingress": "bash scripts/infra/tests/test-ingress-routing.sh",
+    "test:helm": "bash scripts/infra/tests/test-helm-chart.sh",
+    "test:cicd": "bash scripts/infra/tests/test-cicd-pipeline.sh",
+    "test:infra": "bash scripts/infra/tests/test-terraform-floci.sh",
+    "test:infra:apply": "bash scripts/infra/tests/test-terraform-floci.sh --apply",
     "test": "npm run test:unit && npm run test:integration"
   },
   "dependencies": {
