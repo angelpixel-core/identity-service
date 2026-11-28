@@ -27,7 +27,7 @@ class PassThroughCacheAdapter implements CacheProviderPort {
 }
 
 /**
- * Middleware de Autorización de Aplicaciones Cliente
+ * Middleware de Autorización de Aplicaciones Cliente.
  * Delega la verificación de existencia, estado activo y concordancia de orígenes
  * al caso de uso `ValidateClientOriginQueryHandler`.
  */

@@ -43,11 +43,12 @@ import { HealthCheckPort } from '../../src/contexts/shared/domain/health/health_
 import { OpenTelemetryMetricsAdapter } from '../../src/contexts/shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
 import { InMemoryMetricsAdapter } from '../../src/contexts/shared/domain/telemetry/in_memory_metrics_adapter';
 import { createMetricsMiddleware } from '../../src/contexts/shared/infrastructure/telemetry/metrics_middleware';
-import { traceContextMiddleware } from './middlewares/trace_context_middleware';
-import { tenantContextMiddleware } from './middlewares/tenant_context_middleware';
-import { createAuthMiddleware } from './middlewares/auth_middleware';
-import { createCrossTenantGuard } from './middlewares/cross_tenant_guard';
-import { clientAuthorizationMiddleware } from './middlewares/client_authorization_middleware';
+import { traceContextMiddleware } from './middlewares/trace_context.middleware';
+import { tenantContextMiddleware } from './middlewares/tenant_context.middleware';
+import { createAuthMiddleware } from './middlewares/auth.middleware';
+import { cookiesMiddleware } from './middlewares/cookies.middleware';
+import { createCrossTenantGuard } from './guards/cross_tenant.guard';
+import { clientAuthorizationMiddleware } from './middlewares/client_authorization.middleware';
 import { ClientApplicationRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
 import { PostgresClientApplicationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_application/postgres_client_repository';
 import { InMemoryClientApplicationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
@@ -132,7 +133,7 @@ import { FederatedIdentityRepositoryPort } from '../../src/contexts/identity/dom
 import { PostgresFederatedIdentityRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/federated_identity/postgres_federated_identity_repository';
 import { InMemoryFederatedIdentityRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/federated_identity/in_memory_federated_identity_repository';
 import { FederationController } from './rest/v1/federation/federation_controller';
-import { createRequireRootAdminMiddleware } from './middlewares/require_root_admin';
+import { createRootAdminGuard } from './guards/root_admin.guard';
 import { SecretsController } from './rest/v1/secrets/secrets_controller';
 import { GetSecretsStatusQueryHandler } from '../../src/contexts/identity/application/queries/get_secrets_status/handler';
 import { RotateSigningKeyCommandHandler } from '../../src/contexts/identity/application/commands/rotate_signing_key/handler';
@@ -209,22 +210,7 @@ export function createApp(deps?: AppDependencies): Express {
   app.use(createMetricsMiddleware(metricsAdapter));
 
   // Middleware ligero para parsing de cookies sin dependencias externas
-  app.use((req: Request, _res: Response, next: NextFunction) => {
-    if (!req.cookies) {
-      const cookieHeader = req.headers.cookie;
-      const cookies: Record<string, string> = {};
-      if (cookieHeader) {
-        cookieHeader.split(';').forEach((cookie) => {
-          const [name, ...rest] = cookie.trim().split('=');
-          if (name) {
-            cookies[name] = decodeURIComponent(rest.join('='));
-          }
-        });
-      }
-      req.cookies = cookies;
-    }
-    next();
-  });
+  app.use(cookiesMiddleware);
 
   const auditLogger =
     deps?.auditLogger ??
@@ -881,7 +867,7 @@ export function createApp(deps?: AppDependencies): Express {
   );
 
   // Rutas de Gobernanza de Secretos en Caliente (US-16 & ADR-0009 — Root Superadmin Only)
-  const requireRootAdmin = createRequireRootAdminMiddleware(auditLogger);
+  const requireRootAdmin = createRootAdminGuard(auditLogger);
   const getSecretsStatusHandler = new GetSecretsStatusQueryHandler({
     asymmetricKeyProvider,
     getPool,

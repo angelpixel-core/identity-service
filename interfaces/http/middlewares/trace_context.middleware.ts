@@ -11,6 +11,29 @@ declare global {
   }
 }
 
+function readTrimmedHeader(req: Request, headerName: string): string | undefined {
+  const value = req.headers[headerName];
+  if (typeof value === 'string' && value.trim().length > 0) {
+    return value.trim();
+  }
+  return undefined;
+}
+
+function resolveTraceContext(
+  incomingTraceparent: string | undefined,
+  requestId: string,
+  correlationId: string
+): TraceContext {
+  if (incomingTraceparent && TraceContext.isValidW3C(incomingTraceparent)) {
+    try {
+      return TraceContext.fromW3C(incomingTraceparent, requestId, correlationId);
+    } catch {
+      return TraceContext.createNew(requestId, correlationId);
+    }
+  }
+  return TraceContext.createNew(requestId, correlationId);
+}
+
 /**
  * Distributed Tracing & Correlation Middleware (US-20).
  * Implements W3C Trace Context (Recommendation 2021) and RFC 7230/7231 (X-Request-ID).
@@ -23,44 +46,18 @@ export function traceContextMiddleware(req: Request, res: Response, next: NextFu
     (req.headers['x-traceparent'] as string) ||
     undefined;
 
-  const incomingRequestId =
-    typeof req.headers['x-request-id'] === 'string' && req.headers['x-request-id'].trim().length > 0
-      ? req.headers['x-request-id'].trim()
-      : undefined;
+  const requestId = readTrimmedHeader(req, 'x-request-id') || randomUUID();
+  const correlationId = readTrimmedHeader(req, 'x-correlation-id') || requestId;
+  const traceContext = resolveTraceContext(incomingTraceparent, requestId, correlationId);
 
-  const incomingCorrelationId =
-    typeof req.headers['x-correlation-id'] === 'string' && req.headers['x-correlation-id'].trim().length > 0
-      ? req.headers['x-correlation-id'].trim()
-      : undefined;
-
-  const requestId = incomingRequestId || randomUUID();
-  const correlationId = incomingCorrelationId || requestId;
-
-  let traceContext: TraceContext;
-
-  if (incomingTraceparent && TraceContext.isValidW3C(incomingTraceparent)) {
-    try {
-      traceContext = TraceContext.fromW3C(incomingTraceparent, requestId, correlationId);
-    } catch {
-      // Defensive fallback if parsing fails unexpectedly
-      traceContext = TraceContext.createNew(requestId, correlationId);
-    }
-  } else {
-    // Generate fresh root trace context
-    traceContext = TraceContext.createNew(requestId, correlationId);
-  }
-
-  // Decorate Request
   req.traceContext = traceContext;
   req.headers['x-request-id'] = requestId;
   req.headers['x-correlation-id'] = correlationId;
 
-  // Decorate Response Headers
   res.setHeader('X-Request-ID', requestId);
   res.setHeader('X-Correlation-ID', correlationId);
   res.setHeader('traceparent', traceContext.toTraceparent());
 
-  // Execute downstream inside AsyncLocalStorage
   CorrelationContextStorage.run(traceContext, () => {
     next();
   });

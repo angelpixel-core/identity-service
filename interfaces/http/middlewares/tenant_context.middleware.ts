@@ -24,7 +24,6 @@ export function tenantContextMiddleware(req: Request, res: Response, next: NextF
 
   const sanitizedTenant = rawTenant.trim();
 
-  // Validación de caracteres permitidos para TenantId
   if (!/^[a-zA-Z0-9_-]+$/.test(sanitizedTenant)) {
     res.status(400).json({
       error: 'Invalid tenantId format in x-tenant-id header',

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { createAuthMiddleware } from '../../../../interfaces/http/middlewares/auth_middleware';
+import { createAuthMiddleware } from '../../../../interfaces/http/middlewares/auth.middleware';
 import { TokenProviderPort, AuthTokenClaims } from '../../../../src/contexts/identity/application/ports/security/token_provider';
 import { SecurityAuditLoggerPort } from '../../../../src/contexts/identity/application/ports/security/audit_logger';
 

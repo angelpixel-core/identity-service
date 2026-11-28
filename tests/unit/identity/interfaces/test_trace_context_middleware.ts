@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { traceContextMiddleware } from '../../../../interfaces/http/middlewares/trace_context_middleware';
+import { traceContextMiddleware } from '../../../../interfaces/http/middlewares/trace_context.middleware';
 import { CorrelationContextStorage } from '../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
 
 describe('HTTP Middleware: traceContextMiddleware (W3C & RFC 7230 Tracing)', () => {
