@@ -5,17 +5,22 @@ import {
   M3Chip,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  ClientTenantBindingItem,
+  createClientTenantBinding,
+  listClientTenantBindings,
+  revokeClientTenantBinding,
+  toggleClientTenantBinding,
+} from '../../../data/platform_api';
 import { AuthSession } from '../../../../identity/domain/types';
 
-export interface ClientTenantBindingItem {
-  readonly id: string;
-  readonly clientId: string;
-  readonly tenantId: string;
-  readonly customDomain: string | null;
-  readonly allowedRedirectUris: readonly string[];
-  readonly allowedCorsOrigins: readonly string[];
-  readonly isActive: boolean;
+export type { ClientTenantBindingItem };
+
+function parseCsvList(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 export interface ClientBindingsPanelProps {
@@ -38,23 +43,12 @@ export function ClientBindingsPanel({ session }: ClientBindingsPanelProps) {
   const [submitting, setSubmitting] = useState(false);
 
   const loadBindings = async (targetClientId = clientId) => {
-    if (!targetClientId.trim()) return;
+    const trimmed = targetClientId.trim();
+    if (!trimmed) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await apiRequest<{
-        bindings?: ClientTenantBindingItem[];
-        message?: string;
-        error?: string;
-      }>(`/api/v1/clients/${encodeURIComponent(targetClientId.trim())}/bindings`, {
-        token: session.token,
-        tenantId: session.tenantId,
-      });
-      if (!res.ok) {
-        setError(res.data?.message ?? res.data?.error ?? 'No se pudieron cargar los bindings');
-        return;
-      }
-      setBindings(Array.isArray(res.data?.bindings) ? res.data.bindings : []);
+      setBindings(await listClientTenantBindings(session, trimmed));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de red cargando bindings');
     } finally {
@@ -70,31 +64,15 @@ export function ClientBindingsPanel({ session }: ClientBindingsPanelProps) {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await apiRequest<{ message?: string; error?: string }>(
-        `/api/v1/clients/${encodeURIComponent(clientId.trim())}/bindings`,
-        {
-          method: 'POST',
-          token: session.token,
-          tenantId: session.tenantId,
-          body: {
-            tenantId: newTenantId.trim(),
-            customDomain: newDomain.trim() || null,
-            allowedRedirectUris: newRedirects
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean),
-            allowedCorsOrigins: newOrigins
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean),
-          },
-        }
-      );
-      if (!res.ok) {
-        setError(res.data?.message ?? res.data?.error ?? 'No se pudo crear el binding');
-        return;
-      }
+      await createClientTenantBinding(session, clientId.trim(), {
+        tenantId: newTenantId.trim(),
+        customDomain: newDomain.trim() || null,
+        allowedRedirectUris: parseCsvList(newRedirects),
+        allowedCorsOrigins: parseCsvList(newOrigins),
+      });
       await loadBindings(clientId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo crear el binding');
     } finally {
       setSubmitting(false);
     }
@@ -102,37 +80,22 @@ export function ClientBindingsPanel({ session }: ClientBindingsPanelProps) {
 
   const handleToggleActive = async (binding: ClientTenantBindingItem) => {
     setError(null);
-    const res = await apiRequest<{ message?: string; error?: string }>(
-      `/api/v1/clients/${encodeURIComponent(binding.clientId)}/bindings/${encodeURIComponent(binding.id)}`,
-      {
-        method: 'PATCH',
-        token: session.token,
-        tenantId: session.tenantId,
-        body: { isActive: !binding.isActive },
-      }
-    );
-    if (!res.ok) {
-      setError(res.data?.message ?? res.data?.error ?? 'No se pudo actualizar el binding');
-      return;
+    try {
+      await toggleClientTenantBinding(session, binding);
+      await loadBindings(binding.clientId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo actualizar el binding');
     }
-    await loadBindings(binding.clientId);
   };
 
   const handleRevoke = async (binding: ClientTenantBindingItem) => {
     setError(null);
-    const res = await apiRequest<{ message?: string; error?: string }>(
-      `/api/v1/clients/${encodeURIComponent(binding.clientId)}/bindings/${encodeURIComponent(binding.id)}`,
-      {
-        method: 'DELETE',
-        token: session.token,
-        tenantId: session.tenantId,
-      }
-    );
-    if (!res.ok) {
-      setError(res.data?.message ?? res.data?.error ?? 'No se pudo revocar el binding');
-      return;
+    try {
+      await revokeClientTenantBinding(session, binding);
+      await loadBindings(binding.clientId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo revocar el binding');
     }
-    await loadBindings(binding.clientId);
   };
 
   return (

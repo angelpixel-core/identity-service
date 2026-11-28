@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AuthSession } from '../../../../identity/domain/types';
-import { apiRequest } from '../../../../../shared/api_client';
+import { fetchPlatformPosture, PlatformPosturePayload } from '../../../data/platform_api';
 import {
   M3AlertBanner,
   M3Button,
@@ -9,51 +9,7 @@ import {
   M3JsonViewer,
 } from '../../../../../design-system/components/M3Primitives';
 
-export interface PlatformPosturePayload {
-  readonly status: string;
-  readonly governance: {
-    readonly rootTenantId: string;
-    readonly adr: string;
-    readonly mode: string;
-    readonly actor: {
-      readonly userId: string | null;
-      readonly tenantId: string | null;
-      readonly roles: readonly string[];
-    };
-  };
-  readonly infrastructurePosture: {
-    readonly cloudIac: { readonly story: string; readonly provider: string; readonly tlsEndpoint: string; readonly status: string };
-    readonly ingressTls: { readonly story: string; readonly protocol: string; readonly proxyMode: string; readonly status: string };
-    readonly helmChart: { readonly story: string; readonly release: string; readonly schemaValidation: string; readonly networkPolicyZeroTrust: boolean };
-    readonly cicdGuardrails: { readonly story: string; readonly nonRootUid: number; readonly imageTagPolicy: string; readonly rollbackCircuitBreaker: boolean };
-    readonly networkPolicy: { readonly story: string; readonly defaultDenyAll: boolean; readonly allowedIngressPort: number; readonly status: string };
-  };
-  readonly securityPosture: {
-    readonly rateLimiting: { readonly enabled: boolean; readonly windowMs: number; readonly maxRequestsPerWindow: number };
-    readonly securityHeaders: { readonly helmetEnabled: boolean; readonly corsStrict: boolean; readonly hstsEnabled: boolean };
-    readonly databaseTls: { readonly story: string; readonly mode: string; readonly activeGeneration: number; readonly sslEnabled: boolean; readonly minVersion: string; readonly rejectUnauthorized: boolean };
-  };
-  readonly vaultMetadata: {
-    readonly story: string;
-    readonly activeKeyId: string;
-    readonly jwksKeysCount: number;
-    readonly exposedKids: readonly string[];
-    readonly jwksEndpoint: string;
-  };
-  readonly auditSummary: {
-    readonly story: string;
-    readonly source: string;
-    readonly recentEventsCount: number;
-    readonly bufferCapacity: number;
-    readonly cloudWormRetentionDays: number;
-  };
-  readonly observability: {
-    readonly w3cTraceContext: { readonly propagatedTraceparent: string | null; readonly requestId: string | null };
-    readonly endpoints: { readonly metrics: string; readonly liveness: string; readonly readiness: string };
-    readonly uptimeSeconds: number;
-  };
-  readonly timestamp: string;
-}
+export type { PlatformPosturePayload };
 
 export interface SecurityPosturePanelProps {
   session: AuthSession;
@@ -72,18 +28,12 @@ export function SecurityPosturePanel({ session }: SecurityPosturePanelProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiRequest<PlatformPosturePayload & { error?: string }>('/api/v1/platform/posture', {
-        token: session.token,
-        tenantId: session.tenantId,
-        traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
-      });
-      setTraceHeader(res.trace.traceparent ?? res.trace.requestId);
-      if (!res.ok) {
-        setError(res.data?.error || `Error ${res.status} cargando postura de plataforma`);
-      } else {
-        setPosture(res.data);
-      }
+      const result = await fetchPlatformPosture(session);
+      setTraceHeader(result.traceHeader);
+      setPosture(result.posture);
     } catch (err: unknown) {
+      const traceMaybe = (err as { traceHeader?: string | null } | null)?.traceHeader;
+      if (traceMaybe) setTraceHeader(traceMaybe);
       setError(err instanceof Error ? err.message : 'Error de red consultando postura');
     } finally {
       setLoading(false);

@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AuthSession } from '../../../../identity/domain/types';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  AuditEventRecord,
+  AuditEventsPayload,
+  AuditFilterQuery,
+  fetchAuditEvents,
+  streamAuditEvents,
+} from '../../../data/platform_api';
 import {
   M3AlertBanner,
   M3Card,
@@ -9,25 +15,24 @@ import {
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
 
-export interface AuditEventRecord {
-  readonly timestamp?: string;
-  readonly eventType: string;
-  readonly severity: string;
-  readonly status: string;
-  readonly tenantId?: string;
-  readonly actorId?: string;
-  readonly traceId?: string;
-  readonly trace?: { readonly traceId?: string };
-}
-
-export interface AuditEventsPayload {
-  readonly status: string;
-  readonly count: number;
-  readonly events: readonly AuditEventRecord[];
-}
+export type { AuditEventRecord, AuditEventsPayload };
 
 export interface AuditExplorerPanelProps {
   session: AuthSession;
+}
+
+function appendStreamedEvent(
+  prev: readonly AuditEventRecord[],
+  incoming: AuditEventRecord
+): readonly AuditEventRecord[] {
+  const incomingKey = `${incoming.timestamp ?? ''}|${incoming.eventType}|${incoming.traceId ?? incoming.trace?.traceId ?? ''}`;
+  const exists = prev.some(
+    (item) =>
+      `${item.timestamp ?? ''}|${item.eventType}|${item.traceId ?? item.trace?.traceId ?? ''}` ===
+      incomingKey
+  );
+  if (exists) return prev;
+  return [incoming, ...prev].slice(0, 50);
 }
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50] as const;
@@ -73,53 +78,20 @@ export function AuditExplorerPanel({ session }: AuditExplorerPanelProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const didMountRef = useRef<boolean>(false);
 
-  const buildFilterParams = (overrides?: {
-    tenant?: string;
-    severity?: string;
-    eventType?: string;
-    traceId?: string;
-  }) => {
-    const t = (overrides?.tenant ?? tenantFilter).trim();
-    const s = (overrides?.severity ?? severityFilter).trim();
-    const et = (overrides?.eventType ?? eventTypeFilter).trim();
-    const tr = (overrides?.traceId ?? traceIdFilter).trim();
-    const params = new URLSearchParams();
-    if (t) params.set('tenantId', t);
-    if (s) params.set('severity', s.toUpperCase());
-    if (et) params.set('eventType', et.toUpperCase());
-    if (tr) params.set('traceId', tr);
-    return params;
-  };
+  const resolveFilterQuery = (overrides?: AuditFilterQuery): AuditFilterQuery => ({
+    tenant: overrides?.tenant ?? tenantFilter,
+    severity: overrides?.severity ?? severityFilter,
+    eventType: overrides?.eventType ?? eventTypeFilter,
+    traceId: overrides?.traceId ?? traceIdFilter,
+  });
 
-  const searchEvents = async (overrides?: {
-    tenant?: string;
-    severity?: string;
-    eventType?: string;
-    traceId?: string;
-  }): Promise<boolean> => {
+  const searchEvents = async (overrides?: AuditFilterQuery): Promise<boolean> => {
     setLoading(true);
     setError(null);
     try {
-      const params = buildFilterParams(overrides);
-      params.set('limit', '50');
-
-      const query = params.toString();
-      const res = await apiRequest<AuditEventsPayload & { error?: string; message?: string }>(
-        `/api/v1/audit/events?${query}`,
-        {
-          token: session.token,
-          tenantId: session.tenantId,
-        }
-      );
-
-      if (!res.ok) {
-        setError(res.data?.message || res.data?.error || `Error ${res.status} consultando auditoría`);
-        return false;
-      } else {
-        setEvents(Array.isArray(res.data.events) ? res.data.events : []);
-        setCurrentPage(1);
-        return true;
-      }
+      setEvents(await fetchAuditEvents(session, resolveFilterQuery(overrides)));
+      setCurrentPage(1);
+      return true;
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error consultando eventos de auditoría');
       return false;
@@ -190,58 +162,13 @@ export function AuditExplorerPanel({ session }: AuditExplorerPanelProps) {
       }
 
       try {
-        const query = buildFilterParams(debouncedFilters).toString();
-        const url = query ? `/api/v1/audit/stream?${query}` : '/api/v1/audit/stream';
-        const response = await fetch(url, {
-          headers: {
-            Accept: 'text/event-stream',
-            Authorization: `Bearer ${session.token}`,
-            'x-tenant-id': session.tenantId,
-          },
+        await streamAuditEvents({
+          session,
+          filters: debouncedFilters,
           signal: controller.signal,
+          isCancelled: () => cancelled,
+          onEvent: (incoming) => setEvents((prev) => appendStreamedEvent(prev, incoming)),
         });
-
-        if (!response.ok || !response.body) {
-          setError(`Error ${response.status} conectando stream en vivo`);
-          setLiveStream(false);
-          return;
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-
-        while (!cancelled) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const frames = buffer.split('\n\n');
-          buffer = frames.pop() ?? '';
-
-          for (const frame of frames) {
-            const dataLines = frame
-              .split('\n')
-              .filter((line) => line.startsWith('data:'))
-              .map((line) => line.slice(5).trim());
-            if (dataLines.length === 0) continue;
-
-            try {
-              const incoming = JSON.parse(dataLines.join('\n')) as AuditEventRecord;
-              setEvents((prev) => {
-                const incomingKey = `${incoming.timestamp ?? ''}|${incoming.eventType}|${incoming.traceId ?? incoming.trace?.traceId ?? ''}`;
-                const exists = prev.some(
-                  (item) =>
-                    `${item.timestamp ?? ''}|${item.eventType}|${item.traceId ?? item.trace?.traceId ?? ''}` ===
-                    incomingKey
-                );
-                if (exists) return prev;
-                return [incoming, ...prev].slice(0, 50);
-              });
-            } catch {
-              // Ignora heartbeats/comentarios
-            }
-          }
-        }
       } catch (err: unknown) {
         if (!cancelled && !(err instanceof DOMException && err.name === 'AbortError')) {
           setError(err instanceof Error ? err.message : 'Stream en vivo interrumpido');

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiRequest } from '../../../../../shared/api_client';
+import { fetchSreProbeSnapshot, ProbeSnapshot } from '../../../data/platform_api';
 import {
   M3AlertBanner,
   M3Button,
@@ -8,12 +8,7 @@ import {
   M3JsonViewer,
 } from '../../../../../design-system/components/M3Primitives';
 
-export interface ProbeSnapshot {
-  readonly live: { readonly status: number; readonly body: unknown };
-  readonly ready: { readonly status: number; readonly body: unknown };
-  readonly metricsRaw: string;
-  readonly traceparent: string | null;
-}
+export type { ProbeSnapshot };
 
 function extractKeyMetrics(metricsText: string): readonly string[] {
   const nonComment = metricsText
@@ -105,18 +100,7 @@ export function SreObservabilityPanel() {
     setError(null);
     const sessionTraceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
     try {
-      const [liveRes, readyRes, metricsRes] = await Promise.all([
-        apiRequest('/health/live', { traceparent: sessionTraceparent }),
-        apiRequest('/health/ready', { traceparent: sessionTraceparent }),
-        apiRequest<string>('/metrics', { traceparent: sessionTraceparent }),
-      ]);
-
-      setSnapshot({
-        live: { status: liveRes.status, body: liveRes.data },
-        ready: { status: readyRes.status, body: readyRes.data },
-        metricsRaw: typeof metricsRes.data === 'string' ? metricsRes.data : JSON.stringify(metricsRes.data),
-        traceparent: liveRes.trace.traceparent ?? sessionTraceparent,
-      });
+      setSnapshot(await fetchSreProbeSnapshot(sessionTraceparent));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error consultando telemetría SRE');
     } finally {

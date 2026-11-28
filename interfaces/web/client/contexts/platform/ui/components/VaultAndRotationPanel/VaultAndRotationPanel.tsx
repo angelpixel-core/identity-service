@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { AuthSession } from '../../../../identity/domain/types';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  fetchVaultSecretsStatus,
+  rotateVaultSigningKey,
+  SecretsStatusPayload,
+} from '../../../data/platform_api';
 import {
   M3AlertBanner,
   M3Button,
@@ -10,26 +14,7 @@ import {
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
 
-export interface SecretsStatusPayload {
-  readonly status: string;
-  readonly signingKeys: {
-    readonly activeKeyId: string;
-    readonly retainedKeysCount: number;
-    readonly jwksKeysCount: number;
-    readonly exposedKids: readonly string[];
-    readonly jwksEndpoint: string;
-  };
-  readonly databasePool: {
-    readonly mode: string;
-    readonly activeGeneration: number;
-    readonly ssl?: {
-      readonly enabled: boolean;
-      readonly minVersion: string;
-      readonly rejectUnauthorized: boolean;
-    };
-  };
-  readonly timestamp: string;
-}
+export type { SecretsStatusPayload };
 
 export interface VaultAndRotationPanelProps {
   session: AuthSession;
@@ -51,15 +36,7 @@ export function VaultAndRotationPanel({ session }: VaultAndRotationPanelProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiRequest<SecretsStatusPayload & { error?: string }>('/api/v1/secrets/status', {
-        token: session.token,
-        tenantId: session.tenantId,
-      });
-      if (!res.ok) {
-        setError(res.data?.error || `Error ${res.status} consultando estado de bóveda`);
-      } else {
-        setVaultStatus(res.data);
-      }
+      setVaultStatus(await fetchVaultSecretsStatus(session));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error consultando bóveda');
     } finally {
@@ -76,24 +53,11 @@ export function VaultAndRotationPanel({ session }: VaultAndRotationPanelProps) {
     setLoading(true);
     setError(null);
     try {
-      const body = requestedKeyId.trim().length > 0 ? { keyId: requestedKeyId.trim() } : {};
-      const res = await apiRequest<{ activeKeyId?: string; error?: string }>(
-        '/api/v1/secrets/rotate-signing-key',
-        {
-          method: 'POST',
-          token: session.token,
-          tenantId: session.tenantId,
-          body,
-        }
-      );
-      if (!res.ok) {
-        setError(res.data?.error || `Error ${res.status} rotando llave RSA`);
-      } else {
-        setRotationResult(res.data);
-        setConfirmRotation(false);
-        setRequestedKeyId('');
-        await loadStatus();
-      }
+      const result = await rotateVaultSigningKey(session, requestedKeyId);
+      setRotationResult(result);
+      setConfirmRotation(false);
+      setRequestedKeyId('');
+      await loadStatus();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error ejecutando rotación');
     } finally {
