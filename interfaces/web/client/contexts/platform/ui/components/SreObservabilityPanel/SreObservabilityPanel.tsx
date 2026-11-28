@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { apiRequest } from '../../../../shared/api_client';
+import { apiRequest } from '../../../../../shared/api_client';
 import {
   M3AlertBanner,
   M3Button,
   M3Card,
   M3Chip,
   M3JsonViewer,
-} from '../../../../design-system/components/M3Primitives';
+} from '../../../../../design-system/components/M3Primitives';
 
 export interface ProbeSnapshot {
   readonly live: { readonly status: number; readonly body: unknown };

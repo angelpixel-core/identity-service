@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AuthSession } from '../../../identity/domain/types';
-import { apiRequest } from '../../../../shared/api_client';
+import { AuthSession } from '../../../../identity/domain/types';
+import { apiRequest } from '../../../../../shared/api_client';
 import {
   M3AlertBanner,
   M3Card,
   M3Chip,
   M3JsonViewer,
   M3TextField,
-} from '../../../../design-system/components/M3Primitives';
+} from '../../../../../design-system/components/M3Primitives';
 
 export interface AuditEventRecord {
   readonly timestamp?: string;

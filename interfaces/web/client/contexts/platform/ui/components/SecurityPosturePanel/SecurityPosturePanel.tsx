@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { AuthSession } from '../../../identity/domain/types';
-import { apiRequest } from '../../../../shared/api_client';
+import { AuthSession } from '../../../../identity/domain/types';
+import { apiRequest } from '../../../../../shared/api_client';
 import {
   M3AlertBanner,
   M3Button,
   M3Card,
   M3Chip,
   M3JsonViewer,
-} from '../../../../design-system/components/M3Primitives';
+} from '../../../../../design-system/components/M3Primitives';
 
 export interface PlatformPosturePayload {
   readonly status: string;

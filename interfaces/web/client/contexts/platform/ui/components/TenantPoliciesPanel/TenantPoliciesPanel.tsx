@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { M3Button, M3TextField } from '../../../../design-system/components/M3Primitives';
-import { AuthSession } from '../../../identity/domain/types';
-import { TenantPolicyEditor } from '../../../tenant/ui/components/TenantPolicyPanel';
+import { M3Button, M3TextField } from '../../../../../design-system/components/M3Primitives';
+import { AuthSession } from '../../../../identity/domain/types';
+import { TenantPolicyEditor } from '../../../../tenant/ui/components/TenantPolicyPanel';
 
 export interface TenantPoliciesPanelProps {
   session: AuthSession;
