@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import type {
+  CanonicalSecurityAuditEvent,
   SecurityAuditQueryFilters,
   SecurityAuditSeverity,
 } from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
@@ -13,6 +14,34 @@ const ALLOWED_SEVERITIES: ReadonlySet<string> = new Set([
   'CRITICAL',
 ]);
 
+function readTrimmedQuery(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function parseQueryLimit(rawValue: unknown): number {
+  const rawLimit = typeof rawValue === 'string' ? parseInt(rawValue, 10) : 50;
+  return Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, rawLimit)) : 50;
+}
+
+function buildActiveFilterSummary(filters: SecurityAuditQueryFilters) {
+  return {
+    ...(filters.tenantId ? { tenantId: filters.tenantId } : {}),
+    ...(filters.severity ? { severity: filters.severity } : {}),
+    ...(filters.eventType ? { eventType: filters.eventType } : {}),
+    ...(filters.traceId ? { traceId: filters.traceId } : {}),
+    limit: filters.limit,
+  };
+}
+
+function sendNdjsonResponse(res: Response, events: readonly CanonicalSecurityAuditEvent[]): void {
+  res.status(200);
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+  const payload = events.length > 0 ? `${events.map((e) => JSON.stringify(e)).join('\n')}\n` : '';
+  res.send(payload);
+}
+
 /**
  * REST Driver Controller: AuditController (US-19 & ADR-0009)
  * Expone la consulta e inspección en tiempo real de eventos canónicos de auditoría
@@ -20,21 +49,10 @@ const ALLOWED_SEVERITIES: ReadonlySet<string> = new Set([
  * exclusivamente para operadores del Root Tenant ('system' + rol 'superadmin').
  */
 export class AuditController {
-  constructor(
-    private readonly listAuditEventsHandler: ListSecurityAuditEventsQueryHandler
-  ) {}
+  constructor(private readonly listAuditEventsHandler: ListSecurityAuditEventsQueryHandler) {}
 
   private parseQueryFilters(req: Request, res: Response): SecurityAuditQueryFilters | null {
-    const tenantId =
-      typeof req.query.tenantId === 'string' && req.query.tenantId.trim().length > 0
-        ? req.query.tenantId.trim()
-        : undefined;
-
-    const rawSeverity =
-      typeof req.query.severity === 'string' && req.query.severity.trim().length > 0
-        ? req.query.severity.trim().toUpperCase()
-        : undefined;
-
+    const rawSeverity = readTrimmedQuery(req.query.severity)?.toUpperCase();
     if (rawSeverity && !ALLOWED_SEVERITIES.has(rawSeverity)) {
       res.status(400).json({
         error: 'invalid_severity',
@@ -43,25 +61,12 @@ export class AuditController {
       return null;
     }
 
-    const eventType =
-      typeof req.query.eventType === 'string' && req.query.eventType.trim().length > 0
-        ? req.query.eventType.trim().toUpperCase()
-        : undefined;
-
-    const traceId =
-      typeof req.query.traceId === 'string' && req.query.traceId.trim().length > 0
-        ? req.query.traceId.trim()
-        : undefined;
-
-    const rawLimit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
-    const limit = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, rawLimit)) : 50;
-
     return {
-      tenantId,
+      tenantId: readTrimmedQuery(req.query.tenantId),
       severity: rawSeverity as SecurityAuditSeverity | undefined,
-      eventType,
-      traceId,
-      limit,
+      eventType: readTrimmedQuery(req.query.eventType)?.toUpperCase(),
+      traceId: readTrimmedQuery(req.query.traceId),
+      limit: parseQueryLimit(req.query.limit),
     };
   }
 
@@ -70,11 +75,7 @@ export class AuditController {
       const filters = this.parseQueryFilters(req, res);
       if (!filters) return;
 
-      const format =
-        typeof req.query.format === 'string' && req.query.format.trim().length > 0
-          ? req.query.format.trim().toLowerCase()
-          : 'json';
-
+      const format = (readTrimmedQuery(req.query.format) ?? 'json').toLowerCase();
       if (format !== 'json' && format !== 'ndjson') {
         res.status(400).json({
           error: 'invalid_format',
@@ -84,12 +85,8 @@ export class AuditController {
       }
 
       const { events, bufferCapacity } = this.listAuditEventsHandler.execute(filters);
-
       if (format === 'ndjson') {
-        res.status(200);
-        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
-        const payload = events.length > 0 ? `${events.map((e) => JSON.stringify(e)).join('\n')}\n` : '';
-        res.send(payload);
+        sendNdjsonResponse(res, events);
         return;
       }
 
@@ -102,13 +99,7 @@ export class AuditController {
           targetTable: 'IdentitySecurityAudit_CL',
         },
         count: events.length,
-        filters: {
-          ...(filters.tenantId ? { tenantId: filters.tenantId } : {}),
-          ...(filters.severity ? { severity: filters.severity } : {}),
-          ...(filters.eventType ? { eventType: filters.eventType } : {}),
-          ...(filters.traceId ? { traceId: filters.traceId } : {}),
-          limit: filters.limit,
-        },
+        filters: buildActiveFilterSummary(filters),
         events,
         timestamp: new Date().toISOString(),
       });

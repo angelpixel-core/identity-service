@@ -28,6 +28,13 @@ import { InMemoryAuthorizationCodeRepository } from '../../../src/contexts/ident
 import { InMemoryRefreshSessionRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
 import { RefreshSession } from '../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
 import type { RefreshSessionRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/refresh_session_repository_port';
+import type { ClientTenantBindingRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/client_tenant_binding_repository_port';
+import type { TenantPolicyRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/tenant_policy_repository_port';
+import type { WebAuthnCredentialRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/webauthn_credential_repository_port';
+import type { TenantFederatedProviderRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/tenant_federated_provider_repository_port';
+import type { AsymmetricKeyProviderPort } from '../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
+import type { MetricsPort } from '../../../src/contexts/shared/domain/telemetry/metrics_port';
+import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger';
 import { TenantAwareTransactionRunner } from '../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
 import { SimpleWebAuthnVerifierAdapter } from '../../../src/contexts/identity/infrastructure/security/simplewebauthn_verifier_adapter';
 import { DeterministicKycAdapter } from '../../../src/contexts/identity/infrastructure/kyc/deterministic_kyc_adapter';
@@ -43,9 +50,6 @@ import {
   resolveDatabaseRuntime,
   resolveSecretWatcher,
 } from './secrets_wiring';
-import type { ClientTenantBindingRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/client_tenant_binding_repository_port';
-import type { TenantPolicyRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/tenant_policy_repository_port';
-import type { WebAuthnCredentialRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/webauthn_credential_repository_port';
 import type { AppDependencies, InfrastructureContainer } from './types';
 
 function resolveRepository<T>(
@@ -63,9 +67,7 @@ function resolveRepository<T>(
 }
 
 function buildRefreshSessionRepository(deps?: AppDependencies): RefreshSessionRepositoryPort {
-  if (deps?.refreshSessionRepository) {
-    return deps.refreshSessionRepository;
-  }
+  if (deps?.refreshSessionRepository) return deps.refreshSessionRepository;
   const repo = new InMemoryRefreshSessionRepository();
   if (process.env.NODE_ENV !== 'production') {
     const { session: devSession } = RefreshSession.create({
@@ -101,97 +103,116 @@ export function detectTestEnvironment(): boolean {
   );
 }
 
-export function createInfrastructureContainer(
-  app: Express,
-  deps?: AppDependencies
-): InfrastructureContainer {
-  const isTestEnv = detectTestEnvironment();
-  const metricsAdapter =
-    deps?.metricsAdapter ??
-    (isTestEnv && !process.env.FORCE_OPENTELEMETRY_METRICS
-      ? new InMemoryMetricsAdapter()
-      : new OpenTelemetryMetricsAdapter());
-  const auditLogger =
-    deps?.auditLogger ??
-    (isTestEnv && !process.env.FORCE_CONSOLE_AUDIT_LOGS
-      ? new InMemorySecurityAuditLogger()
-      : new ConsoleSecurityAuditLogger());
+function resolveObservability(
+  deps: AppDependencies | undefined,
+  isTestEnv: boolean
+): { metricsAdapter: MetricsPort; auditLogger: SecurityAuditLoggerPort } {
+  const useMemoryMetrics = isTestEnv && !process.env.FORCE_OPENTELEMETRY_METRICS;
+  const useMemoryAudit = isTestEnv && !process.env.FORCE_CONSOLE_AUDIT_LOGS;
+  return {
+    metricsAdapter:
+      deps?.metricsAdapter ??
+      (useMemoryMetrics ? new InMemoryMetricsAdapter() : new OpenTelemetryMetricsAdapter()),
+    auditLogger:
+      deps?.auditLogger ??
+      (useMemoryAudit ? new InMemorySecurityAuditLogger() : new ConsoleSecurityAuditLogger()),
+  };
+}
 
-  const secretWatcher = resolveSecretWatcher(deps, auditLogger);
-  const { resolvedDbUrl, dbSslOptions, poolManager, getPool } = resolveDatabaseRuntime(
-    app,
-    deps,
-    secretWatcher,
-    isTestEnv
-  );
+function resolveTransactionRunner(
+  deps: AppDependencies | undefined,
+  getPool: () => DynamicPostgresPoolManager | null,
+  metricsAdapter: MetricsPort
+) {
+  if (deps?.transactionRunner) return deps.transactionRunner;
+  const activePool = getPool();
+  if (activePool && process.env.NODE_ENV !== 'test') {
+    return new TenantAwareTransactionRunner(activePool, console, undefined, undefined, metricsAdapter);
+  }
+  return undefined;
+}
 
-  const userRepository = resolveRepository(
-    deps?.userRepository,
-    getPool,
-    (pool) => new PostgresUserRepository(pool),
-    () => new InMemoryUserRepository()
-  );
-  const clientRepository = resolveRepository(
-    deps?.clientRepository,
-    getPool,
-    (pool) => new PostgresClientApplicationRepository(pool),
-    () => new InMemoryClientApplicationRepository(true)
-  );
-  const clientTenantBindingRepository = resolveRepository<ClientTenantBindingRepositoryPort>(
-    undefined,
-    getPool,
-    (pool) => new PostgresClientTenantBindingRepository(pool),
-    () => new InMemoryClientTenantBindingRepository()
-  );
-  const tenantPolicyRepository = resolveRepository<TenantPolicyRepositoryPort>(
-    undefined,
-    getPool,
-    (pool) => new PostgresTenantPolicyRepository(pool),
-    () => new InMemoryTenantPolicyRepository()
-  );
-  const webAuthnCredentialRepository = resolveRepository<WebAuthnCredentialRepositoryPort>(
-    undefined,
-    getPool,
-    (pool) => new PostgresWebAuthnCredentialRepository(pool),
-    () => new InMemoryWebAuthnCredentialRepository()
-  );
-  const userKycRepository = resolveRepository(
-    deps?.userKycRepository,
-    getPool,
-    (pool) => new PostgresUserKycVerificationRepository(pool),
-    () => new InMemoryUserKycVerificationRepository()
-  );
-  const federatedIdentityRepository = resolveRepository(
-    deps?.federatedIdentityRepository,
-    getPool,
-    (pool) => new PostgresFederatedIdentityRepository(pool),
-    () => new InMemoryFederatedIdentityRepository()
-  );
-  const tenantFederatedProviderRepository = resolveRepository(
-    deps?.tenantFederatedProviderRepository,
-    getPool,
-    (pool) => new PostgresTenantFederatedProviderRepository(pool),
-    () => new InMemoryTenantFederatedProviderRepository()
-  );
+function resolveCoreRepositories(
+  deps: AppDependencies | undefined,
+  getPool: () => DynamicPostgresPoolManager | null,
+  metricsAdapter: MetricsPort
+) {
+  return {
+    userRepository: resolveRepository(
+      deps?.userRepository,
+      getPool,
+      (p) => new PostgresUserRepository(p),
+      () => new InMemoryUserRepository()
+    ),
+    clientRepository: resolveRepository(
+      deps?.clientRepository,
+      getPool,
+      (p) => new PostgresClientApplicationRepository(p),
+      () => new InMemoryClientApplicationRepository(true)
+    ),
+    clientTenantBindingRepository: resolveRepository<ClientTenantBindingRepositoryPort>(
+      undefined,
+      getPool,
+      (p) => new PostgresClientTenantBindingRepository(p),
+      () => new InMemoryClientTenantBindingRepository()
+    ),
+    tenantPolicyRepository: resolveRepository<TenantPolicyRepositoryPort>(
+      undefined,
+      getPool,
+      (p) => new PostgresTenantPolicyRepository(p),
+      () => new InMemoryTenantPolicyRepository()
+    ),
+    webAuthnCredentialRepository: resolveRepository<WebAuthnCredentialRepositoryPort>(
+      undefined,
+      getPool,
+      (p) => new PostgresWebAuthnCredentialRepository(p),
+      () => new InMemoryWebAuthnCredentialRepository()
+    ),
+    userKycRepository: resolveRepository(
+      deps?.userKycRepository,
+      getPool,
+      (p) => new PostgresUserKycVerificationRepository(p),
+      () => new InMemoryUserKycVerificationRepository()
+    ),
+    federatedIdentityRepository: resolveRepository(
+      deps?.federatedIdentityRepository,
+      getPool,
+      (p) => new PostgresFederatedIdentityRepository(p),
+      () => new InMemoryFederatedIdentityRepository()
+    ),
+    tenantFederatedProviderRepository: resolveRepository(
+      deps?.tenantFederatedProviderRepository,
+      getPool,
+      (p) => new PostgresTenantFederatedProviderRepository(p),
+      () => new InMemoryTenantFederatedProviderRepository()
+    ),
+    authCodeRepository: deps?.authCodeRepository ?? new InMemoryAuthorizationCodeRepository(),
+    refreshSessionRepository: buildRefreshSessionRepository(deps),
+    transactionRunner: resolveTransactionRunner(deps, getPool, metricsAdapter),
+  };
+}
 
-  const activePoolForTx = getPool();
-  const transactionRunner =
-    deps?.transactionRunner ??
-    (activePoolForTx && process.env.NODE_ENV !== 'test'
-      ? new TenantAwareTransactionRunner(activePoolForTx, console, undefined, undefined, metricsAdapter)
-      : undefined);
+function resolveCacheTtlSeconds(): number {
+  return Number(process.env.CACHE_TTL_SECONDS) || 300;
+}
 
-  const asymmetricKeyProvider = resolveAsymmetricKeyProvider(deps, secretWatcher);
-  attachSecretWatcherListeners({
-    secretWatcher,
-    auditLogger,
-    getPool,
-    resolvedDbUrl,
-    asymmetricKeyProvider,
-    enableSecretWatcher: deps?.enableSecretWatcher,
-  });
-
+function resolveSecurityAndCache(deps: AppDependencies | undefined) {
   const jwtSecret = process.env.JWT_SECRET || 'default-jwt-secret-key-12345';
+  return {
+    secretCipher: deps?.secretCipher ?? new AesGcmSecretCipher(),
+    hashProvider: deps?.hashProvider ?? new BcryptAdapter(6),
+    tokenProvider: deps?.tokenProvider ?? new JwtTokenAdapter(jwtSecret, '1h'),
+    cacheProvider: deps?.cacheProvider ?? new MemoryCacheAdapter(),
+    cacheTtlSeconds: resolveCacheTtlSeconds(),
+  };
+}
+
+function resolveFederationAndSecurity(
+  deps: AppDependencies | undefined,
+  asymmetricKeyProvider: AsymmetricKeyProviderPort,
+  tenantFederatedProviderRepository: TenantFederatedProviderRepositoryPort
+) {
+  const securityAndCache = resolveSecurityAndCache(deps);
   const devFedHttpClient = createDevFederationHttpClient(asymmetricKeyProvider);
   const googleAdapter =
     deps?.googleOidcAdapter ?? new GoogleOidcAdapter({ httpClient: devFedHttpClient });
@@ -200,44 +221,61 @@ export function createInfrastructureContainer(
   const federationProviders = [googleAdapter, microsoftAdapter];
   warnMissingFederationEnv();
 
-  const secretCipher = deps?.secretCipher ?? new AesGcmSecretCipher();
   const tenantFederatedProviderResolver =
     deps?.tenantFederatedProviderResolver ??
-    new TenantFederatedProviderResolver(tenantFederatedProviderRepository, secretCipher, federationProviders);
+    new TenantFederatedProviderResolver(
+      tenantFederatedProviderRepository,
+      securityAndCache.secretCipher,
+      federationProviders
+    );
+
+  return {
+    ...securityAndCache,
+    federationStateManager: deps?.federationStateManager ?? new FederationStateManager(),
+    googleAdapter,
+    microsoftAdapter,
+    federationProviders,
+    tenantFederatedProviderResolver,
+  };
+}
+
+export function createInfrastructureContainer(
+  app: Express,
+  deps?: AppDependencies
+): InfrastructureContainer {
+  const isTestEnv = detectTestEnvironment();
+  const { metricsAdapter, auditLogger } = resolveObservability(deps, isTestEnv);
+  const secretWatcher = resolveSecretWatcher(deps, auditLogger);
+  const dbRuntime = resolveDatabaseRuntime(app, deps, secretWatcher, isTestEnv);
+  const repos = resolveCoreRepositories(deps, dbRuntime.getPool, metricsAdapter);
+
+  const asymmetricKeyProvider = resolveAsymmetricKeyProvider(deps, secretWatcher);
+  attachSecretWatcherListeners({
+    secretWatcher,
+    auditLogger,
+    getPool: dbRuntime.getPool,
+    resolvedDbUrl: dbRuntime.resolvedDbUrl,
+    asymmetricKeyProvider,
+    enableSecretWatcher: deps?.enableSecretWatcher,
+  });
+
+  const federationAndSecurity = resolveFederationAndSecurity(
+    deps,
+    asymmetricKeyProvider,
+    repos.tenantFederatedProviderRepository
+  );
 
   return {
     isTestEnv,
     metricsAdapter,
     auditLogger,
     secretWatcher,
-    resolvedDbUrl,
-    dbSslOptions,
-    poolManager,
-    getPool,
-    userRepository,
-    clientRepository,
-    clientTenantBindingRepository,
-    tenantPolicyRepository,
-    webAuthnCredentialRepository,
+    ...dbRuntime,
+    ...repos,
     webAuthnVerifier: deps?.webAuthnVerifier ?? new SimpleWebAuthnVerifierAdapter(),
-    userKycRepository,
     kycVerificationPort: deps?.kycVerificationPort ?? new DeterministicKycAdapter(),
-    kycClaimsResolver: new KycClaimsResolver(userKycRepository, tenantPolicyRepository),
-    authCodeRepository: deps?.authCodeRepository ?? new InMemoryAuthorizationCodeRepository(),
-    refreshSessionRepository: buildRefreshSessionRepository(deps),
-    federatedIdentityRepository,
-    tenantFederatedProviderRepository,
-    secretCipher,
-    transactionRunner,
-    hashProvider: deps?.hashProvider ?? new BcryptAdapter(6),
-    tokenProvider: deps?.tokenProvider ?? new JwtTokenAdapter(jwtSecret, '1h'),
+    kycClaimsResolver: new KycClaimsResolver(repos.userKycRepository, repos.tenantPolicyRepository),
     asymmetricKeyProvider,
-    cacheProvider: deps?.cacheProvider ?? new MemoryCacheAdapter(),
-    cacheTtlSeconds: Number(process.env.CACHE_TTL_SECONDS) || 300,
-    federationStateManager: deps?.federationStateManager ?? new FederationStateManager(),
-    googleAdapter,
-    microsoftAdapter,
-    federationProviders,
-    tenantFederatedProviderResolver,
+    ...federationAndSecurity,
   };
 }

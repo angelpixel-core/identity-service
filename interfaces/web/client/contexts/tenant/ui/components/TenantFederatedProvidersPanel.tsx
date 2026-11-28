@@ -81,7 +81,6 @@ export function TenantFederatedProvidersPanel({
 
   useEffect(() => {
     void loadProviders(targetTenantId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.token, session.tenantId]);
 
   const handleRegister = async () => {

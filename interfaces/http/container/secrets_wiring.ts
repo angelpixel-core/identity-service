@@ -82,6 +82,14 @@ export function resolveDatabaseRuntime(
   return { resolvedDbUrl, dbSslOptions, poolManager, getPool };
 }
 
+function readSecretFallback(
+  envValue: string | undefined,
+  secretWatcher: SecretWatcherService | undefined,
+  secretName: string
+): string | undefined {
+  return envValue || secretWatcher?.readSecret(secretName) || undefined;
+}
+
 export function resolveAsymmetricKeyProvider(
   deps: AppDependencies | undefined,
   secretWatcher: SecretWatcherService | undefined
@@ -90,11 +98,9 @@ export function resolveAsymmetricKeyProvider(
     return deps.asymmetricKeyProvider;
   }
   return new RsaKeyAdapter({
-    privateKeyPem:
-      process.env.RSA_PRIVATE_KEY_PEM || secretWatcher?.readSecret('jwt-private-key') || undefined,
-    publicKeyPem:
-      process.env.RSA_PUBLIC_KEY_PEM || secretWatcher?.readSecret('jwt-public-key') || undefined,
-    keyId: process.env.RSA_KEY_ID || secretWatcher?.readSecret('jwt-key-id') || undefined,
+    privateKeyPem: readSecretFallback(process.env.RSA_PRIVATE_KEY_PEM, secretWatcher, 'jwt-private-key'),
+    publicKeyPem: readSecretFallback(process.env.RSA_PUBLIC_KEY_PEM, secretWatcher, 'jwt-public-key'),
+    keyId: readSecretFallback(process.env.RSA_KEY_ID, secretWatcher, 'jwt-key-id'),
   });
 }
 

@@ -56,24 +56,24 @@ export class ClientBindingsController {
     }
   };
 
+  private buildCreateBindingInput(req: Request) {
+    const { tenantId, userId, isRootOperator } = getCallerContext(req);
+    const body = req.body ?? {};
+    return {
+      clientId: paramStr(req.params.clientId),
+      tenantId: body.tenantId ?? body.tenant_id ?? tenantId,
+      callerTenantId: tenantId,
+      isRootOperator,
+      customDomain: body.customDomain ?? body.custom_domain ?? null,
+      allowedRedirectUris: body.allowedRedirectUris ?? body.allowed_redirect_uris ?? [],
+      allowedCorsOrigins: body.allowedCorsOrigins ?? body.allowed_cors_origins ?? [],
+      actorUserId: userId,
+    };
+  }
+
   public createBinding = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { tenantId, userId, isRootOperator } = getCallerContext(req);
-      const body = req.body ?? {};
-      const clientId = paramStr(req.params.clientId);
-      const targetTenantId = body.tenantId ?? body.tenant_id ?? tenantId;
-
-      const created = await this.createBindingHandler.execute({
-        clientId,
-        tenantId: targetTenantId,
-        callerTenantId: tenantId,
-        isRootOperator,
-        customDomain: body.customDomain ?? body.custom_domain ?? null,
-        allowedRedirectUris: body.allowedRedirectUris ?? body.allowed_redirect_uris ?? [],
-        allowedCorsOrigins: body.allowedCorsOrigins ?? body.allowed_cors_origins ?? [],
-        actorUserId: userId,
-      });
-
+      const created = await this.createBindingHandler.execute(this.buildCreateBindingInput(req));
       res.status(201).json(created);
     } catch (error) {
       this.handleError(error, res, next);

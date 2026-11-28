@@ -1,9 +1,12 @@
-import { z } from 'zod';
+import { z, type ZodError } from 'zod';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 
-/**
- * Esquema Zod declarativo para validar los parámetros de entrada del endpoint de emisión de tokens (RFC 6749).
- */
+const SUPPORTED_GRANT_TYPES = new Set([
+  'client_credentials',
+  'authorization_code',
+  'refresh_token',
+]);
+
 export const OAuth2TokenRequestSchema = z.object({
   grantType: z.string().trim().min(1, 'Missing grant_type parameter'),
   clientId: z.string().optional().default(''),
@@ -18,56 +21,43 @@ export const OAuth2TokenRequestSchema = z.object({
 
 export type OAuth2TokenRequestDTO = z.infer<typeof OAuth2TokenRequestSchema>;
 
+function toOAuth2SchemaError(zodError: ZodError): OAuth2AuthenticationError {
+  const firstIssue = zodError.issues[0];
+  const fallback =
+    firstIssue?.path[0] === 'grantType'
+      ? 'Missing grant_type parameter'
+      : 'Invalid OAuth2 token request parameters';
+  return new OAuth2AuthenticationError('invalid_request', firstIssue?.message || fallback, 400);
+}
+
+function assertSupportedGrantType(grantType: string): void {
+  if (!SUPPORTED_GRANT_TYPES.has(grantType)) {
+    throw new OAuth2AuthenticationError(
+      'unsupported_grant_type',
+      `Unsupported grant_type: "${grantType}". Supported: "client_credentials", "authorization_code", "refresh_token".`,
+      400
+    );
+  }
+}
+
+function assertClientIdForGrant(data: OAuth2TokenRequestDTO): void {
+  const needsClientId =
+    data.grantType === 'client_credentials' || data.grantType === 'authorization_code';
+  if (needsClientId && data.clientId.trim().length === 0) {
+    throw new OAuth2AuthenticationError('invalid_request', 'Missing client_id parameter', 400);
+  }
+}
+
 /**
- * Función helper que ejecuta la validación Zod y traduce cualquier violación a una excepción
- * estándar de protocolo OAuth2 (RFC 6749 Sección 5.2):
- * - Falta de parámetros obligatorios o formato inválido -> 400 invalid_request
- * - Tipo de concesión no soportado -> 400 unsupported_grant_type
+ * Valida parámetros de emisión de tokens y traduce errores a RFC 6749 Sección 5.2.
  */
 export function validateOAuth2TokenRequest(rawParams: unknown): OAuth2TokenRequestDTO {
   const result = OAuth2TokenRequestSchema.safeParse(rawParams);
-
   if (!result.success) {
-    const firstIssue = result.error.issues[0];
-    const path = firstIssue?.path[0];
-
-    if (path === 'grantType') {
-      throw new OAuth2AuthenticationError(
-        'invalid_request',
-        firstIssue?.message || 'Missing grant_type parameter',
-        400
-      );
-    }
-
-    throw new OAuth2AuthenticationError(
-      'invalid_request',
-      firstIssue?.message || 'Invalid OAuth2 token request parameters',
-      400
-    );
+    throw toOAuth2SchemaError(result.error);
   }
 
-  if (
-    result.data.grantType !== 'client_credentials' &&
-    result.data.grantType !== 'authorization_code' &&
-    result.data.grantType !== 'refresh_token'
-  ) {
-    throw new OAuth2AuthenticationError(
-      'unsupported_grant_type',
-      `Unsupported grant_type: "${result.data.grantType}". Supported: "client_credentials", "authorization_code", "refresh_token".`,
-      400
-    );
-  }
-
-  if (
-    (result.data.grantType === 'client_credentials' || result.data.grantType === 'authorization_code') &&
-    (!result.data.clientId || result.data.clientId.trim().length === 0)
-  ) {
-    throw new OAuth2AuthenticationError(
-      'invalid_request',
-      'Missing client_id parameter',
-      400
-    );
-  }
-
+  assertSupportedGrantType(result.data.grantType);
+  assertClientIdForGrant(result.data);
   return result.data;
 }

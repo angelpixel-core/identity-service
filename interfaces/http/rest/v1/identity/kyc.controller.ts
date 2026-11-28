@@ -77,6 +77,29 @@ export class KycController {
     }
   };
 
+  private resolveRawWebhookBody(req: Request): string {
+    const rawCandidate = (req as Request & { rawBody?: string }).rawBody;
+    return typeof rawCandidate === 'string' ? rawCandidate : JSON.stringify(req.body ?? {});
+  }
+
+  private buildWebhookCommand(
+    req: Request,
+    body: ReturnType<typeof ProcessKycWebhookSchema.parse>
+  ) {
+    const bodyTenant = body.tenantId ?? body.tenant_id ?? '';
+    return {
+      tenantId: req.tenantId ?? bodyTenant,
+      providerRef: body.providerRef ?? body.provider_ref ?? '',
+      verdict: (body.verdict ?? body.status) as Parameters<
+        ProcessKycWebhookCommandHandler['execute']
+      >[0]['verdict'],
+      expiresAt: body.expiresAt ?? body.expires_at ?? null,
+      rawBody: this.resolveRawWebhookBody(req),
+      signatureHeader: req.headers['x-kyc-signature'] as string | undefined,
+      ip: req.ip,
+    };
+  }
+
   public handleWebhookResult = async (
     req: Request,
     res: Response,
@@ -86,25 +109,7 @@ export class KycController {
       const body = parseBodyWithSchema(ProcessKycWebhookSchema, req.body, res);
       if (!body) return;
 
-      const tenantId = req.tenantId || body.tenantId || body.tenant_id || '';
-      const rawBodyCandidate = (req as Request & { rawBody?: string }).rawBody;
-      const rawBody =
-        typeof rawBodyCandidate === 'string' ? rawBodyCandidate : JSON.stringify(req.body ?? {});
-      const signatureHeader =
-        (req.headers['x-kyc-signature'] as string | undefined) || undefined;
-
-      const result = await this.processWebhookHandler.execute({
-        tenantId,
-        providerRef: body.providerRef ?? body.provider_ref ?? '',
-        verdict: (body.verdict ?? body.status) as Parameters<
-          ProcessKycWebhookCommandHandler['execute']
-        >[0]['verdict'],
-        expiresAt: body.expiresAt ?? body.expires_at ?? null,
-        rawBody,
-        signatureHeader,
-        ip: req.ip,
-      });
-
+      const result = await this.processWebhookHandler.execute(this.buildWebhookCommand(req, body));
       res.status(200).json(result);
     } catch (error) {
       this.handleError(error, res, next);

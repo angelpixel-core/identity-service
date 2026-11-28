@@ -21,51 +21,45 @@ export interface HealthControllerDeps {
 export class HealthController {
   constructor(private readonly deps: HealthControllerDeps) {}
 
-  private async evaluateReadiness(): Promise<{
-    isHealthy: boolean;
-    dbStatus: 'OK' | 'DOWN';
-    cacheStatus: 'OK' | 'DOWN';
-    keyvaultStatus?: 'OK' | 'DOWN';
-  }> {
-    let dbStatus: 'OK' | 'DOWN' = 'OK';
-    let cacheStatus: 'OK' | 'DOWN' = 'OK';
-    let keyvaultStatus: 'OK' | 'DOWN' | undefined;
-
+  private async probeDatabase(): Promise<'OK' | 'DOWN'> {
     try {
       if (this.deps.dbHealthCheck) {
-        const dbOk = await this.deps.dbHealthCheck();
-        if (!dbOk) {
-          dbStatus = 'DOWN';
-        }
-      } else if (this.deps.poolManager) {
+        return (await this.deps.dbHealthCheck()) ? 'OK' : 'DOWN';
+      }
+      if (this.deps.poolManager) {
         await this.deps.poolManager.query('SELECT 1');
       }
+      return 'OK';
     } catch {
-      dbStatus = 'DOWN';
+      return 'DOWN';
     }
+  }
 
+  private async probeCache(): Promise<'OK' | 'DOWN'> {
     try {
       if (this.deps.cacheHealthCheck) {
-        const cacheOk = await this.deps.cacheHealthCheck();
-        if (!cacheOk) {
-          cacheStatus = 'DOWN';
-        }
-      } else {
-        await this.deps.cacheProvider.get('__health_probe__');
+        return (await this.deps.cacheHealthCheck()) ? 'OK' : 'DOWN';
       }
+      await this.deps.cacheProvider.get('__health_probe__');
+      return 'OK';
     } catch {
-      cacheStatus = 'DOWN';
+      return 'DOWN';
     }
+  }
 
-    if (this.deps.keyVaultHealthCheck) {
-      try {
-        const kvOk = await this.deps.keyVaultHealthCheck();
-        keyvaultStatus = kvOk ? 'OK' : 'DOWN';
-      } catch {
-        keyvaultStatus = 'DOWN';
-      }
+  private async probeKeyVault(): Promise<'OK' | 'DOWN' | undefined> {
+    if (!this.deps.keyVaultHealthCheck) return undefined;
+    try {
+      return (await this.deps.keyVaultHealthCheck()) ? 'OK' : 'DOWN';
+    } catch {
+      return 'DOWN';
     }
+  }
 
+  private async evaluateReadiness() {
+    const dbStatus = await this.probeDatabase();
+    const cacheStatus = await this.probeCache();
+    const keyvaultStatus = await this.probeKeyVault();
     const isHealthy =
       dbStatus === 'OK' &&
       cacheStatus === 'OK' &&
@@ -87,9 +81,7 @@ export class HealthController {
 
     res.status(200).json({
       status: 'UP',
-      checks: {
-        liveness: 'OK',
-      },
+      checks: { liveness: 'OK' },
       protocol: req.protocol,
       timestamp: new Date().toISOString(),
     });
@@ -98,15 +90,12 @@ export class HealthController {
   public getReadiness = async (_req: Request, res: Response): Promise<void> => {
     if (this.deps.healthCheckPort) {
       const report = await this.deps.healthCheckPort.checkReadiness();
-      const statusCode = report.status === 'DOWN' ? 503 : 200;
-      res.status(statusCode).json(report);
+      res.status(report.status === 'DOWN' ? 503 : 200).json(report);
       return;
     }
 
     const { isHealthy, dbStatus, cacheStatus, keyvaultStatus } = await this.evaluateReadiness();
-    const statusCode = isHealthy ? 200 : 503;
-
-    res.status(statusCode).json({
+    res.status(isHealthy ? 200 : 503).json({
       status: isHealthy ? 'UP' : 'DOWN',
       checks: {
         database: dbStatus,
@@ -120,15 +109,12 @@ export class HealthController {
   public getHealth = async (_req: Request, res: Response): Promise<void> => {
     if (this.deps.healthCheckPort) {
       const report = await this.deps.healthCheckPort.checkHealth();
-      const statusCode = report.status === 'DOWN' ? 503 : 200;
-      res.status(statusCode).json(report);
+      res.status(report.status === 'DOWN' ? 503 : 200).json(report);
       return;
     }
 
     const { isHealthy, dbStatus, cacheStatus, keyvaultStatus } = await this.evaluateReadiness();
-    const statusCode = isHealthy ? 200 : 503;
-
-    res.status(statusCode).json({
+    res.status(isHealthy ? 200 : 503).json({
       status: isHealthy ? 'UP' : 'DOWN',
       checks: {
         liveness: 'OK',

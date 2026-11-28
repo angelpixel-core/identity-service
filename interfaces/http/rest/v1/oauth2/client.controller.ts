@@ -30,6 +30,22 @@ export function mapValidationErrorToHttpStatus(errorCode?: ClientValidationError
   }
 }
 
+function resolveHeaderOrRefererOrigin(req: Request): string | undefined {
+  const bodyOrigin = req.body?.origin;
+  if (typeof bodyOrigin === 'string' && bodyOrigin.trim().length > 0) {
+    return bodyOrigin.trim();
+  }
+  if (typeof req.headers.origin === 'string') {
+    return req.headers.origin;
+  }
+  if (!req.headers.referer) return undefined;
+  try {
+    return new URL(req.headers.referer).origin;
+  } catch {
+    return req.headers.referer;
+  }
+}
+
 /**
  * Extrae el clientId y el origin desde los headers, body o query params de una petición Express.
  */
@@ -37,28 +53,14 @@ export function extractClientValidationParams(req: Request): {
   clientId?: string;
   origin?: string;
 } {
-  const rawClientId =
-    (req.headers['x-client-id'] as string) ||
-    (req.body && req.body.clientId) ||
-    (req.query && (req.query.client_id as string));
-
-  const rawBodyOrigin =
-    req.body && typeof req.body.origin === 'string' && req.body.origin.trim().length > 0
-      ? req.body.origin.trim()
-      : undefined;
-
-  let originHeader = rawBodyOrigin || (req.headers.origin as string | undefined);
-  if (!originHeader && req.headers.referer) {
-    try {
-      originHeader = new URL(req.headers.referer).origin;
-    } catch {
-      originHeader = req.headers.referer;
-    }
-  }
+  const clientId =
+    (req.headers['x-client-id'] as string | undefined) ||
+    req.body?.clientId ||
+    (req.query?.client_id as string | undefined);
 
   return {
-    clientId: rawClientId,
-    origin: originHeader,
+    clientId,
+    origin: resolveHeaderOrRefererOrigin(req),
   };
 }
 
@@ -123,6 +125,44 @@ export class OAuth2ClientController {
     }
   };
 
+  private resolveRegisterTargetTenant(
+    body: Record<string, unknown>,
+    callerTenantId: string,
+    isRootOperator: boolean
+  ): string {
+    const requestedTenant = body.tenantId;
+    if (isRootOperator && typeof requestedTenant === 'string' && requestedTenant.trim().length > 0) {
+      return requestedTenant.trim();
+    }
+    return callerTenantId;
+  }
+
+  private pickBodyField<T = any>(
+    body: Record<string, any>,
+    camelKey: string,
+    snakeKey: string,
+    fallback?: T
+  ): T {
+    return body[camelKey] ?? body[snakeKey] ?? (fallback as T);
+  }
+
+  private buildRegisterClientCommand(req: Request) {
+    const { tenantId, userId, isRootOperator } = getCallerContext(req);
+    const body = (req.body ?? {}) as Record<string, any>;
+    return {
+      tenantId: this.resolveRegisterTargetTenant(body, tenantId, isRootOperator),
+      clientId: this.pickBodyField(body, 'clientId', 'client_id'),
+      clientName: this.pickBodyField(body, 'clientName', 'client_name'),
+      clientType: this.pickBodyField(body, 'clientType', 'client_type'),
+      clientProfile: this.pickBodyField(body, 'clientProfile', 'client_profile'),
+      allowedOrigins: this.pickBodyField(body, 'allowedOrigins', 'allowed_origins', []),
+      redirectUris: this.pickBodyField(body, 'redirectUris', 'redirect_uris', []),
+      allowedGrantTypes: this.pickBodyField(body, 'allowedGrantTypes', 'allowed_grant_types'),
+      scopes: body.scopes,
+      actorUserId: userId,
+    };
+  }
+
   public registerClient = async (
     req: Request,
     res: Response,
@@ -134,26 +174,7 @@ export class OAuth2ClientController {
         return;
       }
 
-      const { tenantId, userId, isRootOperator } = getCallerContext(req);
-      const body = req.body ?? {};
-      const targetTenantId =
-        isRootOperator && typeof body.tenantId === 'string' && body.tenantId.trim()
-          ? body.tenantId.trim()
-          : tenantId;
-
-      const result = await this.registerClientHandler.execute({
-        tenantId: targetTenantId,
-        clientId: body.clientId ?? body.client_id,
-        clientName: body.clientName ?? body.client_name,
-        clientType: body.clientType ?? body.client_type,
-        clientProfile: body.clientProfile ?? body.client_profile,
-        allowedOrigins: body.allowedOrigins ?? body.allowed_origins ?? [],
-        redirectUris: body.redirectUris ?? body.redirect_uris ?? [],
-        allowedGrantTypes: body.allowedGrantTypes ?? body.allowed_grant_types,
-        scopes: body.scopes,
-        actorUserId: userId,
-      });
-
+      const result = await this.registerClientHandler.execute(this.buildRegisterClientCommand(req));
       res.status(201).json(result);
     } catch (error) {
       this.handleControllerError(error, res, next);

@@ -3,6 +3,64 @@ import { IssueAuthorizationCodeCommandHandler } from '../../../../../src/context
 import { ResolveClientTenantContextQueryHandler } from '../../../../../src/contexts/identity/application/queries/resolve_client_tenant_context/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 
+function readAuthorizeParam(req: Request, key: string): string | undefined {
+  const fromQuery = req.query[key];
+  if (typeof fromQuery === 'string' && fromQuery.length > 0) return fromQuery;
+  const fromBody = req.body?.[key];
+  return typeof fromBody === 'string' && fromBody.length > 0 ? fromBody : undefined;
+}
+
+function extractAuthorizeUserContext(req: Request): { userId: string; tenantId: string } {
+  const reqAny = req as Request & { user?: { id?: string; userId?: string; tenantId?: string } };
+  const userId =
+    reqAny.user?.id ||
+    reqAny.user?.userId ||
+    readAuthorizeParam(req, 'user_id') ||
+    'user-session-default';
+  const tenantId =
+    reqAny.user?.tenantId ||
+    req.tenantId ||
+    readAuthorizeParam(req, 'tenant_id') ||
+    'tenant-session-default';
+  return { userId, tenantId };
+}
+
+function extractAuthorizeParams(req: Request) {
+  const clientId = readAuthorizeParam(req, 'client_id') ?? '';
+  const redirectUri = readAuthorizeParam(req, 'redirect_uri') ?? '';
+  if (!clientId) {
+    throw new OAuth2AuthenticationError('invalid_request', 'Missing client_id parameter', 400);
+  }
+  if (!redirectUri) {
+    throw new OAuth2AuthenticationError('invalid_request', 'Missing redirect_uri parameter', 400);
+  }
+  return {
+    clientId,
+    redirectUri,
+    responseType: readAuthorizeParam(req, 'response_type') ?? '',
+    scope: readAuthorizeParam(req, 'scope'),
+    state: readAuthorizeParam(req, 'state'),
+    codeChallenge: readAuthorizeParam(req, 'code_challenge'),
+    codeChallengeMethod: readAuthorizeParam(req, 'code_challenge_method'),
+    nonce: readAuthorizeParam(req, 'nonce'),
+    explicitTenantParam: readAuthorizeParam(req, 'tenant_id'),
+    explicitDomainParam: readAuthorizeParam(req, 'domain'),
+  };
+}
+
+function handleAuthorizeError(error: any, res: Response, next: NextFunction): void {
+  const isOAuthError =
+    error instanceof OAuth2AuthenticationError || (error && typeof error === 'object' && error.errorCode);
+  if (isOAuthError) {
+    res.status(error.statusCode || 400).json({
+      error: error.errorCode,
+      error_description: error.errorDescription,
+    });
+    return;
+  }
+  next(error);
+}
+
 /**
  * Driver Controller: OAuth2AuthorizeController
  * Maneja solicitudes interactivas de autorización (GET y POST /oauth2/authorize).
@@ -13,85 +71,42 @@ export class OAuth2AuthorizeController {
     private readonly resolveContextHandler?: ResolveClientTenantContextQueryHandler
   ) {}
 
+  private async resolveTenantId(
+    req: Request,
+    fallbackTenantId: string,
+    params: ReturnType<typeof extractAuthorizeParams>
+  ): Promise<string> {
+    if (!this.resolveContextHandler) return fallbackTenantId;
+    const resolved = await this.resolveContextHandler.resolveIfBoundOrExplicit({
+      clientId: params.clientId,
+      tenantId: params.explicitTenantParam,
+      domain: params.explicitDomainParam,
+      redirectUri: params.redirectUri,
+      origin: typeof req.headers.origin === 'string' ? req.headers.origin : undefined,
+      ip: req.ip,
+    });
+    return resolved ? resolved.tenantId : fallbackTenantId;
+  }
+
   public authorize = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const clientId =
-        (req.query.client_id as string) || (req.body && req.body.client_id) || '';
-      const redirectUri =
-        (req.query.redirect_uri as string) || (req.body && req.body.redirect_uri) || '';
-      const responseType =
-        (req.query.response_type as string) || (req.body && req.body.response_type) || '';
-      const scope =
-        (req.query.scope as string) || (req.body && req.body.scope) || undefined;
-      const state =
-        (req.query.state as string) || (req.body && req.body.state) || undefined;
-      const codeChallenge =
-        (req.query.code_challenge as string) || (req.body && req.body.code_challenge) || undefined;
-      const codeChallengeMethod =
-        (req.query.code_challenge_method as string) ||
-        (req.body && req.body.code_challenge_method) ||
-        undefined;
-      const nonce =
-        (req.query.nonce as string) || (req.body && req.body.nonce) || undefined;
-
-      // Extracción del contexto de usuario (sesión activa o parámetros de contexto)
-      const user = (req as any).user;
-      const userId =
-        user?.id ||
-        user?.userId ||
-        (req.body && req.body.user_id) ||
-        (req.query.user_id as string) ||
-        'user-session-default';
-
-      const tenantId =
-        user?.tenantId ||
-        (req as any).tenantId ||
-        (req.body && req.body.tenant_id) ||
-        (req.query.tenant_id as string) ||
-        'tenant-session-default';
-
-      if (!clientId) {
-        throw new OAuth2AuthenticationError('invalid_request', 'Missing client_id parameter', 400);
-      }
-
-      if (!redirectUri) {
-        throw new OAuth2AuthenticationError('invalid_request', 'Missing redirect_uri parameter', 400);
-      }
-
-      const explicitTenantParam =
-        (req.query.tenant_id as string) || (req.body && req.body.tenant_id) || undefined;
-      const explicitDomainParam =
-        (req.query.domain as string) || (req.body && req.body.domain) || undefined;
-
-      let resolvedTenantId = tenantId;
-      if (this.resolveContextHandler) {
-        const resolved = await this.resolveContextHandler.resolveIfBoundOrExplicit({
-          clientId,
-          tenantId: explicitTenantParam,
-          domain: explicitDomainParam,
-          redirectUri,
-          origin: (req.headers.origin as string) || undefined,
-          ip: req.ip,
-        });
-        if (resolved) {
-          resolvedTenantId = resolved.tenantId;
-        }
-      }
+      const params = extractAuthorizeParams(req);
+      const { userId, tenantId } = extractAuthorizeUserContext(req);
+      const resolvedTenantId = await this.resolveTenantId(req, tenantId, params);
 
       const result = await this.issueAuthCodeHandler.execute({
-        clientId,
-        redirectUri,
-        responseType,
-        scope,
-        state,
-        codeChallenge,
-        codeChallengeMethod,
+        clientId: params.clientId,
+        redirectUri: params.redirectUri,
+        responseType: params.responseType,
+        scope: params.scope,
+        state: params.state,
+        codeChallenge: params.codeChallenge,
+        codeChallengeMethod: params.codeChallengeMethod,
         userId,
         tenantId: resolvedTenantId,
-        nonce,
+        nonce: params.nonce,
       });
 
-      // Si el cliente solicita explícitamente JSON o para aserciones de integración
       if (req.headers.accept?.includes('application/json')) {
         res.setHeader('Location', result.callbackUrl);
         res.status(200).json({
@@ -103,17 +118,9 @@ export class OAuth2AuthorizeController {
         return;
       }
 
-      // Redirección HTTP 302 estándar según RFC 6749
       res.redirect(302, result.callbackUrl);
     } catch (error: any) {
-      if (error instanceof OAuth2AuthenticationError || (error && typeof error === 'object' && error.errorCode)) {
-        res.status(error.statusCode || 400).json({
-          error: error.errorCode,
-          error_description: error.errorDescription,
-        });
-        return;
-      }
-      next(error);
+      handleAuthorizeError(error, res, next);
     }
   };
 }

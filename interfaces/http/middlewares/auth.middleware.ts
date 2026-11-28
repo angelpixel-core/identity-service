@@ -48,6 +48,37 @@ function extractTraceHeaders(req: Request): { requestId?: string; correlationId?
   return { requestId, correlationId };
 }
 
+function buildTenantBoundaryDescriptor(
+  req: Request,
+  claims: AuthTokenClaims,
+  requestedTenantId: string,
+  elevated: boolean
+) {
+  const baseMeta = { userId: claims.userId, path: req.originalUrl, method: req.method };
+  if (elevated) {
+    return {
+      eventType: 'platform_operator_cross_tenant_action' as const,
+      severity: 'WARN' as const,
+      status: 'GRANTED_ELEVATED' as const,
+      tenantId: requestedTenantId,
+      compliance: { pciRequirement: '10.2.2', soc2Criteria: 'CC6.1', retentionCategory: 'AUDIT_IMMUTABLE' as const },
+      action: 'platform_operator_cross_tenant_delegation',
+      reason: 'PLATFORM_OPERATOR_CROSS_TENANT_ACTION',
+      metadata: { ...baseMeta, operatorTenantId: claims.tenantId, targetTenantId: requestedTenantId },
+    };
+  }
+  return {
+    eventType: 'cross_tenant_violation' as const,
+    severity: 'ALERT' as const,
+    status: 'DENIED' as const,
+    tenantId: claims.tenantId,
+    compliance: { pciRequirement: '10.2.5', soc2Criteria: 'CC7.2', retentionCategory: 'AUDIT_IMMUTABLE' as const },
+    action: 'cross_tenant_access_denied',
+    reason: 'CROSS_TENANT_VIOLATION',
+    metadata: { ...baseMeta, activeTenantId: claims.tenantId, attemptedTenantId: requestedTenantId },
+  };
+}
+
 async function logTenantBoundaryEvent(
   auditLogger: SecurityAuditLoggerPort | undefined,
   req: Request,
@@ -55,44 +86,14 @@ async function logTenantBoundaryEvent(
   requestedTenantId: string,
   elevated: boolean
 ): Promise<void> {
-  if (!auditLogger) {
-    return;
-  }
+  if (!auditLogger) return;
+  const descriptor = buildTenantBoundaryDescriptor(req, claims, requestedTenantId, elevated);
   await auditLogger.logEvent({
-    eventType: elevated
-      ? 'platform_operator_cross_tenant_action'
-      : 'cross_tenant_violation',
-    severity: elevated ? 'WARN' : 'ALERT',
-    status: elevated ? 'GRANTED_ELEVATED' : 'DENIED',
+    ...descriptor,
     timestamp: new Date(),
-    tenantId: elevated ? requestedTenantId : claims.tenantId,
     actor: { userId: claims.userId, type: 'USER', ip: req.ip },
     trace: extractTraceHeaders(req),
-    compliance: {
-      pciRequirement: elevated ? '10.2.2' : '10.2.5',
-      soc2Criteria: elevated ? 'CC6.1' : 'CC7.2',
-      retentionCategory: 'AUDIT_IMMUTABLE',
-    },
-    action: elevated
-      ? 'platform_operator_cross_tenant_delegation'
-      : 'cross_tenant_access_denied',
     ip: req.ip,
-    reason: elevated ? 'PLATFORM_OPERATOR_CROSS_TENANT_ACTION' : 'CROSS_TENANT_VIOLATION',
-    metadata: elevated
-      ? {
-          operatorTenantId: claims.tenantId,
-          targetTenantId: requestedTenantId,
-          userId: claims.userId,
-          path: req.originalUrl,
-          method: req.method,
-        }
-      : {
-          activeTenantId: claims.tenantId,
-          attemptedTenantId: requestedTenantId,
-          userId: claims.userId,
-          path: req.originalUrl,
-          method: req.method,
-        },
   });
 }
 

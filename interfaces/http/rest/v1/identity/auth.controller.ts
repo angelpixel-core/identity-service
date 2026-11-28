@@ -174,6 +174,37 @@ export class AuthController {
     }
   };
 
+  private extractAuthConfigQuery(req: Request) {
+    const queryString = (key: string): string | undefined =>
+      typeof req.query[key] === 'string' && req.query[key].length > 0 ? req.query[key] : undefined;
+    return {
+      clientId: queryString('client_id') ?? '',
+      tenantId: queryString('tenant_id'),
+      domain: queryString('domain'),
+      redirectUri: queryString('redirect_uri'),
+      origin: typeof req.headers.origin === 'string' ? req.headers.origin : undefined,
+      ip: req.ip,
+    };
+  }
+
+  private handleAuthConfigError(error: unknown, res: Response, next: NextFunction): void {
+    if (error instanceof OAuth2AuthenticationError) {
+      res.status(error.statusCode).json({
+        error: error.errorCode,
+        error_description: error.errorDescription,
+        message: error.errorDescription,
+      });
+      return;
+    }
+    if (error instanceof DomainValidationError) {
+      const status = (error as Error & { statusCode?: number }).statusCode ?? 400;
+      const code = status === 404 ? 'not_found' : status === 409 ? 'conflict' : 'validation_error';
+      res.status(status).json({ error: code, message: error.message });
+      return;
+    }
+    next(error);
+  }
+
   public getAuthConfig = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       if (!this.getPublicAuthConfigHandler) {
@@ -181,20 +212,9 @@ export class AuthController {
         return;
       }
 
-      const clientId = (req.query.client_id as string) || '';
-      const tenantId = (req.query.tenant_id as string) || undefined;
-      const domain = (req.query.domain as string) || undefined;
-      const redirectUri = (req.query.redirect_uri as string) || undefined;
-      const origin = (req.headers.origin as string) || undefined;
-
-      const { dto, etag } = await this.getPublicAuthConfigHandler.execute({
-        clientId,
-        tenantId,
-        domain,
-        redirectUri,
-        origin,
-        ip: req.ip,
-      });
+      const { dto, etag } = await this.getPublicAuthConfigHandler.execute(
+        this.extractAuthConfigQuery(req)
+      );
 
       const quotedEtag = `"${etag}"`;
       res.setHeader('ETag', quotedEtag);
@@ -208,25 +228,7 @@ export class AuthController {
 
       res.status(200).json(dto);
     } catch (error) {
-      if (error instanceof OAuth2AuthenticationError) {
-        res.status(error.statusCode).json({
-          error: error.errorCode,
-          error_description: error.errorDescription,
-          message: error.errorDescription,
-        });
-        return;
-      }
-
-      if (error instanceof DomainValidationError) {
-        const status = (error as Error & { statusCode?: number }).statusCode ?? 400;
-        res.status(status).json({
-          error: status === 404 ? 'not_found' : status === 409 ? 'conflict' : 'validation_error',
-          message: error.message,
-        });
-        return;
-      }
-
-      next(error);
+      this.handleAuthConfigError(error, res, next);
     }
   };
 }
