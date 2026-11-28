@@ -5,9 +5,9 @@ import {
   M3Chip,
   M3JsonViewer,
   M3TextField,
-} from '../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../shared/api_client';
-import { AuthSession } from '../../../identity/domain/types';
+} from '../../../../../design-system/components/M3Primitives';
+import { apiRequest } from '../../../../../shared/api_client';
+import { AuthSession } from '../../../../identity/domain/types';
 
 export interface SafeOAuthClient {
   readonly id: string;
