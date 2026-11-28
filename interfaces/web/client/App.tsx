@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { AuthSession, UserProfile } from './contexts/identity/domain/types';
 import { BoundedShell, PlatformNavTab, resolveSurfaceFromPath } from './shell/BoundedShell';
-import { AuthPortalView } from './contexts/auth/ui/AuthPortalView';
-import { TenantConsoleView } from './contexts/tenant/ui/TenantConsoleView';
-import { PlatformConsoleView } from './contexts/platform/ui/PlatformConsoleView';
+import { AuthPortalView } from './contexts/auth/ui/views/AuthPortalView';
+import { TenantConsoleView } from './contexts/tenant/ui/views/TenantConsoleView';
+import { PlatformConsoleView } from './contexts/platform/ui/views/PlatformConsoleView';
 
 export function App() {
   const [platformTab, setPlatformTab] = useState<PlatformNavTab>('posture');

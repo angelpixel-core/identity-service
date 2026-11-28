@@ -3,7 +3,7 @@
  */
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { UserProfileCard } from '../../../interfaces/web/client/contexts/identity/ui/components/user_profile_card';
+import { UserProfileCard } from '../../../interfaces/web/client/contexts/identity/ui/components/UserProfileCard';
 
 describe('Web UI Component: UserProfileCard (E2E / Component Spec)', () => {
   let mockFetchProfile: jest.Mock;

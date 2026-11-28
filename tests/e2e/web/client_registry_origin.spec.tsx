@@ -5,7 +5,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 // Pending client contract / component to be closed in Fase 2
-import { ClientAuthorizationGuard } from '../../../interfaces/web/client/contexts/identity/ui/components/client_authorization_guard';
+import { ClientAuthorizationGuard } from '../../../interfaces/web/client/contexts/identity/ui/components/ClientAuthorizationGuard';
 
 describe('Web UI E2E Spec: Client Registry & Origin Validation Guard', () => {
   it('should render children content when origin and client_id are authorized', async () => {

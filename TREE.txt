@@ -178,11 +178,13 @@
 │   │       ├── contexts
 │   │       │   ├── auth
 │   │       │   │   └── ui
-│   │       │   │       ├── AuthPortal.stories.tsx
-│   │       │   │       ├── AuthPortalView.tsx
-│   │       │   │       ├── FederationPanel.tsx
-│   │       │   │       ├── OidcDiscoveryPanel.tsx
-│   │       │   │       └── PkceAndSessionsPanel.tsx
+│   │       │   │       ├── components
+│   │       │   │       │   ├── FederationPanel.tsx
+│   │       │   │       │   ├── OidcDiscoveryPanel.tsx
+│   │       │   │       │   └── PkceAndSessionsPanel.tsx
+│   │       │   │       └── views
+│   │       │   │           ├── AuthPortal.stories.tsx
+│   │       │   │           └── AuthPortalView.tsx
 │   │       │   ├── identity
 │   │       │   │   ├── data
 │   │       │   │   │   ├── api.ts
@@ -191,34 +193,38 @@
 │   │       │   │   │   └── types.ts
 │   │       │   │   └── ui
 │   │       │   │       └── components
+│   │       │   │           ├── ClientAuthorizationGuard.stories.tsx
+│   │       │   │           ├── ClientAuthorizationGuard.tsx
 │   │       │   │           ├── KycVerificationPanel.tsx
+│   │       │   │           ├── LoginForm.tsx
 │   │       │   │           ├── PasskeysPanel.tsx
-│   │       │   │           ├── client_authorization_guard.stories.tsx
-│   │       │   │           ├── client_authorization_guard.tsx
-│   │       │   │           ├── login_form.tsx
-│   │       │   │           ├── register_form.stories.tsx
-│   │       │   │           ├── register_form.tsx
-│   │       │   │           ├── user_profile_card.stories.tsx
-│   │       │   │           └── user_profile_card.tsx
+│   │       │   │           ├── RegisterForm.stories.tsx
+│   │       │   │           ├── RegisterForm.tsx
+│   │       │   │           ├── UserProfileCard.stories.tsx
+│   │       │   │           └── UserProfileCard.tsx
 │   │       │   ├── platform
 │   │       │   │   └── ui
-│   │       │   │       ├── AuditExplorerPanel.tsx
-│   │       │   │       ├── ClientBindingsPanel.tsx
-│   │       │   │       ├── PlatformConsole.stories.tsx
-│   │       │   │       ├── PlatformConsoleView.tsx
-│   │       │   │       ├── SecurityPosturePanel.tsx
-│   │       │   │       ├── SreObservabilityPanel.tsx
-│   │       │   │       ├── TenantPoliciesPanel.tsx
-│   │       │   │       └── VaultAndRotationPanel.tsx
+│   │       │   │       ├── components
+│   │       │   │       │   ├── AuditExplorerPanel.tsx
+│   │       │   │       │   ├── ClientBindingsPanel.tsx
+│   │       │   │       │   ├── SecurityPosturePanel.tsx
+│   │       │   │       │   ├── SreObservabilityPanel.tsx
+│   │       │   │       │   ├── TenantPoliciesPanel.tsx
+│   │       │   │       │   └── VaultAndRotationPanel.tsx
+│   │       │   │       └── views
+│   │       │   │           ├── PlatformConsole.stories.tsx
+│   │       │   │           └── PlatformConsoleView.tsx
 │   │       │   └── tenant
 │   │       │       └── ui
-│   │       │           ├── ClientRegistryPanel.tsx
-│   │       │           ├── M2mPlaygroundPanel.tsx
-│   │       │           ├── RlsAndCrossTenantLabPanel.tsx
-│   │       │           ├── TenantConsole.stories.tsx
-│   │       │           ├── TenantConsoleView.tsx
-│   │       │           ├── TenantFederatedProvidersPanel.tsx
-│   │       │           └── TenantPolicyPanel.tsx
+│   │       │           ├── components
+│   │       │           │   ├── ClientRegistryPanel.tsx
+│   │       │           │   ├── M2mPlaygroundPanel.tsx
+│   │       │           │   ├── RlsAndCrossTenantLabPanel.tsx
+│   │       │           │   ├── TenantFederatedProvidersPanel.tsx
+│   │       │           │   └── TenantPolicyPanel.tsx
+│   │       │           └── views
+│   │       │               ├── TenantConsole.stories.tsx
+│   │       │               └── TenantConsoleView.tsx
 │   │       ├── design-system
 │   │       │   ├── components
 │   │       │   │   ├── M3Primitives.stories.tsx
@@ -664,7 +670,9 @@
 │   │   │   │   ├── test_dynamic_onboarding_api.ts
 │   │   │   │   ├── test_federation_api.ts
 │   │   │   │   ├── test_health_probes.ts
+│   │   │   │   ├── test_health_readiness_endpoints.ts
 │   │   │   │   ├── test_kyc_verification_api.ts
+│   │   │   │   ├── test_metrics_endpoint.ts
 │   │   │   │   ├── test_oauth2_auth_code_flow.ts
 │   │   │   │   ├── test_oauth2_token_m2m.ts
 │   │   │   │   ├── test_oidc_discovery_api.ts
@@ -689,29 +697,28 @@
 │   │   │   │   └── test_postgres_repository.ts
 │   │   │   ├── security
 │   │   │   │   ├── test_audit_events_api.ts
+│   │   │   │   ├── test_cross_tenant_penetration.ts
 │   │   │   │   ├── test_database_tls_hardening.ts
 │   │   │   │   ├── test_platform_posture_api.ts
+│   │   │   │   ├── test_rls_policies.ts
+│   │   │   │   ├── test_root_tenant_governance.ts
 │   │   │   │   ├── test_secrets_rotation_api.ts
 │   │   │   │   ├── test_structured_audit_logging.ts
+│   │   │   │   ├── test_tenant_aware_transaction_runner.ts
 │   │   │   │   └── test_zero_downtime_secret_rotation.ts
 │   │   │   └── tracing
 │   │   │       └── test_database_trace_propagation.ts
-│   │   ├── interfaces
-│   │   │   └── http
-│   │   │       ├── test_health_readiness_endpoints.ts
-│   │   │       └── test_metrics_endpoint.ts
-│   │   ├── security
-│   │   │   ├── test_cross_tenant_penetration.ts
-│   │   │   ├── test_rls_policies.ts
-│   │   │   ├── test_root_tenant_governance.ts
-│   │   │   └── test_tenant_aware_transaction_runner.ts
 │   │   └── .DS_Store
 │   ├── unit
 │   │   ├── identity
 │   │   │   ├── application
+│   │   │   │   ├── client_registry
+│   │   │   │   │   └── test_validate_client_origin_handler.ts
 │   │   │   │   ├── federation
 │   │   │   │   │   ├── test_federated_handlers.ts
 │   │   │   │   │   └── test_link_or_provision_handler.ts
+│   │   │   │   ├── kyc
+│   │   │   │   │   └── test_kyc_handlers.ts
 │   │   │   │   ├── oauth2
 │   │   │   │   │   ├── test_authenticate_client_m2m_handler.ts
 │   │   │   │   │   ├── test_exchange_authorization_code_handler.ts
@@ -719,53 +726,59 @@
 │   │   │   │   ├── oidc
 │   │   │   │   │   ├── test_get_jwks_handler.ts
 │   │   │   │   │   └── test_get_openid_configuration_handler.ts
+│   │   │   │   ├── passkeys
+│   │   │   │   │   ├── test_authenticate_passkey_handlers.ts
+│   │   │   │   │   └── test_register_passkey_handlers.ts
+│   │   │   │   ├── ports
+│   │   │   │   │   └── test_ports_contracts.ts
 │   │   │   │   ├── security
 │   │   │   │   │   └── test_audit_event_builder.ts
 │   │   │   │   ├── session
 │   │   │   │   │   ├── test_revoke_session_handler.ts
 │   │   │   │   │   └── test_rotate_refresh_token_handler.ts
-│   │   │   │   ├── test_authenticate_passkey_handlers.ts
-│   │   │   │   ├── test_delete_user_handler.ts
-│   │   │   │   ├── test_get_public_auth_config_handler.ts
-│   │   │   │   ├── test_get_user_profile_handler.ts
-│   │   │   │   ├── test_kyc_handlers.ts
-│   │   │   │   ├── test_ports_contracts.ts
-│   │   │   │   ├── test_register_and_login_policy.ts
-│   │   │   │   ├── test_register_passkey_handlers.ts
-│   │   │   │   ├── test_register_user_handler.ts
-│   │   │   │   ├── test_update_user_profile_handler.ts
-│   │   │   │   └── test_validate_client_origin_handler.ts
+│   │   │   │   ├── tenant_policy
+│   │   │   │   │   ├── test_get_public_auth_config_handler.ts
+│   │   │   │   │   └── test_register_and_login_policy.ts
+│   │   │   │   └── user
+│   │   │   │       ├── test_delete_user_handler.ts
+│   │   │   │       ├── test_get_user_profile_handler.ts
+│   │   │   │       ├── test_register_user_handler.ts
+│   │   │   │       └── test_update_user_profile_handler.ts
 │   │   │   ├── domain
 │   │   │   │   ├── client_registry
 │   │   │   │   │   ├── test_client_application.ts
 │   │   │   │   │   ├── test_client_id.ts
+│   │   │   │   │   ├── test_client_lifecycle_and_rotation.ts
 │   │   │   │   │   ├── test_client_secret.ts
+│   │   │   │   │   ├── test_client_tenant_binding.ts
 │   │   │   │   │   ├── test_grant_type_and_scope.ts
 │   │   │   │   │   └── test_origin_domain.ts
 │   │   │   │   ├── crypto
 │   │   │   │   │   ├── test_json_web_key.ts
 │   │   │   │   │   └── test_key_id.ts
 │   │   │   │   ├── federation
-│   │   │   │   │   └── test_federated_identity_aggregate.ts
+│   │   │   │   │   ├── test_federated_identity_aggregate.ts
+│   │   │   │   │   └── test_tenant_federated_provider.ts
+│   │   │   │   ├── kyc
+│   │   │   │   │   └── test_user_kyc_verification.ts
 │   │   │   │   ├── oauth2
 │   │   │   │   │   ├── test_authorization_code_entity.ts
 │   │   │   │   │   └── test_pkce_validator.ts
+│   │   │   │   ├── passkeys
+│   │   │   │   │   └── test_webauthn_credential.ts
 │   │   │   │   ├── security
 │   │   │   │   │   └── test_audit_sanitizer.ts
 │   │   │   │   ├── session
 │   │   │   │   │   └── test_refresh_session_aggregate.ts
-│   │   │   │   ├── test_client_lifecycle_and_rotation.ts
-│   │   │   │   ├── test_client_tenant_binding.ts
-│   │   │   │   ├── test_email.ts
-│   │   │   │   ├── test_phone_number.ts
-│   │   │   │   ├── test_root_tenant.ts
-│   │   │   │   ├── test_tenant_federated_provider.ts
-│   │   │   │   ├── test_tenant_id.ts
-│   │   │   │   ├── test_tenant_policy.ts
-│   │   │   │   ├── test_tenant_session_context.ts
-│   │   │   │   ├── test_user_aggregate.ts
-│   │   │   │   ├── test_user_kyc_verification.ts
-│   │   │   │   └── test_webauthn_credential.ts
+│   │   │   │   ├── tenant_policy
+│   │   │   │   │   └── test_tenant_policy.ts
+│   │   │   │   └── user
+│   │   │   │       ├── test_email.ts
+│   │   │   │       ├── test_phone_number.ts
+│   │   │   │       ├── test_root_tenant.ts
+│   │   │   │       ├── test_tenant_id.ts
+│   │   │   │       ├── test_tenant_session_context.ts
+│   │   │   │       └── test_user_aggregate.ts
 │   │   │   ├── infrastructure
 │   │   │   │   ├── database
 │   │   │   │   │   ├── test_dynamic_postgres_pool_manager.ts
@@ -800,11 +813,8 @@
 │   │   │       ├── test_federation_controller.ts
 │   │   │       ├── test_oauth2_schemas.ts
 │   │   │       ├── test_session_controller.ts
+│   │   │       ├── test_trace_context_middleware.ts
 │   │   │       └── test_user_controller.ts
-│   │   ├── interfaces
-│   │   │   └── http
-│   │   │       └── middlewares
-│   │   │           └── test_trace_context_middleware.ts
 │   │   ├── shared
 │   │   │   ├── domain
 │   │   │   │   ├── health
@@ -846,4 +856,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-257 directories, 590 files
+267 directories, 590 files
