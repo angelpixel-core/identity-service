@@ -1,6 +1,5 @@
 .
 ├── .agent
-│   ├── .DS_Store
 │   ├── TREE.txt
 │   ├── commands
 │   ├── commit-last-changes.toml
@@ -324,6 +323,7 @@
 │               ├── us35_auth_passkey_registration.png
 │               ├── us36_auth_passkey_login.png
 │               └── us37_auth_kyc_verification.png
+├── eslint.config.mjs
 ├── infrastructure
 │   ├── local
 │   │   ├── floci
@@ -388,47 +388,74 @@
 │               └── variables.tf
 ├── interfaces
 │   ├── http
+│   │   ├── container
+│   │   │   ├── identity_controllers.ts
+│   │   │   ├── infrastructure.ts
+│   │   │   ├── platform_controllers.ts
+│   │   │   ├── secrets_wiring.ts
+│   │   │   └── types.ts
+│   │   ├── container.ts
+│   │   ├── guards
+│   │   │   ├── cross_tenant.guard.ts
+│   │   │   └── root_admin.guard.ts
 │   │   ├── middlewares
-│   │   │   ├── auth_middleware.ts
-│   │   │   ├── client_authorization_middleware.ts
-│   │   │   ├── cross_tenant_guard.ts
-│   │   │   ├── require_root_admin.ts
-│   │   │   ├── tenant_context_middleware.ts
-│   │   │   └── trace_context_middleware.ts
+│   │   │   ├── auth.middleware.ts
+│   │   │   ├── client_authorization.middleware.ts
+│   │   │   ├── cookies.middleware.ts
+│   │   │   ├── tenant_context.middleware.ts
+│   │   │   └── trace_context.middleware.ts
 │   │   ├── rest
 │   │   │   └── v1
 │   │   │       ├── audit
-│   │   │       │   └── audit_controller.ts
+│   │   │       │   ├── audit.controller.ts
+│   │   │       │   └── routes.ts
+│   │   │       ├── docs
+│   │   │       │   └── routes.ts
 │   │   │       ├── federation
-│   │   │       │   ├── federation_controller.ts
-│   │   │       │   └── schemas.ts
+│   │   │       │   ├── federation.controller.ts
+│   │   │       │   ├── federation.schemas.ts
+│   │   │       │   └── routes.ts
 │   │   │       ├── health
-│   │   │       │   ├── health_controller.ts
-│   │   │       │   └── metrics_controller.ts
+│   │   │       │   ├── health.controller.ts
+│   │   │       │   ├── metrics.controller.ts
+│   │   │       │   └── routes.ts
 │   │   │       ├── identity
-│   │   │       │   ├── auth_controller.ts
-│   │   │       │   ├── kyc_controller.ts
-│   │   │       │   ├── passkey_controller.ts
-│   │   │       │   ├── schemas.ts
-│   │   │       │   └── user_controller.ts
+│   │   │       │   ├── auth.controller.ts
+│   │   │       │   ├── identity.schemas.ts
+│   │   │       │   ├── kyc.controller.ts
+│   │   │       │   ├── kyc.schemas.ts
+│   │   │       │   ├── passkey.controller.ts
+│   │   │       │   ├── passkey.schemas.ts
+│   │   │       │   ├── routes.ts
+│   │   │       │   └── user.controller.ts
 │   │   │       ├── oauth2
-│   │   │       │   ├── authorize_controller.ts
-│   │   │       │   ├── client_bindings_controller.ts
-│   │   │       │   ├── client_controller.ts
-│   │   │       │   ├── schemas.ts
-│   │   │       │   ├── session_controller.ts
-│   │   │       │   └── token_controller.ts
+│   │   │       │   ├── authorize.controller.ts
+│   │   │       │   ├── client.controller.ts
+│   │   │       │   ├── client_bindings.controller.ts
+│   │   │       │   ├── oauth2.schemas.ts
+│   │   │       │   ├── routes.ts
+│   │   │       │   ├── session.controller.ts
+│   │   │       │   └── token.controller.ts
 │   │   │       ├── oidc
-│   │   │       │   └── discovery_controller.ts
+│   │   │       │   ├── discovery.controller.ts
+│   │   │       │   └── routes.ts
+│   │   │       ├── ops
+│   │   │       │   ├── ops.controller.ts
+│   │   │       │   └── routes.ts
 │   │   │       ├── platform
-│   │   │       │   └── platform_controller.ts
+│   │   │       │   ├── platform.controller.ts
+│   │   │       │   └── routes.ts
+│   │   │       ├── routes.ts
 │   │   │       ├── secrets
-│   │   │       │   └── secrets_controller.ts
+│   │   │       │   ├── routes.ts
+│   │   │       │   └── secrets.controller.ts
 │   │   │       ├── shared
 │   │   │       │   └── caller_context.ts
 │   │   │       └── tenants
-│   │   │           ├── tenant_federation_controller.ts
-│   │   │           └── tenant_policy_controller.ts
+│   │   │           ├── routes.ts
+│   │   │           ├── tenant_federation.controller.ts
+│   │   │           ├── tenant_policy.controller.ts
+│   │   │           └── tenants.schemas.ts
 │   │   └── server.ts
 │   └── web
 │       └── client
@@ -1116,4 +1143,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-318 directories, 799 files
+322 directories, 822 files
