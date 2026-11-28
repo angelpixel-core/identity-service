@@ -15,8 +15,8 @@ import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
 } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { BeginPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/commands/begin_passkey_authentication/handler';
-import { VerifyPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/commands/verify_passkey_authentication/handler';
+import { BeginPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/begin_passkey_authentication/handler';
+import { VerifyPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/verify_passkey_authentication/handler';
 
 class InMemoryUserRepo implements UserRepositoryPort {
   private readonly users = new Map<string, User>();

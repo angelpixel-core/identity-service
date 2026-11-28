@@ -1,15 +1,18 @@
-import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
-import { WebAuthnCredentialRepositoryPort } from '../../../domain/ports/repositories/webauthn_credential_repository_port';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
-import { WebAuthnVerifierPort } from '../../ports/security/webauthn_verifier_port';
-import { ResolveClientTenantContextQueryHandler } from '../../slices/clients/queries/resolve_client_tenant_context/handler';
+import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
+import { WebAuthnCredentialRepositoryPort } from '../../../../../domain/ports/repositories/webauthn_credential_repository_port';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
+import { WebAuthnVerifierPort } from '../../../../ports/security/webauthn_verifier_port';
+import { ResolveClientTenantContextQueryHandler } from '../../../clients/queries/resolve_client_tenant_context/handler';
 import {
   WEBAUTHN_CHALLENGE_TTL_SECONDS,
   resolveWebAuthnRelyingParty,
-} from '../../dtos/passkey/dto';
+} from '../../dtos/dto';
+import { BeginPasskeyRegistrationCommand } from './command';
+
+export type { BeginPasskeyRegistrationCommand } from './command';
 
 interface StoredRegistrationChallenge {
   readonly challenge: string;
@@ -20,15 +23,6 @@ interface StoredRegistrationChallenge {
 
 function challengeCacheKey(tenantId: string, userId: string): string {
   return `webauthn_reg:${tenantId}:${userId}`;
-}
-
-export interface BeginPasskeyRegistrationCommand {
-  readonly userId: string;
-  readonly email: string;
-  readonly tenantId: string;
-  readonly clientId?: string;
-  readonly origin?: string;
-  readonly ip?: string;
 }
 
 export class BeginPasskeyRegistrationCommandHandler {

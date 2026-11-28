@@ -1,17 +1,20 @@
-import { WebAuthnCredentialRepositoryPort } from '../../../domain/ports/repositories/webauthn_credential_repository_port';
-import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
-import { Email } from '../../../domain/value_objects/email/value';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
-import { WebAuthnVerifierPort } from '../../ports/security/webauthn_verifier_port';
-import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
-import { ResolveClientTenantContextQueryHandler } from '../../slices/clients/queries/resolve_client_tenant_context/handler';
+import { WebAuthnCredentialRepositoryPort } from '../../../../../domain/ports/repositories/webauthn_credential_repository_port';
+import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
+import { Email } from '../../../../../domain/value_objects/email/value';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
+import { WebAuthnVerifierPort } from '../../../../ports/security/webauthn_verifier_port';
+import { UserRepositoryPort } from '../../../../../domain/ports/repositories/user_repository_port';
+import { ResolveClientTenantContextQueryHandler } from '../../../clients/queries/resolve_client_tenant_context/handler';
 import {
   WEBAUTHN_CHALLENGE_TTL_SECONDS,
   resolveWebAuthnRelyingParty,
-} from '../../dtos/passkey/dto';
+} from '../../dtos/dto';
+import { BeginPasskeyAuthenticationCommand } from './command';
+
+export type { BeginPasskeyAuthenticationCommand } from './command';
 
 interface StoredAuthChallenge {
   readonly challenge: string;
@@ -22,14 +25,6 @@ interface StoredAuthChallenge {
 
 function authChallengeKey(tenantId: string, challenge: string): string {
   return `webauthn_auth:${tenantId}:${challenge}`;
-}
-
-export interface BeginPasskeyAuthenticationCommand {
-  readonly tenantId: string;
-  readonly email?: string;
-  readonly clientId?: string;
-  readonly origin?: string;
-  readonly ip?: string;
 }
 
 export class BeginPasskeyAuthenticationCommandHandler {

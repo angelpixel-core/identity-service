@@ -6,8 +6,8 @@ import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/iden
 import { MemoryCacheAdapter } from '../../../../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
 import { WebAuthnVerifierPort } from '../../../../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
 import { SecurityAuditEvent, SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { BeginPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/commands/begin_passkey_registration/handler';
-import { VerifyPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/commands/verify_passkey_registration/handler';
+import { BeginPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/begin_passkey_registration/handler';
+import { VerifyPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/verify_passkey_registration/handler';
 
 describe('Unit: US-35 Passkey Registration Handlers', () => {
   const createDeps = () => {
