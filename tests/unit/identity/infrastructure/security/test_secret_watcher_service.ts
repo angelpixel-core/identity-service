@@ -5,7 +5,7 @@ import { SecretWatcherService } from '../../../../../src/contexts/identity/infra
 import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 
 class MockAuditLogger implements SecurityAuditLoggerPort {
   public loggedEvents: SecurityAuditEvent[] = [];

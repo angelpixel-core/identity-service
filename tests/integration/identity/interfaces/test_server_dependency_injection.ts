@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp, AppDependencies } from '../../../../interfaces/http/server';
-import { TenantTransactionRunnerPort } from '../../../../src/contexts/identity/application/ports/database/tenant_transaction_runner';
+import { TenantTransactionRunnerPort } from '../../../../src/contexts/identity/application/ports/database/tenant_transaction_runner_port';
 import { TenantSessionContext } from '../../../../src/contexts/identity/domain/value_objects/tenant_session_context/value';
 import { UserRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
 import { ClientApplicationRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';

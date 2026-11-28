@@ -1,4 +1,4 @@
-import { HashProviderPort } from '../../../../src/contexts/identity/application/ports/security/hash_provider';
+import { HashProviderPort } from '../../../../src/contexts/identity/application/ports/security/hash_provider_port';
 import { BcryptAdapter } from '../../../../src/contexts/identity/infrastructure/security/bcrypt_adapter';
 
 describe('Infrastructure Adapter: BcryptAdapter', () => {

@@ -1,8 +1,15 @@
-import { buildCanonicalAuditEvent } from '../../../../../src/contexts/identity/application/security/audit_event_builder';
-import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+import {
+  AuditEventBuilder,
+  buildCanonicalAuditEvent,
+} from '../../../../../src/contexts/identity/application/services/audit_event_builder';
+import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { REDACTED_VALUE } from '../../../../../src/contexts/identity/domain/security/audit_sanitizer';
 import { TraceContext } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
-import { CorrelationContextStorage } from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
+import type { TraceContextReaderPort } from '../../../../../src/contexts/shared/domain/tracing/trace_context_reader_port';
+import {
+  CorrelationContextStorage,
+  correlationTraceContextReader,
+} from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
 
 describe('Application Security: AuditEventBuilder (US-19 Phase 1 Component 3)', () => {
   const fixedDate = new Date('2026-11-16T12:30:00.000Z');
@@ -220,7 +227,7 @@ describe('Application Security: AuditEventBuilder (US-19 Phase 1 Component 3)', 
           details: { action: 'test' },
         };
 
-        const canonical = buildCanonicalAuditEvent(raw);
+        const canonical = buildCanonicalAuditEvent(raw, correlationTraceContextReader);
 
         expect(canonical.trace.requestId).toBe(sampleRequestId);
         expect(canonical.trace.correlationId).toBe(sampleRequestId);
@@ -246,7 +253,7 @@ describe('Application Security: AuditEventBuilder (US-19 Phase 1 Component 3)', 
           },
         };
 
-        const canonical = buildCanonicalAuditEvent(raw);
+        const canonical = buildCanonicalAuditEvent(raw, correlationTraceContextReader);
 
         expect(canonical.trace.requestId).toBe('explicit-req-id');
         expect(canonical.trace.correlationId).toBe('explicit-corr-id');
@@ -262,13 +269,39 @@ describe('Application Security: AuditEventBuilder (US-19 Phase 1 Component 3)', 
         timestamp: fixedDate,
       };
 
-      const canonical = buildCanonicalAuditEvent(raw);
+      const canonical = buildCanonicalAuditEvent(raw, correlationTraceContextReader);
 
       expect(canonical.trace.requestId).toBeUndefined();
       expect(canonical.trace.correlationId).toBeUndefined();
       expect(canonical.trace.traceId).toBeUndefined();
       expect(canonical.trace.spanId).toBeUndefined();
       expect(canonical.trace.traceparent).toBeUndefined();
+    });
+
+    it('should build trace metadata through an injected pure TraceContextReaderPort stub without AsyncLocalStorage', () => {
+      const stubReader: TraceContextReaderPort = {
+        current: () => ({
+          requestId: 'stub-req-1',
+          correlationId: 'stub-corr-1',
+          traceId: sampleTraceId,
+          spanId: sampleSpanId,
+          traceparent: `00-${sampleTraceId}-${sampleSpanId}-01`,
+        }),
+      };
+      const builder = new AuditEventBuilder(stubReader);
+
+      const canonical = builder.build({
+        eventType: 'TOKEN_ISSUED',
+        timestamp: fixedDate,
+      });
+
+      expect(canonical.trace).toEqual({
+        requestId: 'stub-req-1',
+        correlationId: 'stub-corr-1',
+        traceId: sampleTraceId,
+        spanId: sampleSpanId,
+        traceparent: `00-${sampleTraceId}-${sampleSpanId}-01`,
+      });
     });
   });
 });

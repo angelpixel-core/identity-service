@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
 
 function readTrimmedString(value: unknown): string | undefined {

@@ -2,7 +2,7 @@ import { RotateRefreshTokenCommand } from './command';
 import { RotateRefreshTokenResultDto } from './dto';
 import { RefreshSessionRepositoryPort } from '../../../domain/ports/repositories/refresh_session_repository_port';
 import { AsymmetricKeyProviderPort } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { RefreshSession } from '../../../domain/entities/refresh_session/aggregate';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { MetricsPort } from '../../../../shared/domain/telemetry/metrics_port';

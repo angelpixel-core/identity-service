@@ -1,5 +1,5 @@
 import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider';
+import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider_port';
 import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
 import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
 import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';

@@ -1,4 +1,4 @@
-import { TenantTransactionRunnerPort } from '../../../application/ports/database/tenant_transaction_runner';
+import { TenantTransactionRunnerPort } from '../../../application/ports/database/tenant_transaction_runner_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { TenantSessionContext } from '../../../domain/value_objects/tenant_session_context/value';
 import { DatabaseClient } from '../repositories/user/repository';

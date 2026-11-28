@@ -3,7 +3,7 @@ import type {
   CanonicalSecurityAuditEvent,
   SecurityAuditQueryFilters,
   SecurityAuditSeverity,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import type { ListSecurityAuditEventsQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_security_audit_events/handler';
 
 const ALLOWED_SEVERITIES: ReadonlySet<string> = new Set([

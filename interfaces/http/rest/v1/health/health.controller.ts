@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { HealthCheckPort } from '../../../../../src/contexts/shared/domain/health/health_check_port';
-import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider';
+import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider_port';
 
 export interface SqlPingClient {
   query(sql: string): Promise<unknown>;

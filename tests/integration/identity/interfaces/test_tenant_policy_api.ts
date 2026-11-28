@@ -5,7 +5,7 @@ import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructur
 import {
   SecurityAuditLoggerPort,
   SecurityAuditEvent,
-} from '../../../../src/contexts/identity/application/ports/security/audit_logger';
+} from '../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 
 describe('Integration API: /api/v1/tenants/:tenantId/policy (US-30)', () => {
   let app: Express;

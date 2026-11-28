@@ -1,8 +1,8 @@
 import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
 import { FederatedIdentityRepositoryPort } from '../../../domain/ports/repositories/federated_identity_repository_port';
-import { TokenProviderPort } from '../../ports/security/token_provider';
+import { TokenProviderPort } from '../../ports/security/token_provider_port';
 import { RefreshSessionRepositoryPort } from '../../../domain/ports/repositories/refresh_session_repository_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { KycClaimsResolver } from '../../services/kyc_claims_resolver';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { Email } from '../../../domain/value_objects/email/value';

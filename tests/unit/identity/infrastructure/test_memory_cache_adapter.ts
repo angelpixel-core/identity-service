@@ -1,4 +1,4 @@
-import { CacheProviderPort } from '../../../../src/contexts/identity/application/ports/cache/cache_provider';
+import { CacheProviderPort } from '../../../../src/contexts/identity/application/ports/cache/cache_provider_port';
 import { MemoryCacheAdapter } from '../../../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
 
 describe('Infrastructure Adapter: MemoryCacheAdapter', () => {

@@ -3,8 +3,10 @@ import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
   SecurityAuditQueryFilters,
-} from '../../application/ports/security/audit_logger';
-import { buildCanonicalAuditEvent } from '../../application/security/audit_event_builder';
+} from '../../application/ports/security/audit_logger_port';
+import { buildCanonicalAuditEvent } from '../../application/services/audit_event_builder';
+import type { TraceContextReaderPort } from '../../../shared/domain/tracing/trace_context_reader_port';
+import { correlationTraceContextReader } from '../../../shared/infrastructure/tracing/correlation_context_storage';
 
 /**
  * Secondary Adapter: InMemorySecurityAuditLogger
@@ -14,9 +16,11 @@ export class InMemorySecurityAuditLogger implements SecurityAuditLoggerPort {
   private readonly events: SecurityAuditEvent[] = [];
   private readonly canonicalEvents: CanonicalSecurityAuditEvent[] = [];
 
+  constructor(private readonly traceContextReader: TraceContextReaderPort = correlationTraceContextReader) {}
+
   public async logEvent(event: SecurityAuditEvent): Promise<void> {
     this.events.push(Object.freeze({ ...event }));
-    this.canonicalEvents.push(buildCanonicalAuditEvent(event));
+    this.canonicalEvents.push(buildCanonicalAuditEvent(event, this.traceContextReader));
   }
 
   public getEvents(): SecurityAuditEvent[] {
@@ -50,4 +54,3 @@ export class InMemorySecurityAuditLogger implements SecurityAuditLoggerPort {
     this.canonicalEvents.length = 0;
   }
 }
-

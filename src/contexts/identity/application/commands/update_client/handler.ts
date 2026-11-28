@@ -3,7 +3,7 @@ import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../domain/value_objects/origin_domain/value';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { ClientSafeViewDTO, toClientSafeViewDTO } from '../register_client/handler';
 import { UpdateClientCommand } from './command';

@@ -5,7 +5,7 @@ import {
   PostgresSslOptions,
 } from '../../../src/contexts/identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
 import { SecretWatcherService } from '../../../src/contexts/identity/infrastructure/security/secret_watcher_service';
-import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger';
+import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import type { AsymmetricKeyProviderPort } from '../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
 import { RsaKeyAdapter } from '../../../src/contexts/identity/infrastructure/security/rsa_key_adapter';
 import type { AppDependencies } from './types';

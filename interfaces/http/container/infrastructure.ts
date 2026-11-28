@@ -34,7 +34,7 @@ import type { WebAuthnCredentialRepositoryPort } from '../../../src/contexts/ide
 import type { TenantFederatedProviderRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/tenant_federated_provider_repository_port';
 import type { AsymmetricKeyProviderPort } from '../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
 import type { MetricsPort } from '../../../src/contexts/shared/domain/telemetry/metrics_port';
-import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger';
+import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { TenantAwareTransactionRunner } from '../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
 import { SimpleWebAuthnVerifierAdapter } from '../../../src/contexts/identity/infrastructure/security/simplewebauthn_verifier_adapter';
 import { DeterministicKycAdapter } from '../../../src/contexts/identity/infrastructure/kyc/deterministic_kyc_adapter';

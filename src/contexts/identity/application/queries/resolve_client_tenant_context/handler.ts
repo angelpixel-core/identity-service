@@ -4,7 +4,7 @@ import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { ClientTenantBinding } from '../../../domain/entities/client_tenant_binding/entity';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 
 export interface ResolveClientTenantContextQuery {

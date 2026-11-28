@@ -8,7 +8,7 @@ import { DeterministicKycAdapter } from '../../../../../src/contexts/identity/in
 import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { KycClaimsResolver } from '../../../../../src/contexts/identity/application/services/kyc_claims_resolver';
 import { ProcessKycWebhookCommandHandler } from '../../../../../src/contexts/identity/application/commands/process_kyc_webhook/handler';
 import { StartKycVerificationCommandHandler } from '../../../../../src/contexts/identity/application/commands/start_kyc_verification/handler';

@@ -1,6 +1,6 @@
 import { LinkOrProvisionFederatedUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/link_or_provision_federated_user/handler';
 import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider';
+import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
 import { InMemoryFederatedIdentityRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/federated_identity/in_memory_federated_identity_repository';
 import { InMemoryRefreshSessionRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
 import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';

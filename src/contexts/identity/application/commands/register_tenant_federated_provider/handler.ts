@@ -11,8 +11,8 @@ import { TenantFederatedProviderRepositoryPort } from '../../../domain/ports/rep
 import { SecretCipherPort } from '../../../domain/ports/security/secret_cipher_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
-import { CacheProviderPort } from '../../ports/cache/cache_provider';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { invalidateAuthConfigCacheForTenant } from '../../queries/get_public_auth_config/handler';
 
 export interface RegisterTenantFederatedProviderCommand {

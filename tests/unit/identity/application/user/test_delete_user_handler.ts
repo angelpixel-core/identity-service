@@ -1,6 +1,6 @@
 // 4. Capa de Aplicación (Puertos y Casos de Uso)
 import type { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
-import type { CacheProviderPort } from '@identity/application/ports/cache/cache_provider';
+import type { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
 import { DeleteUserCommandHandler } from '@identity/application/commands/delete_user/handler';
 
 // 5. Capa de Dominio (Entidades, Value Objects y Excepciones)

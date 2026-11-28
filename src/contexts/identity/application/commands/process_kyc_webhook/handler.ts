@@ -3,7 +3,7 @@ import { UserKycVerificationRepositoryPort } from '../../../domain/ports/reposit
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { KycStatusDTO, toKycStatusDTO } from '../../dtos/kyc/dto';
 

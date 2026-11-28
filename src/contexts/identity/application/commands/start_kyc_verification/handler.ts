@@ -8,7 +8,7 @@ import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
 import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { KycVerificationPort } from '../../ports/kyc/kyc_verification_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { KycStatusDTO, toKycStatusDTO } from '../../dtos/kyc/dto';
 

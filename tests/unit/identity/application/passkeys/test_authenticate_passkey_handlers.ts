@@ -14,7 +14,7 @@ import { WebAuthnVerifierPort } from '../../../../../src/contexts/identity/appli
 import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { BeginPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/commands/begin_passkey_authentication/handler';
 import { VerifyPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/commands/verify_passkey_authentication/handler';
 

@@ -1,6 +1,6 @@
 import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
 import { AuthorizationCodeRepositoryPort } from '../../../domain/ports/repositories/authorization_code_repository_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { AuthorizationCode } from '../../../domain/entities/authorization_code/entity';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';

@@ -5,7 +5,7 @@ import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/s
 import {
   SecurityAuditLoggerPort,
   SecurityAuditEvent,
-} from '../../../src/contexts/identity/application/ports/security/audit_logger';
+} from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
 
 describe('Feature: TenantPolicy Aggregate & Configurable Capabilities Management (US-30)', () => {
   let server: http.Server;

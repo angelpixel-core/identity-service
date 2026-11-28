@@ -1,5 +1,5 @@
 import { ClientApplicationRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
-import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider';
+import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider_port';
 import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';

@@ -1,7 +1,7 @@
 import { ClientApplicationRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
-import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider';
-import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider';
-import { SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
+import { SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';

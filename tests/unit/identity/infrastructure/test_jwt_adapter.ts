@@ -1,7 +1,7 @@
 import {
   AuthTokenClaims,
   TokenProviderPort,
-} from '../../../../src/contexts/identity/application/ports/security/token_provider';
+} from '../../../../src/contexts/identity/application/ports/security/token_provider_port';
 import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
 
 describe('Infrastructure Adapter: JwtTokenAdapter', () => {

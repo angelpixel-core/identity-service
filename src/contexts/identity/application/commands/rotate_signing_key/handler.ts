@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { AsymmetricKeyProviderPort } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
-import type { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import type { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 
 export interface RotateSigningKeyDeps {

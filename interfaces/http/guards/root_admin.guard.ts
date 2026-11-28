@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger';
+import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
 
 function extractRootGuardTrace(req: Request): { requestId?: string; correlationId?: string } {

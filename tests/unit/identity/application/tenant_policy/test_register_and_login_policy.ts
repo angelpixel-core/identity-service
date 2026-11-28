@@ -5,8 +5,8 @@ import { TenantPolicy } from '../../../../../src/contexts/identity/domain/entiti
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider';
-import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider';
+import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
 import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
 import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_user/handler';
 import { LoginUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/login_user/handler';

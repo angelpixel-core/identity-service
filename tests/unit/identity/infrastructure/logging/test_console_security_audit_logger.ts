@@ -1,6 +1,6 @@
 import { Writable } from 'stream';
 import { ConsoleSecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/console_security_audit_logger';
-import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 
 class MockWritableStream extends Writable {
   public readonly lines: string[] = [];
@@ -138,17 +138,166 @@ describe('Infrastructure Adapter: ConsoleSecurityAuditLogger (12-Factor stdout N
       },
     });
 
-    const stderrSpy = jest.spyOn(process.stderr, 'write').mockImplementation(() => true);
-    const faultyLogger = new ConsoleSecurityAuditLogger({ outputStream: faultyStream });
+    const errorStream = new MockWritableStream();
+    const failures: string[] = [];
+    const faultyLogger = new ConsoleSecurityAuditLogger({
+      outputStream: faultyStream,
+      errorStream,
+      onError: (ctx) => failures.push(ctx.stage),
+    });
 
     const event: SecurityAuditEvent = {
       eventType: 'AUTH_LOGIN_SUCCESS',
+      tenantId: 'tenant-1',
       timestamp: new Date(),
     };
 
-    // Should not throw
     await expect(faultyLogger.logEvent(event)).resolves.not.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
-    stderrSpy.mockRestore();
+    expect(failures).toContain('write');
+    expect(errorStream.lines.length).toBeGreaterThanOrEqual(1);
+    const diagnostics = errorStream.lines.map((line) => JSON.parse(line.trimEnd()));
+    expect(diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          logType: 'AUDIT_LOGGER_DIAGNOSTIC',
+          stage: 'write',
+          eventType: 'AUTH_LOGIN_SUCCESS',
+          tenantId: 'tenant-1',
+          message: 'EPIPE: broken pipe',
+        }),
+      ])
+    );
+  });
+
+  it('should gracefully serialize BigInt values via fallback replacer without losing the audit line', async () => {
+    const errorStream = new MockWritableStream();
+    const stages: string[] = [];
+    const safeLogger = new ConsoleSecurityAuditLogger({
+      outputStream: mockStream,
+      errorStream,
+      onError: (ctx) => stages.push(ctx.stage),
+    });
+
+    const circularDetails: Record<string, unknown> = { count: BigInt(42) };
+    circularDetails.self = circularDetails;
+
+    await expect(
+      safeLogger.logEvent({
+        eventType: 'TOKEN_ISSUED',
+        tenantId: 'tenant-big',
+        timestamp: new Date('2026-11-16T15:15:00.000Z'),
+        details: circularDetails,
+      })
+    ).resolves.not.toThrow();
+
+    expect(stages).toEqual(['serialize']);
+    expect(mockStream.lines).toHaveLength(1);
+    const parsed = JSON.parse(mockStream.lines[0]!.trimEnd());
+    expect(parsed.eventType).toBe('TOKEN_ISSUED');
+    expect(parsed.details.count).toBe('42');
+    expect(parsed.details.self).toEqual({ count: '42', self: '[CIRCULAR]' });
+  });
+
+  it('should emit a degraded fallback audit line when a custom toJSON throws during serialization', async () => {
+    const errorStream = new MockWritableStream();
+    const stages: string[] = [];
+    const loggerWithErrorCapture = new ConsoleSecurityAuditLogger({
+      outputStream: mockStream,
+      errorStream,
+      onError: (ctx) => stages.push(ctx.stage),
+    });
+
+    await expect(
+      loggerWithErrorCapture.logEvent({
+        eventType: 'SECRET_ROTATION_SUCCESS',
+        tenantId: 'tenant-broken-json',
+        timestamp: new Date('2026-11-16T15:18:00.000Z'),
+        details: {
+          broken: {
+            toJSON() {
+              throw new Error('broken toJSON serializer');
+            },
+          },
+        },
+      })
+    ).resolves.not.toThrow();
+
+    expect(stages).toEqual(['serialize', 'serialize']);
+    expect(mockStream.lines).toHaveLength(1);
+    const degraded = JSON.parse(mockStream.lines[0]!.trimEnd());
+    expect(degraded).toMatchObject({
+      logType: 'SECURITY_AUDIT',
+      eventType: 'SECRET_ROTATION_SUCCESS',
+      severity: 'ALERT',
+      tenantId: 'tenant-broken-json',
+      action: 'audit_fallback_emitted',
+      status: 'FAILURE',
+      details: { fallbackReason: 'broken toJSON serializer' },
+    });
+  });
+
+  it('should emit a degraded fallback audit line when traceContextReader throws during event build', async () => {
+    const errorStream = new MockWritableStream();
+    const stages: string[] = [];
+    const faultyBuildLogger = new ConsoleSecurityAuditLogger({
+      outputStream: mockStream,
+      errorStream,
+      traceContextReader: {
+        current: () => {
+          throw new Error('trace context reader failure');
+        },
+      },
+      onError: (ctx) => stages.push(ctx.stage),
+    });
+
+    await expect(
+      faultyBuildLogger.logEvent({
+        eventType: 'AUTH_LOGIN_FAILURE',
+        tenantId: 'tenant-build-fail',
+        timestamp: new Date('invalid-date'),
+      })
+    ).resolves.not.toThrow();
+
+    expect(stages).toEqual(['build']);
+    expect(mockStream.lines).toHaveLength(1);
+    const degraded = JSON.parse(mockStream.lines[0]!.trimEnd());
+    expect(degraded).toMatchObject({
+      eventType: 'AUTH_LOGIN_FAILURE',
+      severity: 'ALERT',
+      action: 'audit_fallback_emitted',
+      details: { fallbackReason: 'trace context reader failure' },
+    });
+    expect(Number.isNaN(Date.parse(degraded.timestamp))).toBe(false);
+  });
+
+  it('should isolate failing SSE listeners so healthy listeners and stdout still receive the event', async () => {
+    const errorStream = new MockWritableStream();
+    const stages: string[] = [];
+    const sseLogger = new ConsoleSecurityAuditLogger({
+      outputStream: mockStream,
+      errorStream,
+      onError: (ctx) => stages.push(ctx.stage),
+    });
+
+    const received: string[] = [];
+    sseLogger.subscribe(() => {
+      throw new Error('SSE client disconnected');
+    });
+    sseLogger.subscribe((ev) => {
+      received.push(ev.eventType);
+    });
+
+    await expect(
+      sseLogger.logEvent({
+        eventType: 'AUTH_LOGIN_SUCCESS',
+        timestamp: new Date('2026-11-16T15:20:00.000Z'),
+      })
+    ).resolves.not.toThrow();
+
+    expect(received).toEqual(['AUTH_LOGIN_SUCCESS']);
+    expect(mockStream.lines).toHaveLength(1);
+    expect(stages).toEqual(['listener']);
   });
 });

@@ -1,7 +1,7 @@
 import { WebAuthnCredentialRepositoryPort } from '../../../domain/ports/repositories/webauthn_credential_repository_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 
 export class RevokePasskeyCommandHandler {

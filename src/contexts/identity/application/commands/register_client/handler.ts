@@ -9,8 +9,8 @@ import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositor
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../domain/value_objects/origin_domain/value';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';
-import { HashProviderPort } from '../../ports/security/hash_provider';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { HashProviderPort } from '../../ports/security/hash_provider_port';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { RegisterClientCommand } from './command';
 

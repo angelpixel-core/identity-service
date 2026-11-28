@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { createCrossTenantGuard } from '../../../../interfaces/http/guards/cross_tenant.guard';
-import { SecurityAuditLoggerPort } from '../../../../src/contexts/identity/application/ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 
 describe('HTTP Interface Middleware: createCrossTenantGuard', () => {
   let auditLogger: jest.Mocked<SecurityAuditLoggerPort>;

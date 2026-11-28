@@ -5,7 +5,7 @@ import { InMemoryWebAuthnCredentialRepository } from '../../../../../src/context
 import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
 import { MemoryCacheAdapter } from '../../../../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
 import { WebAuthnVerifierPort } from '../../../../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
-import { SecurityAuditEvent, SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger';
+import { SecurityAuditEvent, SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { BeginPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/commands/begin_passkey_registration/handler';
 import { VerifyPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/commands/verify_passkey_registration/handler';
 

@@ -2,9 +2,9 @@ import { normalizeCustomDomain } from '../../../domain/entities/client_tenant_bi
 import { ClientTenantBindingRepositoryPort } from '../../../domain/ports/repositories/client_tenant_binding_repository_port';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
-import { CacheProviderPort } from '../../ports/cache/cache_provider';
+import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
 import { invalidateAuthConfigCacheForTenant } from '../../queries/get_public_auth_config/handler';
 import {
   ClientTenantBindingDTO,

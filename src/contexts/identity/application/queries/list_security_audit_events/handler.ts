@@ -3,7 +3,7 @@ import {
   SecurityAuditLoggerPort,
   SecurityAuditQueryFilters,
   matchesAuditFilters,
-} from '../../ports/security/audit_logger';
+} from '../../ports/security/audit_logger_port';
 
 export interface ListSecurityAuditEventsResult {
   readonly events: CanonicalSecurityAuditEvent[];

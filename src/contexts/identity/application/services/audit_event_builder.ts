@@ -3,9 +3,9 @@ import {
   CanonicalSecurityAuditEvent,
   SecurityAuditSeverity,
   SecurityAuditStatus,
-} from '../ports/security/audit_logger';
+} from '../ports/security/audit_logger_port';
 import { sanitizeAuditDetails } from '../../domain/security/audit_sanitizer';
-import { CorrelationContextStorage } from '../../../shared/infrastructure/tracing/correlation_context_storage';
+import type { TraceContextReaderPort } from '../../../shared/domain/tracing/trace_context_reader_port';
 
 /**
  * Mapeo canónico de eventos legacy en snake_case a tipos bancarios en mayúsculas.
@@ -46,74 +46,84 @@ const DEFAULT_PCI_MAP: Record<string, string> = {
   SECRET_ROTATION_FAILURE: '10.2.6',
 };
 
+function isFailureOrViolationEvent(canonicalEventType: string): boolean {
+  return (
+    canonicalEventType.endsWith('_FAILURE') ||
+    canonicalEventType.includes('VIOLATION') ||
+    canonicalEventType.includes('DENIED') ||
+    canonicalEventType.includes('REUSE') ||
+    canonicalEventType.includes('FAILED')
+  );
+}
+
+function resolveSeverity(rawSeverity: SecurityAuditSeverity | undefined, canonicalEventType: string): SecurityAuditSeverity {
+  if (rawSeverity) {
+    return rawSeverity;
+  }
+  if (canonicalEventType === 'CROSS_TENANT_VIOLATION') {
+    return 'ALERT';
+  }
+  if (isFailureOrViolationEvent(canonicalEventType)) {
+    return 'WARN';
+  }
+  return 'INFO';
+}
+
+function resolveStatus(rawStatus: SecurityAuditStatus | undefined, canonicalEventType: string): SecurityAuditStatus {
+  if (rawStatus) {
+    return rawStatus;
+  }
+  if (canonicalEventType.includes('DENIED') || canonicalEventType === 'CROSS_TENANT_VIOLATION') {
+    return 'DENIED';
+  }
+  if (isFailureOrViolationEvent(canonicalEventType)) {
+    return 'FAILURE';
+  }
+  return 'SUCCESS';
+}
+
+function resolveTraceMetadata(
+  rawTrace: SecurityAuditEvent['trace'],
+  traceContextReader?: TraceContextReaderPort
+): CanonicalSecurityAuditEvent['trace'] {
+  const activeTrace = traceContextReader?.current();
+  const requestId = rawTrace?.requestId ?? activeTrace?.requestId;
+  return Object.freeze({
+    requestId,
+    correlationId: rawTrace?.correlationId ?? activeTrace?.correlationId ?? requestId,
+    traceId: rawTrace?.traceId ?? activeTrace?.traceId,
+    spanId: rawTrace?.spanId ?? activeTrace?.spanId,
+    traceparent: rawTrace?.traceparent ?? activeTrace?.traceparent,
+  });
+}
+
 /**
  * Application Service: buildCanonicalAuditEvent
  * Transforma un evento de auditoría en un CanonicalSecurityAuditEvent enriquecido,
  * inmutable y completamente conforme con PCI-DSS v4.0 Req 10.2/10.5 y SOC 2 CC7.2.
  */
-export function buildCanonicalAuditEvent(raw: SecurityAuditEvent): CanonicalSecurityAuditEvent {
+export function buildCanonicalAuditEvent(
+  raw: SecurityAuditEvent,
+  traceContextReader?: TraceContextReaderPort
+): CanonicalSecurityAuditEvent {
   const canonicalEventType = EVENT_TYPE_MAP[raw.eventType] ?? raw.eventType;
+  const severity = resolveSeverity(raw.severity, canonicalEventType);
+  const status = resolveStatus(raw.status, canonicalEventType);
 
-  // 1. Severidad inferida
-  let severity: SecurityAuditSeverity = raw.severity ?? 'INFO';
-  if (!raw.severity) {
-    if (canonicalEventType === 'CROSS_TENANT_VIOLATION') {
-      severity = 'ALERT';
-    } else if (
-      canonicalEventType.endsWith('_FAILURE') ||
-      canonicalEventType.includes('VIOLATION') ||
-      canonicalEventType.includes('DENIED') ||
-      canonicalEventType.includes('REUSE') ||
-      canonicalEventType.includes('FAILED')
-    ) {
-      severity = 'WARN';
-    }
-  }
-
-  // 2. Estado inferido
-  let status: SecurityAuditStatus = raw.status ?? 'SUCCESS';
-  if (!raw.status) {
-    if (canonicalEventType.includes('DENIED') || canonicalEventType === 'CROSS_TENANT_VIOLATION') {
-      status = 'DENIED';
-    } else if (
-      canonicalEventType.endsWith('_FAILURE') ||
-      canonicalEventType.includes('VIOLATION') ||
-      canonicalEventType.includes('REUSE') ||
-      canonicalEventType.includes('FAILED')
-    ) {
-      status = 'FAILURE';
-    }
-  }
-
-  // 3. Actor unificado
   const actor = Object.freeze({
     userId: raw.actor?.userId ?? raw.clientId,
     type: raw.actor?.type ?? (raw.clientId ? 'CLIENT' : 'SYSTEM'),
     ip: raw.actor?.ip ?? raw.ip,
   });
 
-  // 4. Traza (enriquecida con contexto asíncrono US-20)
-  const activeTrace = CorrelationContextStorage.current();
-  const trace = Object.freeze({
-    requestId: raw.trace?.requestId ?? activeTrace?.requestId,
-    correlationId:
-      raw.trace?.correlationId ??
-      activeTrace?.correlationId ??
-      raw.trace?.requestId ??
-      activeTrace?.requestId,
-    traceId: raw.trace?.traceId ?? activeTrace?.traceId,
-    spanId: raw.trace?.spanId ?? activeTrace?.spanId,
-    traceparent: raw.trace?.traceparent ?? activeTrace?.toTraceparent(),
-  });
+  const trace = resolveTraceMetadata(raw.trace, traceContextReader);
 
-  // 5. Cumplimiento
   const compliance = Object.freeze({
     pciRequirement: raw.compliance?.pciRequirement ?? DEFAULT_PCI_MAP[canonicalEventType] ?? '10.2.1',
     soc2Criteria: raw.compliance?.soc2Criteria ?? 'CC7.2',
     retentionCategory: raw.compliance?.retentionCategory ?? 'AUDIT_IMMUTABLE',
   });
 
-  // 6. Fusión de detalles y sanitización profunda
   const mergedDetails = {
     ...(raw.reason ? { reason: raw.reason } : {}),
     ...(raw.metadata ?? {}),
@@ -134,4 +144,15 @@ export function buildCanonicalAuditEvent(raw: SecurityAuditEvent): CanonicalSecu
     status,
     details: sanitizedDetails,
   });
+}
+
+/**
+ * Inyectable OO wrapper de buildCanonicalAuditEvent desacoplado mediante TraceContextReaderPort.
+ */
+export class AuditEventBuilder {
+  constructor(private readonly traceContextReader?: TraceContextReaderPort) {}
+
+  public build(raw: SecurityAuditEvent): CanonicalSecurityAuditEvent {
+    return buildCanonicalAuditEvent(raw, this.traceContextReader);
+  }
 }

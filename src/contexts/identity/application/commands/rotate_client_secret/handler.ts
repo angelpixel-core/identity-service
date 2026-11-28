@@ -3,8 +3,8 @@ import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositor
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { DomainValidationError } from '../../../domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { HashProviderPort } from '../../ports/security/hash_provider';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { HashProviderPort } from '../../ports/security/hash_provider_port';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { RotateClientSecretCommand } from './command';
 

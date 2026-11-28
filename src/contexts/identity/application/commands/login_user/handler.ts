@@ -1,7 +1,7 @@
 import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
-import { HashProviderPort } from '../../ports/security/hash_provider';
-import { TokenProviderPort } from '../../ports/security/token_provider';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { HashProviderPort } from '../../ports/security/hash_provider_port';
+import { TokenProviderPort } from '../../ports/security/token_provider_port';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
 import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
 import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';

@@ -1,8 +1,8 @@
 import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
 import { AuthorizationCodeRepositoryPort } from '../../../domain/ports/repositories/authorization_code_repository_port';
-import { HashProviderPort } from '../../ports/security/hash_provider';
+import { HashProviderPort } from '../../ports/security/hash_provider_port';
 import { AsymmetricKeyProviderPort } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
+import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
 import { ClientId } from '../../../domain/value_objects/client_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { ExchangeAuthorizationCodeCommand } from './command';
