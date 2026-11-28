@@ -1,5 +1,5 @@
-import { GenerateFederatedLoginUrlQueryHandler } from '../../../../../src/contexts/identity/application/queries/generate_federated_login_url/handler';
-import { ProcessFederatedCallbackCommandHandler } from '../../../../../src/contexts/identity/application/commands/process_federated_callback/handler';
+import { GenerateFederatedLoginUrlQueryHandler } from '../../../../../src/contexts/identity/application/slices/federation/queries/generate_federated_login_url/handler';
+import { ProcessFederatedCallbackCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/process_federated_callback/handler';
 import { FederationStateManager } from '../../../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
 import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
 import {

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
-import { GenerateFederatedLoginUrlQueryHandler } from '../../../../../src/contexts/identity/application/queries/generate_federated_login_url/handler';
-import { ProcessFederatedCallbackCommandHandler } from '../../../../../src/contexts/identity/application/commands/process_federated_callback/handler';
-import { LinkOrProvisionFederatedUserCommandHandler } from '../../../../../src/contexts/identity/application/commands/link_or_provision_federated_user/handler';
+import { GenerateFederatedLoginUrlQueryHandler } from '../../../../../src/contexts/identity/application/slices/federation/queries/generate_federated_login_url/handler';
+import { ProcessFederatedCallbackCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/process_federated_callback/handler';
+import { LinkOrProvisionFederatedUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/link_or_provision_federated_user/handler';
 import {
   FederatedLoginQuerySchema,
   FederatedCallbackQuerySchema,

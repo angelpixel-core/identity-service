@@ -6,7 +6,7 @@ import { createInfrastructureContainer } from './container/infrastructure';
 import { buildIdentityControllers } from './container/identity_controllers';
 import { buildPlatformAndOAuth2Controllers } from './container/platform_controllers';
 import type { AppDependencies, HttpContainer, InfrastructureContainer } from './container/types';
-import type { LinkOrProvisionFederatedUserCommandHandler } from '../../src/contexts/identity/application/commands/link_or_provision_federated_user/handler';
+import type { LinkOrProvisionFederatedUserCommandHandler } from '../../src/contexts/identity/application/slices/federation/commands/link_or_provision_federated_user/handler';
 
 export type {
   AppDependencies,

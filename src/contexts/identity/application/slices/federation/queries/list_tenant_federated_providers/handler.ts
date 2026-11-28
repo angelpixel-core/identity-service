@@ -1,13 +1,10 @@
-import { SafeTenantFederatedProviderDto } from '../../../domain/entities/tenant_federated_provider/entity';
-import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { TenantFederatedProviderRepositoryPort } from '../../../domain/ports/repositories/tenant_federated_provider_repository_port';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
+import { SafeTenantFederatedProviderDto } from '../../../../../domain/entities/tenant_federated_provider/entity';
+import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { TenantFederatedProviderRepositoryPort } from '../../../../../domain/ports/repositories/tenant_federated_provider_repository_port';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { ListTenantFederatedProvidersQuery } from './query';
 
-export interface ListTenantFederatedProvidersQuery {
-  readonly targetTenantId: string;
-  readonly callerTenantId: string;
-  readonly isRootOperator?: boolean;
-}
+export type { ListTenantFederatedProvidersQuery } from './query';
 
 /**
  * Query Handler: ListTenantFederatedProviders (US-33)

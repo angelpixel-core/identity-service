@@ -1,12 +1,12 @@
 import {
   ExternalIdentityProviderPort,
   FederatedProviderId,
-} from '../../domain/ports/federation/external_identity_provider_port';
-import { TenantFederatedProviderRepositoryPort } from '../../domain/ports/repositories/tenant_federated_provider_repository_port';
-import { SecretCipherPort } from '../../domain/ports/security/secret_cipher_port';
-import { TenantId } from '../../domain/value_objects/tenant_id/value';
-import { GenericOidcAdapter } from '../../infrastructure/federation/generic_oidc_adapter';
-import { HttpFetchFn } from '../../infrastructure/federation/jwks_token_verifier';
+} from '../../../../domain/ports/federation/external_identity_provider_port';
+import { TenantFederatedProviderRepositoryPort } from '../../../../domain/ports/repositories/tenant_federated_provider_repository_port';
+import { SecretCipherPort } from '../../../../domain/ports/security/secret_cipher_port';
+import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+import { GenericOidcAdapter } from '../../../../infrastructure/federation/generic_oidc_adapter';
+import { HttpFetchFn } from '../../../../infrastructure/federation/jwks_token_verifier';
 
 /**
  * Application Service: TenantFederatedProviderResolver (US-34)

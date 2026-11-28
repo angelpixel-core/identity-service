@@ -1,43 +1,22 @@
 import crypto from 'crypto';
 import {
-  FederatedProviderProtocol,
-  SafeTenantFederatedProviderDto,
   TenantFederatedProvider,
   normalizeProviderKey,
-} from '../../../domain/entities/tenant_federated_provider/entity';
-import { DomainValidationError } from '../../../domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { TenantFederatedProviderRepositoryPort } from '../../../domain/ports/repositories/tenant_federated_provider_repository_port';
-import { SecretCipherPort } from '../../../domain/ports/security/secret_cipher_port';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
-import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
-import { CacheProviderPort } from '../../ports/cache/cache_provider_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
-import { invalidateAuthConfigCacheForTenant } from '../../slices/auth_users/queries/get_public_auth_config/handler';
+} from '../../../../../domain/entities/tenant_federated_provider/entity';
+import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { TenantFederatedProviderRepositoryPort } from '../../../../../domain/ports/repositories/tenant_federated_provider_repository_port';
+import { SecretCipherPort } from '../../../../../domain/ports/security/secret_cipher_port';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
+import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
+import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
+import { invalidateAuthConfigCacheForTenant } from '../../../auth_users/queries/get_public_auth_config/handler';
+import { RegisterTenantFederatedProviderCommand } from './command';
+import { RegisterTenantFederatedProviderResult } from './dto';
 
-export interface RegisterTenantFederatedProviderCommand {
-  readonly targetTenantId: string;
-  readonly callerTenantId: string;
-  readonly callerRoles?: readonly string[];
-  readonly isRootOperator?: boolean;
-  readonly actorId: string;
-  readonly providerKey: string;
-  readonly displayName: string;
-  readonly protocol: FederatedProviderProtocol;
-  readonly issuerUrl: string;
-  readonly authorizationEndpoint?: string | null;
-  readonly tokenEndpoint?: string | null;
-  readonly jwksUri?: string | null;
-  readonly clientId: string;
-  readonly clientSecret?: string;
-  readonly scopes?: readonly string[];
-  readonly enabled?: boolean;
-}
-
-export interface RegisterTenantFederatedProviderResult {
-  readonly created: boolean;
-  readonly provider: SafeTenantFederatedProviderDto;
-}
+export type { RegisterTenantFederatedProviderCommand } from './command';
+export type { RegisterTenantFederatedProviderResult } from './dto';
 
 export function assertCanManageTenantFederation(params: {
   targetTenantId: string;

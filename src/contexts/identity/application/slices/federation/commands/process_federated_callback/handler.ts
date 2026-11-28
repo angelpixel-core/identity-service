@@ -1,9 +1,9 @@
 import {
   ExternalIdentityProviderPort,
   FederatedProviderId,
-} from '../../../domain/ports/federation/external_identity_provider_port';
-import { FederationStateManager } from '../../../infrastructure/federation/federation_state_manager';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
+} from '../../../../../domain/ports/federation/external_identity_provider_port';
+import { FederationStateManager } from '../../../../../infrastructure/federation/federation_state_manager';
+import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { TenantFederatedProviderResolver } from '../../services/tenant_federated_provider_resolver';
 import { ProcessFederatedCallbackCommand } from './command';
 import { ProcessFederatedCallbackResult } from './dto';

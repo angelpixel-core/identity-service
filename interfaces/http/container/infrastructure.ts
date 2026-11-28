@@ -43,7 +43,7 @@ import { FederationStateManager } from '../../../src/contexts/identity/infrastru
 import { createDevFederationHttpClient } from '../../../src/contexts/identity/infrastructure/federation/dev_federation_http_client';
 import { GoogleOidcAdapter } from '../../../src/contexts/identity/infrastructure/federation/google_oidc_adapter';
 import { MicrosoftEntraAdapter } from '../../../src/contexts/identity/infrastructure/federation/microsoft_entra_adapter';
-import { TenantFederatedProviderResolver } from '../../../src/contexts/identity/application/services/tenant_federated_provider_resolver';
+import { TenantFederatedProviderResolver } from '../../../src/contexts/identity/application/slices/federation/services/tenant_federated_provider_resolver';
 import {
   attachSecretWatcherListeners,
   resolveAsymmetricKeyProvider,

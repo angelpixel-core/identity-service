@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
-import { RegisterTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_tenant_federated_provider/handler';
-import { RemoveTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/commands/remove_tenant_federated_provider/handler';
-import { ListTenantFederatedProvidersQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_tenant_federated_providers/handler';
+import { RegisterTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/register_tenant_federated_provider/handler';
+import { RemoveTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/remove_tenant_federated_provider/handler';
+import { ListTenantFederatedProvidersQueryHandler } from '../../../../../src/contexts/identity/application/slices/federation/queries/list_tenant_federated_providers/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { getCallerContext, paramStr, parseBodyWithSchema } from '../shared/caller_context';

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { GenericOidcAdapter } from '../../../../../src/contexts/identity/infrastructure/federation/generic_oidc_adapter';
-import { TenantFederatedProviderResolver } from '../../../../../src/contexts/identity/application/services/tenant_federated_provider_resolver';
+import { TenantFederatedProviderResolver } from '../../../../../src/contexts/identity/application/slices/federation/services/tenant_federated_provider_resolver';
 import { InMemoryTenantFederatedProviderRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
 import { AesGcmSecretCipher } from '../../../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
 import { TenantFederatedProvider } from '../../../../../src/contexts/identity/domain/entities/tenant_federated_provider/entity';
