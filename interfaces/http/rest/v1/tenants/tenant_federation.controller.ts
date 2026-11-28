@@ -2,11 +2,10 @@ import { NextFunction, Request, Response } from 'express';
 import { RegisterTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/commands/register_tenant_federated_provider/handler';
 import { RemoveTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/commands/remove_tenant_federated_provider/handler';
 import { ListTenantFederatedProvidersQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_tenant_federated_providers/handler';
-import { FederatedProviderProtocol } from '../../../../../src/contexts/identity/domain/entities/tenant_federated_provider/entity';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-
-import { getCallerContext, paramStr } from '../shared/caller_context';
+import { getCallerContext, paramStr, parseBodyWithSchema } from '../shared/caller_context';
+import { UpsertTenantFederatedProviderSchema } from './tenants.schemas';
 
 /**
  * REST Driver Controller: TenantFederationController (US-33)
@@ -62,25 +61,11 @@ export class TenantFederationController {
     next: NextFunction
   ): Promise<void> => {
     try {
+      const body = parseBodyWithSchema(UpsertTenantFederatedProviderSchema, req.body, res);
+      if (!body) return;
+
       const targetTenantId = paramStr(req.params.tenantId);
       const caller = getCallerContext(req);
-      const body = (req.body ?? {}) as Record<string, unknown>;
-
-      const providerKey = typeof body.providerKey === 'string' ? body.providerKey : '';
-      const displayName = typeof body.displayName === 'string' ? body.displayName : '';
-      const protocol = (body.protocol === 'oauth2' ? 'oauth2' : 'oidc') as FederatedProviderProtocol;
-      const issuerUrl = typeof body.issuerUrl === 'string' ? body.issuerUrl : '';
-      const clientId = typeof body.clientId === 'string' ? body.clientId : '';
-      const clientSecret =
-        typeof body.clientSecret === 'string' ? body.clientSecret : undefined;
-
-      if (!providerKey.trim() || !displayName.trim() || !issuerUrl.trim() || !clientId.trim()) {
-        res.status(400).json({
-          error: 'validation_error',
-          message: 'providerKey, displayName, issuerUrl and clientId are required',
-        });
-        return;
-      }
 
       const result = await this.registerProviderHandler.execute({
         targetTenantId,
@@ -88,20 +73,17 @@ export class TenantFederationController {
         callerRoles: caller.roles,
         isRootOperator: caller.isRootOperator,
         actorId: caller.actorId,
-        providerKey,
-        displayName,
-        protocol,
-        issuerUrl,
-        authorizationEndpoint:
-          typeof body.authorizationEndpoint === 'string' ? body.authorizationEndpoint : null,
-        tokenEndpoint: typeof body.tokenEndpoint === 'string' ? body.tokenEndpoint : null,
-        jwksUri: typeof body.jwksUri === 'string' ? body.jwksUri : null,
-        clientId,
-        clientSecret,
-        scopes: Array.isArray(body.scopes)
-          ? body.scopes.filter((s): s is string => typeof s === 'string')
-          : undefined,
-        enabled: typeof body.enabled === 'boolean' ? body.enabled : undefined,
+        providerKey: body.providerKey,
+        displayName: body.displayName,
+        protocol: body.protocol,
+        issuerUrl: body.issuerUrl,
+        authorizationEndpoint: body.authorizationEndpoint ?? null,
+        tokenEndpoint: body.tokenEndpoint ?? null,
+        jwksUri: body.jwksUri ?? null,
+        clientId: body.clientId,
+        clientSecret: body.clientSecret,
+        scopes: body.scopes,
+        enabled: body.enabled,
       });
 
       res.status(result.created ? 201 : 200).json(result.provider);

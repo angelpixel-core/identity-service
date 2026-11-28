@@ -3,7 +3,7 @@ import { AuthenticateClientM2MCommandHandler } from '../../../../../src/contexts
 import { ExchangeAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/commands/exchange_authorization_code/handler';
 import { RotateRefreshTokenCommandHandler } from '../../../../../src/contexts/identity/application/commands/rotate_refresh_token/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { validateOAuth2TokenRequest } from './schemas';
+import { validateOAuth2TokenRequest } from './oauth2.schemas';
 
 /**
  * Extrae credenciales y parámetros de la solicitud según RFC 6749 (HTTP Basic Auth o Request Body).

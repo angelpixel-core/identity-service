@@ -4,8 +4,8 @@ import { UpsertTenantPolicyCommandHandler } from '../../../../../src/contexts/id
 import { InvalidTenantPolicyError } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-
-import { getCallerContext, paramStr } from '../shared/caller_context';
+import { getCallerContext, paramStr, parseBodyWithSchema } from '../shared/caller_context';
+import { UpsertTenantPolicySchema } from './tenants.schemas';
 
 /**
  * REST Driver Controller: TenantPolicyController (US-30)
@@ -61,9 +61,11 @@ export class TenantPolicyController {
 
   public upsertPolicy = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const body = parseBodyWithSchema(UpsertTenantPolicySchema, req.body, res);
+      if (!body) return;
+
       const { tenantId, actorId, roles, isRootOperator } = getCallerContext(req);
       const targetTenantId = paramStr(req.params.tenantId);
-      const body = req.body ?? {};
 
       const dto = await this.upsertPolicyHandler.execute({
         targetTenantId,
@@ -72,7 +74,9 @@ export class TenantPolicyController {
         isRootOperator,
         actorId,
         requiredAttributes: body.requiredAttributes ?? body.required_attributes,
-        kycPolicy: body.kycPolicy ?? body.kyc_policy,
+        kycPolicy: (body.kycPolicy ?? body.kyc_policy) as Parameters<
+          UpsertTenantPolicyCommandHandler['execute']
+        >[0]['kycPolicy'],
         allowedAuthMethods: body.allowedAuthMethods ?? body.allowed_auth_methods,
       });
 

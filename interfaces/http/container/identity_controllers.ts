@@ -23,13 +23,13 @@ import { VerifyPasskeyAuthenticationCommandHandler } from '../../../src/contexts
 import { StartKycVerificationCommandHandler } from '../../../src/contexts/identity/application/commands/start_kyc_verification/handler';
 import { ProcessKycWebhookCommandHandler } from '../../../src/contexts/identity/application/commands/process_kyc_webhook/handler';
 import { GetKycStatusQueryHandler } from '../../../src/contexts/identity/application/queries/get_kyc_status/handler';
-import { AuthController } from '../rest/v1/identity/auth_controller';
-import { UserController } from '../rest/v1/identity/user_controller';
-import { PasskeyController } from '../rest/v1/identity/passkey_controller';
-import { KycController } from '../rest/v1/identity/kyc_controller';
-import { FederationController } from '../rest/v1/federation/federation_controller';
-import { TenantFederationController } from '../rest/v1/tenants/tenant_federation_controller';
-import { TenantPolicyController } from '../rest/v1/tenants/tenant_policy_controller';
+import { AuthController } from '../rest/v1/identity/auth.controller';
+import { UserController } from '../rest/v1/identity/user.controller';
+import { PasskeyController } from '../rest/v1/identity/passkey.controller';
+import { KycController } from '../rest/v1/identity/kyc.controller';
+import { FederationController } from '../rest/v1/federation/federation.controller';
+import { TenantFederationController } from '../rest/v1/tenants/tenant_federation.controller';
+import { TenantPolicyController } from '../rest/v1/tenants/tenant_policy.controller';
 import type { AppDependencies, InfrastructureContainer } from './types';
 
 function buildPasskeyAndKycControllers(

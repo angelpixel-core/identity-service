@@ -2,7 +2,7 @@
 import type { Request, Response, NextFunction } from 'express';
 
 // 2. Capa de Interfaces
-import { UserController } from '@interfaces/http/rest/v1/identity/user_controller';
+import { UserController } from '@interfaces/http/rest/v1/identity/user.controller';
 
 // 4. Capa de Aplicación
 import type { GetUserProfileQueryHandler } from '@identity/application/queries/get_user_profile/handler';

@@ -20,17 +20,17 @@ import { RotateDbCredentialsCommandHandler } from '../../../src/contexts/identit
 import { ListSecurityAuditEventsQueryHandler } from '../../../src/contexts/identity/application/queries/list_security_audit_events/handler';
 import { GetPlatformPostureQueryHandler } from '../../../src/contexts/identity/application/queries/get_platform_posture/handler';
 import type { ResolveClientTenantContextQueryHandler } from '../../../src/contexts/identity/application/queries/resolve_client_tenant_context/handler';
-import { OAuth2ClientController } from '../rest/v1/oauth2/client_controller';
-import { ClientBindingsController } from '../rest/v1/oauth2/client_bindings_controller';
-import { OAuth2AuthorizeController } from '../rest/v1/oauth2/authorize_controller';
-import { OAuth2TokenController } from '../rest/v1/oauth2/token_controller';
-import { OAuth2SessionController } from '../rest/v1/oauth2/session_controller';
-import { DiscoveryController } from '../rest/v1/oidc/discovery_controller';
-import { SecretsController } from '../rest/v1/secrets/secrets_controller';
-import { AuditController } from '../rest/v1/audit/audit_controller';
-import { PlatformController } from '../rest/v1/platform/platform_controller';
-import { HealthController } from '../rest/v1/health/health_controller';
-import { MetricsController } from '../rest/v1/health/metrics_controller';
+import { OAuth2ClientController } from '../rest/v1/oauth2/client.controller';
+import { ClientBindingsController } from '../rest/v1/oauth2/client_bindings.controller';
+import { OAuth2AuthorizeController } from '../rest/v1/oauth2/authorize.controller';
+import { OAuth2TokenController } from '../rest/v1/oauth2/token.controller';
+import { OAuth2SessionController } from '../rest/v1/oauth2/session.controller';
+import { DiscoveryController } from '../rest/v1/oidc/discovery.controller';
+import { SecretsController } from '../rest/v1/secrets/secrets.controller';
+import { AuditController } from '../rest/v1/audit/audit.controller';
+import { PlatformController } from '../rest/v1/platform/platform.controller';
+import { HealthController } from '../rest/v1/health/health.controller';
+import { MetricsController } from '../rest/v1/health/metrics.controller';
 import { OpsController } from '../rest/v1/ops/ops.controller';
 import type { AppDependencies, InfrastructureContainer } from './types';
 

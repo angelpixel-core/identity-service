@@ -6,7 +6,7 @@ import { ClientValidationResultDTO } from '../../../src/contexts/identity/applic
 import {
   extractClientValidationParams,
   mapValidationErrorToHttpStatus,
-} from '../rest/v1/oauth2/client_controller';
+} from '../rest/v1/oauth2/client.controller';
 
 /**
  * Adaptador de caché nulo (Pass-Through) utilizado cuando el middleware recibe

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { OAuth2SessionController } from '../../../../interfaces/http/rest/v1/oauth2/session_controller';
+import { OAuth2SessionController } from '../../../../interfaces/http/rest/v1/oauth2/session.controller';
 import { RotateRefreshTokenCommandHandler } from '../../../../src/contexts/identity/application/commands/rotate_refresh_token/handler';
 import { RevokeSessionCommandHandler } from '../../../../src/contexts/identity/application/commands/revoke_session/handler';
 import { OAuth2AuthenticationError } from '../../../../src/contexts/identity/domain/exceptions/oauth2/error';

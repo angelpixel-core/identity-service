@@ -6,7 +6,7 @@ import {
   FederatedLoginQuerySchema,
   FederatedCallbackQuerySchema,
   ProviderParamSchema,
-} from './schemas';
+} from './federation.schemas';
 import { FederatedProviderId } from '../../../../../src/contexts/identity/domain/ports/external_identity_provider_port';
 
 export class FederationController {

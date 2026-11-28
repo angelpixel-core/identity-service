@@ -7,8 +7,13 @@ import { BeginPasskeyAuthenticationCommandHandler } from '../../../../../src/con
 import { VerifyPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/commands/verify_passkey_authentication/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-
-import { paramStr } from '../shared/caller_context';
+import { paramStr, parseBodyWithSchema } from '../shared/caller_context';
+import {
+  BeginPasskeyAuthenticationSchema,
+  BeginPasskeyRegistrationSchema,
+  VerifyPasskeyAuthenticationSchema,
+  VerifyPasskeyRegistrationSchema,
+} from './passkey.schemas';
 
 /**
  * REST Driver Controller: PasskeyController (US-35)
@@ -22,6 +27,14 @@ export class PasskeyController {
     private readonly beginAuthenticationHandler?: BeginPasskeyAuthenticationCommandHandler,
     private readonly verifyAuthenticationHandler?: VerifyPasskeyAuthenticationCommandHandler
   ) {}
+
+  private requireAuth(req: Request, res: Response): { userId: string; tenantId: string } | null {
+    if (!req.userId || !req.tenantId) {
+      res.status(401).json({ error: 'unauthorized', message: 'Authentication required' });
+      return null;
+    }
+    return { userId: req.userId, tenantId: req.tenantId };
+  }
 
   private handleError(error: unknown, res: Response, next: NextFunction): void {
     if (error instanceof OAuth2AuthenticationError) {
@@ -48,16 +61,16 @@ export class PasskeyController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      if (!req.userId || !req.tenantId) {
-        res.status(401).json({ error: 'unauthorized', message: 'Authentication required' });
-        return;
-      }
+      const auth = this.requireAuth(req, res);
+      if (!auth) return;
 
-      const body = req.body ?? {};
+      const body = parseBodyWithSchema(BeginPasskeyRegistrationSchema, req.body, res);
+      if (!body) return;
+
       const options = await this.beginRegistrationHandler.execute({
-        userId: req.userId,
-        email: body.email ?? req.userId,
-        tenantId: req.tenantId,
+        userId: auth.userId,
+        email: body.email ?? auth.userId,
+        tenantId: auth.tenantId,
         clientId: body.clientId ?? body.client_id,
         origin: (req.headers.origin as string | undefined) || undefined,
         ip: req.ip,
@@ -75,16 +88,16 @@ export class PasskeyController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      if (!req.userId || !req.tenantId) {
-        res.status(401).json({ error: 'unauthorized', message: 'Authentication required' });
-        return;
-      }
+      const auth = this.requireAuth(req, res);
+      if (!auth) return;
 
-      const body = req.body ?? {};
+      const body = parseBodyWithSchema(VerifyPasskeyRegistrationSchema, req.body, res);
+      if (!body) return;
+
       const credentialResponse = body.response ?? body.credential ?? body;
       const summary = await this.verifyRegistrationHandler.execute({
-        userId: req.userId,
-        tenantId: req.tenantId,
+        userId: auth.userId,
+        tenantId: auth.tenantId,
         response: credentialResponse,
         clientId: body.clientId ?? body.client_id,
         origin: (req.headers.origin as string | undefined) || undefined,
@@ -99,12 +112,10 @@ export class PasskeyController {
 
   public listPasskeys = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      if (!req.userId || !req.tenantId) {
-        res.status(401).json({ error: 'unauthorized', message: 'Authentication required' });
-        return;
-      }
+      const auth = this.requireAuth(req, res);
+      if (!auth) return;
 
-      const passkeys = await this.listPasskeysHandler.execute(req.userId, req.tenantId);
+      const passkeys = await this.listPasskeysHandler.execute(auth.userId, auth.tenantId);
       res.status(200).json({ count: passkeys.length, passkeys });
     } catch (error) {
       this.handleError(error, res, next);
@@ -117,13 +128,11 @@ export class PasskeyController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      if (!req.userId || !req.tenantId) {
-        res.status(401).json({ error: 'unauthorized', message: 'Authentication required' });
-        return;
-      }
+      const auth = this.requireAuth(req, res);
+      if (!auth) return;
 
       const id = paramStr(req.params.id);
-      await this.revokePasskeyHandler.execute(id, req.userId, req.tenantId);
+      await this.revokePasskeyHandler.execute(id, auth.userId, auth.tenantId);
       res.status(200).json({ revoked: true, id });
     } catch (error) {
       this.handleError(error, res, next);
@@ -141,11 +150,12 @@ export class PasskeyController {
         return;
       }
 
-      const tenantId = req.tenantId!;
-      const body = req.body ?? {};
+      const body = parseBodyWithSchema(BeginPasskeyAuthenticationSchema, req.body, res);
+      if (!body) return;
+
       const options = await this.beginAuthenticationHandler.execute({
-        tenantId,
-        email: typeof body.email === 'string' ? body.email : undefined,
+        tenantId: req.tenantId!,
+        email: body.email,
         clientId: body.clientId ?? body.client_id,
         origin: (req.headers.origin as string | undefined) || undefined,
         ip: req.ip,
@@ -168,13 +178,14 @@ export class PasskeyController {
         return;
       }
 
-      const tenantId = req.tenantId!;
-      const body = req.body ?? {};
+      const body = parseBodyWithSchema(VerifyPasskeyAuthenticationSchema, req.body, res);
+      if (!body) return;
+
       const assertionResponse = body.response ?? body.credential ?? body;
       const result = await this.verifyAuthenticationHandler.execute({
-        tenantId,
+        tenantId: req.tenantId!,
         response: assertionResponse,
-        challenge: typeof body.challenge === 'string' ? body.challenge : undefined,
+        challenge: body.challenge,
         clientId: body.clientId ?? body.client_id,
         origin: (req.headers.origin as string | undefined) || undefined,
         ip: req.ip,
