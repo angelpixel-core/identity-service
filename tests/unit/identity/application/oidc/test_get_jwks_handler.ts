@@ -1,4 +1,4 @@
-import { GetJwksQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_jwks/handler';
+import { GetJwksQueryHandler } from '../../../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_jwks/handler';
 import { AsymmetricKeyProviderPort } from '../../../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
 
 describe('Application Query Handler: GetJwksQueryHandler', () => {

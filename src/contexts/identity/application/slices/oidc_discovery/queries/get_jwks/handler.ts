@@ -1,4 +1,4 @@
-import { AsymmetricKeyProviderPort, JwksResponseDto } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
+import { AsymmetricKeyProviderPort, JwksResponseDto } from '../../../../../domain/ports/crypto/asymmetric_key_provider_port';
 import { GetJwksQuery } from './query';
 
 /**

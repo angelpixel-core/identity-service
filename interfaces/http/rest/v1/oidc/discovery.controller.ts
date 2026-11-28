@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { GetOpenIdConfigurationQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_openid_configuration/handler';
-import { GetJwksQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_jwks/handler';
+import { GetOpenIdConfigurationQueryHandler } from '../../../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_openid_configuration/handler';
+import { GetJwksQueryHandler } from '../../../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_jwks/handler';
 
 /**
  * Driver Adapter (HTTP REST Controller): DiscoveryController

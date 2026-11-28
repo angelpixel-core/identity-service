@@ -1,4 +1,4 @@
-import { GetOpenIdConfigurationQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_openid_configuration/handler';
+import { GetOpenIdConfigurationQueryHandler } from '../../../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_openid_configuration/handler';
 
 describe('Application Query Handler: GetOpenIdConfigurationQueryHandler', () => {
   it('should return default issuer metadata when no query is provided', () => {

@@ -12,8 +12,8 @@ import { IssueAuthorizationCodeCommandHandler } from '../../../src/contexts/iden
 import { ExchangeAuthorizationCodeCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/exchange_authorization_code/handler';
 import { RotateRefreshTokenCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/rotate_refresh_token/handler';
 import { RevokeSessionCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
-import { GetOpenIdConfigurationQueryHandler } from '../../../src/contexts/identity/application/queries/get_openid_configuration/handler';
-import { GetJwksQueryHandler } from '../../../src/contexts/identity/application/queries/get_jwks/handler';
+import { GetOpenIdConfigurationQueryHandler } from '../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_openid_configuration/handler';
+import { GetJwksQueryHandler } from '../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_jwks/handler';
 import { GetSecretsStatusQueryHandler } from '../../../src/contexts/identity/application/queries/get_secrets_status/handler';
 import { RotateSigningKeyCommandHandler } from '../../../src/contexts/identity/application/commands/rotate_signing_key/handler';
 import { RotateDbCredentialsCommandHandler } from '../../../src/contexts/identity/application/commands/rotate_db_credentials/handler';
