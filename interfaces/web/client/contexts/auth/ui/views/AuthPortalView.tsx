@@ -9,33 +9,15 @@ import { OidcDiscoveryPanel } from '../components/OidcDiscoveryPanel';
 import { PkceAndSessionsPanel } from '../components/PkceAndSessionsPanel';
 import { FederationPanel } from '../components/FederationPanel';
 import { M3AlertBanner } from '../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../shared/api_client';
+import {
+  AuthConfigQuery,
+  DynamicAuthConfig,
+  fetchPublicAuthConfig,
+} from '../../data/auth_portal_api';
 
 export type AuthTab = 'account' | 'oidc' | 'pkce' | 'federation';
 
-export interface AuthConfigQuery {
-  readonly clientId: string;
-  readonly tenantId?: string;
-  readonly domain?: string;
-}
-
-interface DynamicAuthConfig {
-  readonly tenantId: string;
-  readonly clientId: string;
-  readonly requiredFields: readonly ('email' | 'password' | 'phone')[];
-  readonly allowedAuthMethods: {
-    readonly password: boolean;
-    readonly passkeys: boolean;
-    readonly federatedOidc: boolean;
-  };
-  readonly kycRequired: boolean;
-  readonly kycMinLevel: string;
-  readonly federatedProviders?: readonly {
-    readonly id: string;
-    readonly displayName: string;
-    readonly protocol: 'oidc' | 'oauth2';
-  }[];
-}
+export type { AuthConfigQuery };
 
 export interface AuthPortalViewProps {
   session: AuthSession | null;
@@ -88,15 +70,11 @@ export function AuthPortalView({
       return;
     }
 
-    const qs = new URLSearchParams({ client_id: effectiveQuery.clientId });
-    if (effectiveQuery.tenantId) qs.set('tenant_id', effectiveQuery.tenantId);
-    if (effectiveQuery.domain) qs.set('domain', effectiveQuery.domain);
-
     let cancelled = false;
-    void apiRequest<DynamicAuthConfig>(`/api/v1/auth/config?${qs.toString()}`)
-      .then((res) => {
-        if (!cancelled && res.ok && res.data?.tenantId) {
-          setAuthConfig(res.data);
+    void fetchPublicAuthConfig(effectiveQuery)
+      .then((config) => {
+        if (!cancelled && config) {
+          setAuthConfig(config);
         }
       })
       .catch(() => {

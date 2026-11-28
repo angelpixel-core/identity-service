@@ -6,22 +6,15 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  FederatedCallbackResult,
+  FederationStatusPayload,
+  fetchFederationStatus,
+  processFederatedCallback,
+  ProviderStatusEntry,
+  startFederatedLogin,
+} from '../../../data/auth_portal_api';
 import { AuthSession } from '../../../../identity/domain/types';
-
-interface ProviderStatusEntry {
-  readonly configured: boolean;
-  readonly mode: 'live' | 'dev_emulator';
-  readonly envVar: string;
-}
-
-interface FederationStatusPayload {
-  readonly environment: string;
-  readonly providers: {
-    readonly google: ProviderStatusEntry;
-    readonly microsoft: ProviderStatusEntry;
-  };
-}
 
 export interface DynamicFederatedProviderSummary {
   readonly id: string;
@@ -35,42 +28,62 @@ export interface FederationPanelProps {
   defaultTenantId?: string;
 }
 
-interface FederatedCallbackResult {
-  readonly accessToken?: string;
-  readonly userId?: string;
-  readonly email?: string;
-  readonly tenantId?: string;
-  readonly roles?: string[];
-  readonly isNewUser?: boolean;
-  readonly linked?: boolean;
-  readonly tokens?: { readonly access_token?: string };
-  readonly user?: {
-    readonly id?: string;
-    readonly email?: string;
-    readonly tenantId?: string;
-    readonly roles?: string[];
-  };
-  readonly userProfile?: {
-    readonly provider?: 'google' | 'microsoft';
-    readonly externalSubjectId?: string;
-    readonly email?: string;
-    readonly emailVerified?: boolean;
-    readonly name?: string;
-    readonly picture?: string;
-  };
-  readonly statePayload?: {
-    readonly tenantId?: string;
-    readonly provider?: 'google' | 'microsoft';
-  };
-  readonly error?: string;
-  readonly error_description?: string;
-}
-
 const DEFAULT_DEV_REDIRECT_URI = 'https://portal.angelpixel.io/callback';
 
 function buildLiveRedirectUri(selectedProvider: string): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
   return `${origin}/api/v1/auth/federation/${selectedProvider}/callback`;
+}
+
+function extractFederatedSession(
+  payload: FederatedCallbackResult,
+  fallbackTenantId: string,
+  fallbackProvider: string
+): AuthSession | null {
+  const token = payload.tokens?.access_token ?? payload.accessToken;
+  const resolvedUserId = payload.user?.id ?? payload.userId;
+  const resolvedEmail = payload.user?.email ?? payload.email;
+  if (!token || !resolvedUserId || !resolvedEmail) return null;
+
+  return {
+    token,
+    userId: resolvedUserId,
+    email: resolvedEmail,
+    tenantId:
+      payload.user?.tenantId ?? payload.tenantId ?? payload.statePayload?.tenantId ?? fallbackTenantId,
+    roles: payload.user?.roles ?? payload.roles,
+    name: payload.userProfile?.name,
+    picture: payload.userProfile?.picture,
+    provider: payload.userProfile?.provider ?? payload.statePayload?.provider ?? fallbackProvider,
+  };
+}
+
+function defaultDevCodeForProvider(isLive: boolean, selectedProvider: string): string {
+  if (isLive) return '';
+  return selectedProvider === 'google' ? 'dev_google_jit_2026' : 'dev_microsoft_jit_2026';
+}
+
+function resolveEffectiveRedirectUri(
+  isLive: boolean,
+  currentRedirectUri: string,
+  selectedProvider: string
+): string {
+  const shouldSwitchToLive =
+    isLive &&
+    (currentRedirectUri === DEFAULT_DEV_REDIRECT_URI ||
+      currentRedirectUri.includes('/api/v1/auth/federation/'));
+  return shouldSwitchToLive ? buildLiveRedirectUri(selectedProvider) : currentRedirectUri;
+}
+
+function readStoredFederationResult(): FederatedCallbackResult | null {
+  try {
+    const stored = window.sessionStorage.getItem('identity_federation_last_result');
+    if (!stored) return null;
+    window.sessionStorage.removeItem('identity_federation_last_result');
+    return JSON.parse(stored) as FederatedCallbackResult;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -97,48 +110,26 @@ export function FederationPanel({
   const applyFederatedPayload = (payload: FederatedCallbackResult) => {
     setResult(payload);
     setError(null);
-    const token = payload.tokens?.access_token ?? payload.accessToken;
-    const resolvedUserId = payload.user?.id ?? payload.userId;
-    const resolvedEmail = payload.user?.email ?? payload.email;
-    const resolvedTenantId =
-      payload.user?.tenantId ?? payload.tenantId ?? payload.statePayload?.tenantId ?? tenantId;
-    const resolvedRoles = payload.user?.roles ?? payload.roles;
-
-    if (token && resolvedUserId && resolvedEmail) {
-      onFederatedSession({
-        token,
-        userId: resolvedUserId,
-        email: resolvedEmail,
-        tenantId: resolvedTenantId,
-        roles: resolvedRoles,
-        name: payload.userProfile?.name,
-        picture: payload.userProfile?.picture,
-        provider: payload.userProfile?.provider ?? payload.statePayload?.provider ?? provider,
-      });
+    const federatedSession = extractFederatedSession(payload, tenantId, provider);
+    if (federatedSession) {
+      onFederatedSession(federatedSession);
     }
   };
 
   useEffect(() => {
     let active = true;
-    void apiRequest<FederationStatusPayload>('/api/v1/auth/federation/status').then((res) => {
-      if (active && res.ok && res.data?.providers) {
-        setProviderStatus(res.data);
-        if (res.data.providers.google.configured) {
-          setRedirectUri(buildLiveRedirectUri('google'));
-          setAuthCode('');
-        }
+    void fetchFederationStatus().then((status) => {
+      if (!active || !status) return;
+      setProviderStatus(status);
+      if (status.providers.google.configured) {
+        setRedirectUri(buildLiveRedirectUri('google'));
+        setAuthCode('');
       }
     });
 
-    try {
-      const stored = window.sessionStorage.getItem('identity_federation_last_result');
-      if (stored) {
-        window.sessionStorage.removeItem('identity_federation_last_result');
-        const parsed = JSON.parse(stored) as FederatedCallbackResult;
-        applyFederatedPayload(parsed);
-      }
-    } catch {
-      // Ignore invalid sessionStorage payload
+    const storedPayload = readStoredFederationResult();
+    if (storedPayload) {
+      applyFederatedPayload(storedPayload);
     }
 
     const handleMessage = (event: MessageEvent) => {
@@ -166,61 +157,29 @@ export function FederationPanel({
     try {
       const statusMap = providerStatus?.providers as Record<string, ProviderStatusEntry> | undefined;
       const isLive = Boolean(statusMap?.[selectedProvider]?.configured);
-      const effectiveRedirectUri =
-        isLive &&
-        (redirectUri === DEFAULT_DEV_REDIRECT_URI ||
-          redirectUri.includes('/api/v1/auth/federation/'))
-          ? buildLiveRedirectUri(selectedProvider)
-          : redirectUri;
+      const effectiveRedirectUri = resolveEffectiveRedirectUri(isLive, redirectUri, selectedProvider);
       if (effectiveRedirectUri !== redirectUri) {
         setRedirectUri(effectiveRedirectUri);
       }
 
-      const query = new URLSearchParams({
-        tenant_id: tenantId,
-        redirect_uri: effectiveRedirectUri,
-        format: 'json',
+      const loginRes = await startFederatedLogin({
+        provider: selectedProvider,
+        tenantId,
+        redirectUri: effectiveRedirectUri,
       });
-      const res = await apiRequest<{
-        url?: string;
-        authorizationUrl?: string;
-        state?: string;
-        error?: string;
-        error_description?: string;
-      }>(`/api/v1/auth/federation/${selectedProvider}/login?${query.toString()}`);
 
-      setTraceparent(res.trace.traceparent);
-      setResult(res.data);
-
-      if (!res.ok) {
-        setError(
-          res.data?.error_description ??
-            res.data?.error ??
-            `Error iniciando federación ${selectedProvider}`
-        );
+      setTraceparent(loginRes.traceparent);
+      setResult(loginRes.data);
+      if (!loginRes.ok) {
+        setError(loginRes.error);
         return;
       }
 
-      const targetAuthUrl = res.data?.url ?? res.data?.authorizationUrl;
-      setAuthorizationUrl(targetAuthUrl ?? null);
-      if (res.data?.state) {
-        setStateToken(res.data.state);
-      } else if (targetAuthUrl) {
-        try {
-          const parsedUrl = new URL(targetAuthUrl);
-          const urlState = parsedUrl.searchParams.get('state');
-          if (urlState) setStateToken(urlState);
-        } catch {
-          // Ignore malformed URL
-        }
+      setAuthorizationUrl(loginRes.authorizationUrl);
+      if (loginRes.state) {
+        setStateToken(loginRes.state);
       }
-      setAuthCode(
-        isLive
-          ? ''
-          : selectedProvider === 'google'
-            ? 'dev_google_jit_2026'
-            : 'dev_microsoft_jit_2026'
-      );
+      setAuthCode(defaultDevCodeForProvider(isLive, selectedProvider));
     } finally {
       setBusy(false);
     }
@@ -238,28 +197,20 @@ export function FederationPanel({
     setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<FederatedCallbackResult>(
-        `/api/v1/auth/federation/${provider}/callback`,
-        {
-          method: 'POST',
-          body: { code: authCode, state: stateToken },
-        }
-      );
+      const callbackRes = await processFederatedCallback({
+        provider,
+        code: authCode,
+        state: stateToken,
+      });
 
-      setTraceparent(res.trace.traceparent);
-
-      if (!res.ok) {
-        setResult(res.data);
-        setError(
-          res.data?.error_description ??
-            res.data?.error ??
-            'Error procesando callback federado JIT'
-        );
+      setTraceparent(callbackRes.traceparent);
+      if (!callbackRes.ok) {
+        setResult(callbackRes.data);
+        setError(callbackRes.error);
         return;
       }
-
-      if (res.data) {
-        applyFederatedPayload(res.data);
+      if (callbackRes.data) {
+        applyFederatedPayload(callbackRes.data);
       }
     } finally {
       setBusy(false);

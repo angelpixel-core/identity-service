@@ -4,13 +4,10 @@ import {
   M3Button,
   M3JsonViewer,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
-
-interface OidcDiscoveryState {
-  readonly discovery: unknown;
-  readonly jwks: unknown;
-  readonly traceparent: string | null;
-}
+import {
+  fetchOidcDiscoverySnapshot,
+  OidcDiscoverySnapshot,
+} from '../../../data/auth_portal_api';
 
 /**
  * Inspector en vivo de OIDC Discovery & JWKS (US-07).
@@ -18,32 +15,13 @@ interface OidcDiscoveryState {
 export function OidcDiscoveryPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<OidcDiscoveryState | null>(null);
+  const [result, setResult] = useState<OidcDiscoverySnapshot | null>(null);
 
   const handleFetchOidc = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [discRes, jwksRes] = await Promise.all([
-        apiRequest('/.well-known/openid-configuration'),
-        apiRequest('/.well-known/jwks.json'),
-      ]);
-      if (
-        !discRes.ok ||
-        !jwksRes.ok ||
-        typeof discRes.data !== 'object' ||
-        discRes.data === null ||
-        typeof jwksRes.data !== 'object' ||
-        jwksRes.data === null
-      ) {
-        setError('No se pudo consultar el servidor OIDC.');
-        return;
-      }
-      setResult({
-        discovery: discRes.data,
-        jwks: jwksRes.data,
-        traceparent: discRes.trace.traceparent ?? jwksRes.trace.traceparent,
-      });
+      setResult(await fetchOidcDiscoverySnapshot());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de red consultando OIDC');
     } finally {

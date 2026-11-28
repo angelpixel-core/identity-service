@@ -5,7 +5,12 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  authorizePkceAndExchangeToken,
+  reseedDevRefreshSession,
+  revokeRefreshSession,
+  rotateRefreshToken,
+} from '../../../data/auth_portal_api';
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -66,48 +71,23 @@ export function PkceAndSessionsPanel() {
       setVerifier(pair.verifier);
       setChallenge(pair.challenge);
 
-      const query = new URLSearchParams({
-        response_type: 'code',
-        client_id: clientId,
-        redirect_uri: redirectUri,
-        code_challenge: pair.challenge,
-        code_challenge_method: 'S256',
-      });
-      const authRes = await apiRequest<{ code?: string; error?: string }>(
-        `/oauth2/authorize?${query.toString()}`
-      );
-      if (!authRes.ok || !authRes.data?.code) {
-        setOutput(authRes.data);
-        setError(authRes.data?.error ?? 'Error en /oauth2/authorize');
-        return;
-      }
-
-      const code = authRes.data.code;
-      setAuthCode(code);
-
-      const tokenRes = await apiRequest<{
-        access_token?: string;
-        refresh_token?: string;
-        error?: string;
-      }>('/api/v1/oauth2/token', {
-        method: 'POST',
-        body: {
-          grant_type: 'authorization_code',
-          client_id: clientId,
-          redirect_uri: redirectUri,
-          code,
-          code_verifier: pair.verifier,
-        },
+      const res = await authorizePkceAndExchangeToken({
+        clientId,
+        redirectUri,
+        challenge: pair.challenge,
+        verifier: pair.verifier,
       });
 
-      setTraceparent(tokenRes.trace.traceparent);
-      setOutput(tokenRes.data);
-      if (!tokenRes.ok) {
-        setError(tokenRes.data?.error ?? 'Error en intercambio PKCE');
+      if (res.code) setAuthCode(res.code);
+      if (res.traceparent) setTraceparent(res.traceparent);
+      setOutput(res.data);
+
+      if (!res.ok) {
+        setError(res.error);
         return;
       }
-      if (tokenRes.data?.refresh_token) {
-        setRefreshToken(tokenRes.data.refresh_token);
+      if (res.refreshToken) {
+        setRefreshToken(res.refreshToken);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error ejecutando PKCE');
@@ -120,16 +100,13 @@ export function PkceAndSessionsPanel() {
     setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<{ refresh_token?: string; error?: string; message?: string }>(
-        '/api/v1/ops/reseed-dev-sessions',
-        { method: 'POST' }
-      );
-      setTraceparent(res.trace.traceparent);
+      const res = await reseedDevRefreshSession();
+      setTraceparent(res.traceparent);
       setOutput(res.data);
       if (res.ok && res.data?.refresh_token) {
         setRefreshToken(res.data.refresh_token);
       } else if (!res.ok) {
-        setError(res.data?.message ?? res.data?.error ?? 'Error inicializando sesión Refresh');
+        setError(res.error);
       }
     } finally {
       setBusy(false);
@@ -141,16 +118,13 @@ export function PkceAndSessionsPanel() {
     setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<{ refresh_token?: string; error?: string }>('/oauth2/refresh', {
-        method: 'POST',
-        body: { refresh_token: refreshToken, client_id: clientId },
-      });
-      setTraceparent(res.trace.traceparent);
+      const res = await rotateRefreshToken({ refreshToken, clientId });
+      setTraceparent(res.traceparent);
       setOutput(res.data);
       if (res.ok && res.data?.refresh_token) {
         setRefreshToken(res.data.refresh_token);
       } else if (!res.ok) {
-        setError(res.data?.error ?? 'Error rotando refresh token');
+        setError(res.error);
       }
     } finally {
       setBusy(false);
@@ -162,11 +136,8 @@ export function PkceAndSessionsPanel() {
     setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest('/oauth2/revoke', {
-        method: 'POST',
-        body: { token: refreshToken, client_id: clientId },
-      });
-      setTraceparent(res.trace.traceparent);
+      const res = await revokeRefreshSession({ token: refreshToken, clientId });
+      setTraceparent(res.traceparent);
       setOutput(res.data);
       if (res.ok) {
         setRefreshToken('');
