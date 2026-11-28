@@ -3,7 +3,6 @@ import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
 import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { RefreshSession } from '../../../domain/entities/refresh_session/aggregate';
 import { RefreshSessionRepositoryPort } from '../../../domain/ports/repositories/refresh_session_repository_port';
-import { Email } from '../../../domain/value_objects/email/value';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
 import { CacheProviderPort } from '../../ports/cache/cache_provider';
@@ -11,11 +10,8 @@ import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger';
 import { TokenProviderPort } from '../../ports/security/token_provider';
 import { WebAuthnVerifierPort } from '../../ports/security/webauthn_verifier_port';
 import { UserRepositoryPort } from '../../../domain/ports/repositories/user_repository_port';
-import { ResolveClientTenantContextQueryHandler } from '../../queries/resolve_client_tenant_context/handler';
 import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
-import { KycClaimsResolver } from '../manage_kyc_verification/handler';
-
-const AUTH_CHALLENGE_TTL_SECONDS = 300;
+import { KycClaimsResolver } from '../../services/kyc_claims_resolver';
 
 interface StoredAuthChallenge {
   readonly challenge: string;
@@ -26,19 +22,6 @@ interface StoredAuthChallenge {
 
 function authChallengeKey(tenantId: string, challenge: string): string {
   return `webauthn_auth:${tenantId}:${challenge}`;
-}
-
-function defaultWebAuthnRpId(): string {
-  return (process.env.WEBAUTHN_RP_ID || 'localhost').trim();
-}
-
-function defaultWebAuthnOrigins(requestOrigin?: string): string[] {
-  const configured = (process.env.WEBAUTHN_ORIGIN || 'http://localhost:3000').trim();
-  const origins = [configured];
-  if (requestOrigin && !origins.includes(requestOrigin)) {
-    origins.push(requestOrigin);
-  }
-  return origins;
 }
 
 function extractChallengeFromResponse(response: unknown): string | null {
@@ -60,100 +43,6 @@ function extractChallengeFromResponse(response: unknown): string | null {
     }
   }
   return null;
-}
-
-export interface BeginPasskeyAuthenticationCommand {
-  readonly tenantId: string;
-  readonly email?: string;
-  readonly clientId?: string;
-  readonly origin?: string;
-  readonly ip?: string;
-}
-
-export class BeginPasskeyAuthenticationCommandHandler {
-  constructor(
-    private readonly credentialRepository: WebAuthnCredentialRepositoryPort,
-    private readonly userRepository: UserRepositoryPort,
-    private readonly policyRepository: TenantPolicyRepositoryPort,
-    private readonly verifier: WebAuthnVerifierPort,
-    private readonly cacheProvider: CacheProviderPort,
-    private readonly resolveContextHandler?: ResolveClientTenantContextQueryHandler
-  ) {}
-
-  public async execute(
-    cmd: BeginPasskeyAuthenticationCommand
-  ): Promise<Record<string, unknown> & { challenge: string }> {
-    const tenantId = TenantId.create(cmd.tenantId);
-    const persistedPolicy = await this.policyRepository.findByTenantId(tenantId);
-    const policy = persistedPolicy ?? TenantPolicy.defaultFor(tenantId);
-
-    if (!policy.getAllowedAuthMethods().passkeys) {
-      throw new OAuth2AuthenticationError(
-        'auth_method_disabled_for_tenant',
-        `Passkeys are disabled for tenant "${tenantId.getValue()}"`,
-        403
-      );
-    }
-
-    let rpID = defaultWebAuthnRpId();
-    let expectedOrigins = defaultWebAuthnOrigins(cmd.origin);
-
-    if (cmd.clientId && this.resolveContextHandler) {
-      const resolved = await this.resolveContextHandler.execute({
-        clientId: cmd.clientId,
-        tenantId: tenantId.getValue(),
-        origin: cmd.origin,
-        ip: cmd.ip,
-      });
-      if (resolved.customDomain) {
-        rpID = resolved.customDomain;
-      } else if (resolved.allowedCorsOrigins[0]) {
-        rpID = new URL(resolved.allowedCorsOrigins[0]).hostname;
-      }
-      if (resolved.allowedCorsOrigins.length > 0) {
-        expectedOrigins = [...resolved.allowedCorsOrigins];
-      }
-    } else if (cmd.origin) {
-      try {
-        rpID = new URL(cmd.origin).hostname;
-      } catch {
-        // fallback to defaultWebAuthnRpId()
-      }
-    }
-
-    let allowCredentialIds: string[] = [];
-    if (cmd.email && cmd.email.trim()) {
-      const user = await this.userRepository.findByEmail(Email.create(cmd.email), tenantId);
-      if (user) {
-        const creds = await this.credentialRepository.findByUserAndTenant(user.getId(), tenantId);
-        allowCredentialIds = creds.map((c) => c.getCredentialId());
-      }
-    }
-
-    if (!this.verifier.generateAuthenticationOptions) {
-      throw new Error('WebAuthnVerifierPort.generateAuthenticationOptions is not configured');
-    }
-
-    const options = await this.verifier.generateAuthenticationOptions({
-      rpID,
-      allowCredentialIds,
-    });
-
-    const stored: StoredAuthChallenge = {
-      challenge: options.challenge,
-      rpID,
-      expectedOrigins,
-      clientId: cmd.clientId,
-    };
-
-    await this.cacheProvider.set(
-      authChallengeKey(tenantId.getValue(), options.challenge),
-      stored,
-      AUTH_CHALLENGE_TTL_SECONDS
-    );
-
-    return options;
-  }
 }
 
 export interface VerifyPasskeyAuthenticationCommand {

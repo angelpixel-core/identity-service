@@ -3,7 +3,7 @@ import { ClientId } from '../../../domain/value_objects/client_id/value';
 import {
   ClientTenantBindingDTO,
   toClientTenantBindingDTO,
-} from '../../commands/manage_client_tenant_binding/handler';
+} from '../../dtos/client_tenant_binding/dto';
 
 export interface ListClientTenantBindingsQuery {
   readonly clientId: string;

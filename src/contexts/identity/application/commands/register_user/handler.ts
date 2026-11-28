@@ -11,7 +11,7 @@ import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
 import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { KycClaimsResolver } from '../manage_kyc_verification/handler';
+import { KycClaimsResolver } from '../../services/kyc_claims_resolver';
 import {
   DomainValidationError,
   ConflictError,

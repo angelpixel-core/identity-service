@@ -1,9 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import {
-  GetKycStatusQueryHandler,
-  ProcessKycWebhookCommandHandler,
-  StartKycVerificationCommandHandler,
-} from '../../../../../src/contexts/identity/application/commands/manage_kyc_verification/handler';
+import { GetKycStatusQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_kyc_status/handler';
+import { ProcessKycWebhookCommandHandler } from '../../../../../src/contexts/identity/application/commands/process_kyc_webhook/handler';
+import { StartKycVerificationCommandHandler } from '../../../../../src/contexts/identity/application/commands/start_kyc_verification/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 

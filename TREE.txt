@@ -302,7 +302,11 @@
 │   │   │   │   │   ├── authenticate_client_m2m
 │   │   │   │   │   │   ├── command.ts
 │   │   │   │   │   │   └── handler.ts
-│   │   │   │   │   ├── authenticate_passkey
+│   │   │   │   │   ├── begin_passkey_authentication
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── begin_passkey_registration
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── create_client_tenant_binding
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── delete_user
 │   │   │   │   │   │   ├── command.ts
@@ -321,18 +325,14 @@
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── login_user
 │   │   │   │   │   │   └── handler.ts
-│   │   │   │   │   ├── manage_client_tenant_binding
-│   │   │   │   │   │   └── handler.ts
-│   │   │   │   │   ├── manage_kyc_verification
-│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── process_federated_callback
 │   │   │   │   │   │   ├── command.ts
 │   │   │   │   │   │   ├── dto.ts
 │   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── process_kyc_webhook
+│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── register_client
 │   │   │   │   │   │   ├── command.ts
-│   │   │   │   │   │   └── handler.ts
-│   │   │   │   │   ├── register_passkey
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── register_tenant_federated_provider
 │   │   │   │   │   │   └── handler.ts
@@ -340,6 +340,10 @@
 │   │   │   │   │   │   ├── command.ts
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── remove_tenant_federated_provider
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── revoke_client_tenant_binding
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── revoke_passkey
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── revoke_session
 │   │   │   │   │   │   ├── command.ts
@@ -355,18 +359,32 @@
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── rotate_signing_key
 │   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── start_kyc_verification
+│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── update_client
 │   │   │   │   │   │   ├── command.ts
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── update_client_tenant_binding
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── update_user_profile
 │   │   │   │   │   │   ├── command.ts
 │   │   │   │   │   │   └── handler.ts
-│   │   │   │   │   └── upsert_tenant_policy
+│   │   │   │   │   ├── upsert_tenant_policy
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── verify_passkey_authentication
+│   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   └── verify_passkey_registration
 │   │   │   │   │       └── handler.ts
 │   │   │   │   ├── dtos
+│   │   │   │   │   ├── client_tenant_binding
+│   │   │   │   │   │   └── dto.ts
 │   │   │   │   │   ├── client_validation
 │   │   │   │   │   │   └── dto.ts
+│   │   │   │   │   ├── kyc
+│   │   │   │   │   │   └── dto.ts
 │   │   │   │   │   ├── oauth2_token
+│   │   │   │   │   │   └── dto.ts
+│   │   │   │   │   ├── passkey
 │   │   │   │   │   │   └── dto.ts
 │   │   │   │   │   ├── register_user
 │   │   │   │   │   │   └── dto.ts
@@ -393,6 +411,8 @@
 │   │   │   │   │   ├── get_jwks
 │   │   │   │   │   │   ├── handler.ts
 │   │   │   │   │   │   └── query.ts
+│   │   │   │   │   ├── get_kyc_status
+│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── get_openid_configuration
 │   │   │   │   │   │   ├── handler.ts
 │   │   │   │   │   │   └── query.ts
@@ -411,6 +431,8 @@
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── list_clients
 │   │   │   │   │   │   └── handler.ts
+│   │   │   │   │   ├── list_passkeys
+│   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── list_security_audit_events
 │   │   │   │   │   │   └── handler.ts
 │   │   │   │   │   ├── list_tenant_federated_providers
@@ -423,6 +445,7 @@
 │   │   │   │   ├── security
 │   │   │   │   │   └── audit_event_builder.ts
 │   │   │   │   └── services
+│   │   │   │       ├── kyc_claims_resolver.ts
 │   │   │   │       └── tenant_federated_provider_resolver.ts
 │   │   │   ├── domain
 │   │   │   │   ├── entities
@@ -856,4 +879,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-267 directories, 590 files
+278 directories, 602 files

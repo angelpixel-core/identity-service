@@ -1,14 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
-import {
-  BeginPasskeyRegistrationCommandHandler,
-  ListPasskeysQueryHandler,
-  RevokePasskeyCommandHandler,
-  VerifyPasskeyRegistrationCommandHandler,
-} from '../../../../../src/contexts/identity/application/commands/register_passkey/handler';
-import {
-  BeginPasskeyAuthenticationCommandHandler,
-  VerifyPasskeyAuthenticationCommandHandler,
-} from '../../../../../src/contexts/identity/application/commands/authenticate_passkey/handler';
+import { BeginPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/commands/begin_passkey_registration/handler';
+import { VerifyPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/commands/verify_passkey_registration/handler';
+import { RevokePasskeyCommandHandler } from '../../../../../src/contexts/identity/application/commands/revoke_passkey/handler';
+import { ListPasskeysQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_passkeys/handler';
+import { BeginPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/commands/begin_passkey_authentication/handler';
+import { VerifyPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/commands/verify_passkey_authentication/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 

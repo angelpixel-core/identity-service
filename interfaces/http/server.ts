@@ -54,11 +54,9 @@ import { InMemoryClientApplicationRepository } from '../../src/contexts/identity
 import { ClientTenantBindingRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/client_tenant_binding_repository_port';
 import { PostgresClientTenantBindingRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_tenant_binding/postgres_client_tenant_binding_repository';
 import { InMemoryClientTenantBindingRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/client_tenant_binding/in_memory_client_tenant_binding_repository';
-import {
-  CreateClientTenantBindingCommandHandler,
-  RevokeClientTenantBindingCommandHandler,
-  UpdateClientTenantBindingCommandHandler,
-} from '../../src/contexts/identity/application/commands/manage_client_tenant_binding/handler';
+import { CreateClientTenantBindingCommandHandler } from '../../src/contexts/identity/application/commands/create_client_tenant_binding/handler';
+import { UpdateClientTenantBindingCommandHandler } from '../../src/contexts/identity/application/commands/update_client_tenant_binding/handler';
+import { RevokeClientTenantBindingCommandHandler } from '../../src/contexts/identity/application/commands/revoke_client_tenant_binding/handler';
 import { ResolveClientTenantContextQueryHandler } from '../../src/contexts/identity/application/queries/resolve_client_tenant_context/handler';
 import { GetPublicAuthConfigQueryHandler } from '../../src/contexts/identity/application/queries/get_public_auth_config/handler';
 import { CompositeTenantFederatedProvidersAdapter } from '../../src/contexts/identity/application/ports/federation/tenant_federated_providers_port';
@@ -84,28 +82,22 @@ import { PostgresWebAuthnCredentialRepository } from '../../src/contexts/identit
 import { InMemoryWebAuthnCredentialRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/webauthn/in_memory_webauthn_credential_repository';
 import { WebAuthnVerifierPort } from '../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
 import { SimpleWebAuthnVerifierAdapter } from '../../src/contexts/identity/infrastructure/security/simplewebauthn_verifier_adapter';
-import {
-  BeginPasskeyRegistrationCommandHandler,
-  ListPasskeysQueryHandler,
-  RevokePasskeyCommandHandler,
-  VerifyPasskeyRegistrationCommandHandler,
-} from '../../src/contexts/identity/application/commands/register_passkey/handler';
-import {
-  BeginPasskeyAuthenticationCommandHandler,
-  VerifyPasskeyAuthenticationCommandHandler,
-} from '../../src/contexts/identity/application/commands/authenticate_passkey/handler';
+import { BeginPasskeyRegistrationCommandHandler } from '../../src/contexts/identity/application/commands/begin_passkey_registration/handler';
+import { VerifyPasskeyRegistrationCommandHandler } from '../../src/contexts/identity/application/commands/verify_passkey_registration/handler';
+import { RevokePasskeyCommandHandler } from '../../src/contexts/identity/application/commands/revoke_passkey/handler';
+import { ListPasskeysQueryHandler } from '../../src/contexts/identity/application/queries/list_passkeys/handler';
+import { BeginPasskeyAuthenticationCommandHandler } from '../../src/contexts/identity/application/commands/begin_passkey_authentication/handler';
+import { VerifyPasskeyAuthenticationCommandHandler } from '../../src/contexts/identity/application/commands/verify_passkey_authentication/handler';
 import { PasskeyController } from './rest/v1/identity/passkey_controller';
 import { UserKycVerificationRepositoryPort } from '../../src/contexts/identity/domain/ports/repositories/user_kyc_verification_repository_port';
 import { PostgresUserKycVerificationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/kyc/postgres_user_kyc_verification_repository';
 import { InMemoryUserKycVerificationRepository } from '../../src/contexts/identity/infrastructure/persistence/repositories/kyc/in_memory_user_kyc_verification_repository';
 import { KycVerificationPort } from '../../src/contexts/identity/application/ports/kyc/kyc_verification_port';
 import { DeterministicKycAdapter } from '../../src/contexts/identity/infrastructure/kyc/deterministic_kyc_adapter';
-import {
-  GetKycStatusQueryHandler,
-  KycClaimsResolver,
-  ProcessKycWebhookCommandHandler,
-  StartKycVerificationCommandHandler,
-} from '../../src/contexts/identity/application/commands/manage_kyc_verification/handler';
+import { GetKycStatusQueryHandler } from '../../src/contexts/identity/application/queries/get_kyc_status/handler';
+import { KycClaimsResolver } from '../../src/contexts/identity/application/services/kyc_claims_resolver';
+import { ProcessKycWebhookCommandHandler } from '../../src/contexts/identity/application/commands/process_kyc_webhook/handler';
+import { StartKycVerificationCommandHandler } from '../../src/contexts/identity/application/commands/start_kyc_verification/handler';
 import { KycController } from './rest/v1/identity/kyc_controller';
 import { TenantTransactionRunnerPort } from '../../src/contexts/identity/application/ports/database/tenant_transaction_runner';
 import { TenantAwareTransactionRunner } from '../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';

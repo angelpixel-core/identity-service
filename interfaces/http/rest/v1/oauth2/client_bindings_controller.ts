@@ -1,10 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { ListClientTenantBindingsQueryHandler } from '../../../../../src/contexts/identity/application/queries/list_client_tenant_bindings/handler';
-import {
-  CreateClientTenantBindingCommandHandler,
-  RevokeClientTenantBindingCommandHandler,
-  UpdateClientTenantBindingCommandHandler,
-} from '../../../../../src/contexts/identity/application/commands/manage_client_tenant_binding/handler';
+import { CreateClientTenantBindingCommandHandler } from '../../../../../src/contexts/identity/application/commands/create_client_tenant_binding/handler';
+import { UpdateClientTenantBindingCommandHandler } from '../../../../../src/contexts/identity/application/commands/update_client_tenant_binding/handler';
+import { RevokeClientTenantBindingCommandHandler } from '../../../../../src/contexts/identity/application/commands/revoke_client_tenant_binding/handler';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 

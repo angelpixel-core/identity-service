@@ -8,7 +8,7 @@ import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/t
 import { Email } from '../../../domain/value_objects/email/value';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { KycClaimsResolver } from '../manage_kyc_verification/handler';
+import { KycClaimsResolver } from '../../services/kyc_claims_resolver';
 
 export interface LoginUserCommand {
   readonly tenantId: string;
