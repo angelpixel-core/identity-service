@@ -4,8 +4,8 @@ import {
   M3Button,
   M3JsonViewer,
   M3TextField,
-} from '../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../shared/api_client';
+} from '../../../../../design-system/components/M3Primitives';
+import { apiRequest } from '../../../../../shared/api_client';
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';

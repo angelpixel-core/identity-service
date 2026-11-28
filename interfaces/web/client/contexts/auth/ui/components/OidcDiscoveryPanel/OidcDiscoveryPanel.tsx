@@ -3,8 +3,8 @@ import {
   M3AlertBanner,
   M3Button,
   M3JsonViewer,
-} from '../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../shared/api_client';
+} from '../../../../../design-system/components/M3Primitives';
+import { apiRequest } from '../../../../../shared/api_client';
 
 interface OidcDiscoveryState {
   readonly discovery: unknown;
