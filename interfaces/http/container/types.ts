@@ -23,7 +23,7 @@ import type { CacheProviderPort } from '../../../src/contexts/identity/applicati
 import type { TenantTransactionRunnerPort } from '../../../src/contexts/identity/application/ports/database/tenant_transaction_runner_port';
 import type { AsymmetricKeyProviderPort } from '../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
 import type { SecretCipherPort } from '../../../src/contexts/identity/domain/ports/security/secret_cipher_port';
-import type { ExternalIdentityProviderPort } from '../../../src/contexts/identity/domain/ports/external_identity_provider_port';
+import type { ExternalIdentityProviderPort } from '../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
 import type { FederationStateManager } from '../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
 import type { TenantFederatedProviderResolver } from '../../../src/contexts/identity/application/services/tenant_federated_provider_resolver';
 import type { KycClaimsResolver } from '../../../src/contexts/identity/application/services/kyc_claims_resolver';

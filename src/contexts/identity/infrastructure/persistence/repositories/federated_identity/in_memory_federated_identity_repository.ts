@@ -1,5 +1,5 @@
 import { FederatedIdentity } from '../../../../domain/entities/federated_identity/aggregate';
-import { FederatedProviderId } from '../../../../domain/ports/external_identity_provider_port';
+import { FederatedProviderId } from '../../../../domain/ports/federation/external_identity_provider_port';
 import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
 import { FederatedIdentityRepositoryPort } from '../../../../domain/ports/repositories/federated_identity_repository_port';
 

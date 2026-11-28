@@ -1,4 +1,4 @@
-import { ExternalIdentityProviderPort } from '../../../domain/ports/external_identity_provider_port';
+import { ExternalIdentityProviderPort } from '../../../domain/ports/federation/external_identity_provider_port';
 import { TenantFederatedProviderRepositoryPort } from '../../../domain/ports/repositories/tenant_federated_provider_repository_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 

@@ -1,4 +1,4 @@
-import { FederatedProviderId } from '../../../domain/ports/external_identity_provider_port';
+import { FederatedProviderId } from '../../../domain/ports/federation/external_identity_provider_port';
 
 export interface ProcessFederatedCallbackCommand {
   code: string;

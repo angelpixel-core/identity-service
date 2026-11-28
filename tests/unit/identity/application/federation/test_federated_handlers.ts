@@ -5,7 +5,7 @@ import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identit
 import {
   ExternalIdentityProviderPort,
   FederatedUserProfile,
-} from '../../../../../src/contexts/identity/domain/ports/external_identity_provider_port';
+} from '../../../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
 
 describe('Unit: Federated Application Handlers (US-10)', () => {
   let stateManager: FederationStateManager;

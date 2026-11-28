@@ -1,6 +1,6 @@
 import { TenantFederatedProvider } from '../../../../../src/contexts/identity/domain/entities/tenant_federated_provider/entity';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { ExternalIdentityProviderPort } from '../../../../../src/contexts/identity/domain/ports/external_identity_provider_port';
+import { ExternalIdentityProviderPort } from '../../../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
 import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
 import { CompositeTenantFederatedProvidersAdapter } from '../../../../../src/contexts/identity/application/ports/federation/tenant_federated_providers_port';
 import { InMemoryTenantFederatedProviderRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';

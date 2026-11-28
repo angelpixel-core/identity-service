@@ -3,7 +3,7 @@ import util from 'util';
 import {
   FederatedProviderId,
   FederationStatePayload,
-} from '../../domain/ports/external_identity_provider_port';
+} from '../../domain/ports/federation/external_identity_provider_port';
 
 export interface FederationStateManagerOptions {
   secret?: string;

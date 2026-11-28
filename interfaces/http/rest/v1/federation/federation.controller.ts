@@ -7,7 +7,7 @@ import {
   FederatedCallbackQuerySchema,
   ProviderParamSchema,
 } from './federation.schemas';
-import { FederatedProviderId } from '../../../../../src/contexts/identity/domain/ports/external_identity_provider_port';
+import { FederatedProviderId } from '../../../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
 
 function parseProviderParam(rawProvider: unknown, res: Response): FederatedProviderId | null {
   const result = ProviderParamSchema.safeParse(rawProvider);

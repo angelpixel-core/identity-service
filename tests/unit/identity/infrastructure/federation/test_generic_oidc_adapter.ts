@@ -5,7 +5,7 @@ import { InMemoryTenantFederatedProviderRepository } from '../../../../../src/co
 import { AesGcmSecretCipher } from '../../../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
 import { TenantFederatedProvider } from '../../../../../src/contexts/identity/domain/entities/tenant_federated_provider/entity';
 import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { ExternalIdentityProviderPort } from '../../../../../src/contexts/identity/domain/ports/external_identity_provider_port';
+import { ExternalIdentityProviderPort } from '../../../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
 
 function createSignedIdToken(params: {
   privateKey: crypto.KeyObject;
