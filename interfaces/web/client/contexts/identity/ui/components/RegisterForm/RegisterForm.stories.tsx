@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { RegisterForm } from './RegisterForm';
-import { AuthApiClient } from '../../data/api';
-import { AuthSession } from '../../domain/types';
+import { AuthApiClient } from '../../../data/api';
+import { AuthSession } from '../../../domain/types';
 
 const meta: Meta<typeof RegisterForm> = {
   title: 'Identity/RegisterForm',

@@ -3,9 +3,9 @@ import {
   M3AlertBanner,
   M3Button,
   M3Chip,
-} from '../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../shared/api_client';
-import { AuthSession } from '../../domain/types';
+} from '../../../../../design-system/components/M3Primitives';
+import { apiRequest } from '../../../../../shared/api_client';
+import { AuthSession } from '../../../domain/types';
 
 export interface PasskeySummaryItem {
   readonly id: string;

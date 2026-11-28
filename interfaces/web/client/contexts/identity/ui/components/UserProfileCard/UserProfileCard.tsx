@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { M3Button, M3Chip } from '../../../../design-system/components/M3Primitives';
-import { AuthSession, UserProfile } from '../../domain/types';
+import { M3Button, M3Chip } from '../../../../../design-system/components/M3Primitives';
+import { AuthSession, UserProfile } from '../../../domain/types';
 
 export type KycBadgeStatus = 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
 

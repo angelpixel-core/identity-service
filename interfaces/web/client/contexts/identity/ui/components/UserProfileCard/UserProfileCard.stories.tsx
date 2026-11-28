@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { UserProfileCard } from './UserProfileCard';
-import { UserProfile } from '../../domain/types';
+import { UserProfile } from '../../../domain/types';
 
 const meta: Meta<typeof UserProfileCard> = {
   title: 'Identity/UserProfileCard',

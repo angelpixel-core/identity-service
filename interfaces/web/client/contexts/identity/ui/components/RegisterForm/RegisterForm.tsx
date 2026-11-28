@@ -1,6 +1,6 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
-import { AuthApiClient, DefaultAuthApiClient } from '../../data/api';
-import { AuthSession } from '../../domain/types';
+import { AuthApiClient, DefaultAuthApiClient } from '../../../data/api';
+import { AuthSession } from '../../../domain/types';
 
 const E164_REGEX = /^\+[1-9]\d{6,14}$/;
 

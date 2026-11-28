@@ -3,10 +3,10 @@ import {
   M3AlertBanner,
   M3Button,
   M3Chip,
-} from '../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../shared/api_client';
-import { AuthSession } from '../../domain/types';
-import { KycBadgeStatus } from './UserProfileCard';
+} from '../../../../../design-system/components/M3Primitives';
+import { apiRequest } from '../../../../../shared/api_client';
+import { AuthSession } from '../../../domain/types';
+import { KycBadgeStatus } from '../UserProfileCard';
 
 export interface KycStatusSnapshot {
   readonly status: KycBadgeStatus;

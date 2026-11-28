@@ -1,7 +1,7 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
-import { AuthApiClient, DefaultAuthApiClient } from '../../data/api';
-import { AuthSession } from '../../domain/types';
-import { apiRequest } from '../../../../shared/api_client';
+import { AuthApiClient, DefaultAuthApiClient } from '../../../data/api';
+import { AuthSession } from '../../../domain/types';
+import { apiRequest } from '../../../../../shared/api_client';
 
 export interface LoginFormProps {
   readonly apiClient?: AuthApiClient;
