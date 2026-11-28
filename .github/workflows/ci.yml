@@ -77,6 +77,9 @@ jobs:
         with:
           node-version: '25.x'
 
+      - name: Quality Gate 0 - ESLint Architectural Guardrails
+        run: npm run lint
+
       - name: Quality Gate 1 - TypeScript Typecheck & Build
         run: npm run build
 
