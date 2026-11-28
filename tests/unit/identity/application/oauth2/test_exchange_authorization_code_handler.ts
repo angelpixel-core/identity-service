@@ -1,4 +1,4 @@
-import { ExchangeAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/commands/exchange_authorization_code/handler';
+import { ExchangeAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/exchange_authorization_code/handler';
 import { InMemoryClientApplicationRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
 import { InMemoryAuthorizationCodeRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
 import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';

@@ -1,4 +1,4 @@
-import { RevokeSessionCommandHandler } from '../../../../../src/contexts/identity/application/commands/revoke_session/handler';
+import { RevokeSessionCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
 import { InMemoryRefreshSessionRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
 import { RefreshSession } from '../../../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
 

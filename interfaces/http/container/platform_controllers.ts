@@ -8,10 +8,10 @@ import { ListClientTenantBindingsQueryHandler } from '../../../src/contexts/iden
 import { CreateClientTenantBindingCommandHandler } from '../../../src/contexts/identity/application/slices/clients/commands/create_client_tenant_binding/handler';
 import { UpdateClientTenantBindingCommandHandler } from '../../../src/contexts/identity/application/slices/clients/commands/update_client_tenant_binding/handler';
 import { RevokeClientTenantBindingCommandHandler } from '../../../src/contexts/identity/application/slices/clients/commands/revoke_client_tenant_binding/handler';
-import { IssueAuthorizationCodeCommandHandler } from '../../../src/contexts/identity/application/commands/issue_authorization_code/handler';
-import { ExchangeAuthorizationCodeCommandHandler } from '../../../src/contexts/identity/application/commands/exchange_authorization_code/handler';
-import { RotateRefreshTokenCommandHandler } from '../../../src/contexts/identity/application/commands/rotate_refresh_token/handler';
-import { RevokeSessionCommandHandler } from '../../../src/contexts/identity/application/commands/revoke_session/handler';
+import { IssueAuthorizationCodeCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/issue_authorization_code/handler';
+import { ExchangeAuthorizationCodeCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/exchange_authorization_code/handler';
+import { RotateRefreshTokenCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/rotate_refresh_token/handler';
+import { RevokeSessionCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
 import { GetOpenIdConfigurationQueryHandler } from '../../../src/contexts/identity/application/queries/get_openid_configuration/handler';
 import { GetJwksQueryHandler } from '../../../src/contexts/identity/application/queries/get_jwks/handler';
 import { GetSecretsStatusQueryHandler } from '../../../src/contexts/identity/application/queries/get_secrets_status/handler';

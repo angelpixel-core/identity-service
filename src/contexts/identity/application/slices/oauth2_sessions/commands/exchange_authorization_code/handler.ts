@@ -1,13 +1,13 @@
-import { ClientApplicationRepositoryPort } from '../../../domain/ports/repositories/client_application_repository_port';
-import { AuthorizationCodeRepositoryPort } from '../../../domain/ports/repositories/authorization_code_repository_port';
-import { HashProviderPort } from '../../ports/security/hash_provider_port';
-import { AsymmetricKeyProviderPort } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
-import { ClientId } from '../../../domain/value_objects/client_id/value';
-import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
+import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
+import { AuthorizationCodeRepositoryPort } from '../../../../../domain/ports/repositories/authorization_code_repository_port';
+import { HashProviderPort } from '../../../../ports/security/hash_provider_port';
+import { AsymmetricKeyProviderPort } from '../../../../../domain/ports/crypto/asymmetric_key_provider_port';
+import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
+import { ClientId } from '../../../../../domain/value_objects/client_id/value';
+import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
 import { ExchangeAuthorizationCodeCommand } from './command';
 import { ExchangeAuthorizationCodeResultDto } from './dto';
-import { MetricsPort } from '../../../../shared/domain/telemetry/metrics_port';
+import { MetricsPort } from '../../../../../../shared/domain/telemetry/metrics_port';
 
 /**
  * Caso de Uso (Command Slice): ExchangeAuthorizationCodeCommandHandler

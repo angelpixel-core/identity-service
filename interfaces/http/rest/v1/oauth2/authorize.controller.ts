@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { IssueAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/commands/issue_authorization_code/handler';
+import { IssueAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/issue_authorization_code/handler';
 import { ResolveClientTenantContextQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 

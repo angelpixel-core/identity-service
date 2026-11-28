@@ -1,6 +1,6 @@
 import { RevokeSessionCommand } from './command';
-import { RefreshSessionRepositoryPort } from '../../../domain/ports/repositories/refresh_session_repository_port';
-import { RefreshSession } from '../../../domain/entities/refresh_session/aggregate';
+import { RefreshSessionRepositoryPort } from '../../../../../domain/ports/repositories/refresh_session_repository_port';
+import { RefreshSession } from '../../../../../domain/entities/refresh_session/aggregate';
 
 /**
  * Caso de Uso: RevokeSessionCommandHandler

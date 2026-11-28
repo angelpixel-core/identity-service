@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthenticateClientM2MCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/authenticate_client_m2m/handler';
-import { ExchangeAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/commands/exchange_authorization_code/handler';
-import { RotateRefreshTokenCommandHandler } from '../../../../../src/contexts/identity/application/commands/rotate_refresh_token/handler';
+import { ExchangeAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/exchange_authorization_code/handler';
+import { RotateRefreshTokenCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/rotate_refresh_token/handler';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { OAuth2TokenRequestDTO, validateOAuth2TokenRequest } from './oauth2.schemas';
 
