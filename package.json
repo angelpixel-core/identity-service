@@ -7,6 +7,7 @@
     "identity": "./bin/identity"
   },
   "scripts": {
+    "lint": "eslint interfaces src tests sdks",
     "dev:api": "tsx watch interfaces/http/server.ts",
     "db:reset": "tsx scripts/dev/db-reset.ts",
     "dev:web": "vite",
@@ -59,6 +60,7 @@
   "devDependencies": {
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
+    "@eslint/js": "^10.0.1",
     "@storybook/react": "^10.6.6",
     "@storybook/react-vite": "^10.6.6",
     "@testing-library/jest-dom": "^7.0.1",
@@ -75,6 +77,7 @@
     "@types/swagger-ui-express": "^4.1.8",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "playwright": "^1.65.1",
@@ -83,6 +86,7 @@
     "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",
     "typescript": "5.8.3",
+    "typescript-eslint": "^8.74.0",
     "vite": "^8.3.6"
   }
 }
