@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { UserProfile } from '../domain/types';
+import {
+  DEFAULT_PROFILE_CACHE_TTL_MS,
+  getCachedUserProfile,
+  setCachedUserProfile,
+} from '../../data/profile_cache';
+import { UserProfile } from '../../domain/types';
 
 export interface UseUserProfileResult {
   profile: UserProfile | null;
@@ -8,9 +13,6 @@ export interface UseUserProfileResult {
   refetch: () => Promise<void>;
 }
 
-// Caché en memoria para clientes SPA (estrategia de lectura optimista y rápida)
-const clientProfileCache = new Map<string, { data: UserProfile; timestamp: number }>();
-
 /**
  * Custom Hook useUserProfile:
  * Orquesta la recuperación de perfil con soporte de caché del lado del cliente.
@@ -18,17 +20,11 @@ const clientProfileCache = new Map<string, { data: UserProfile; timestamp: numbe
 export function useUserProfile(
   fetchProfile: () => Promise<UserProfile>,
   cacheKey?: string,
-  cacheTtlMs: number = 300000
+  cacheTtlMs: number = DEFAULT_PROFILE_CACHE_TTL_MS
 ): UseUserProfileResult {
-  const [profile, setProfile] = useState<UserProfile | null>(() => {
-    if (cacheKey && clientProfileCache.has(cacheKey)) {
-      const cached = clientProfileCache.get(cacheKey)!;
-      if (Date.now() - cached.timestamp < cacheTtlMs) {
-        return cached.data;
-      }
-    }
-    return null;
-  });
+  const [profile, setProfile] = useState<UserProfile | null>(() =>
+    getCachedUserProfile(cacheKey, cacheTtlMs)
+  );
 
   const [loading, setLoading] = useState<boolean>(!profile);
   const [error, setError] = useState<string | null>(null);
@@ -39,11 +35,10 @@ export function useUserProfile(
     try {
       const data = await fetchProfile();
       setProfile(data);
-      if (cacheKey) {
-        clientProfileCache.set(cacheKey, { data, timestamp: Date.now() });
-      }
-    } catch (err: any) {
-      setError(err?.message || 'Failed to load profile');
+      setCachedUserProfile(cacheKey, data);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to load profile';
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -51,7 +46,7 @@ export function useUserProfile(
 
   useEffect(() => {
     if (!profile) {
-      executeFetch();
+      void executeFetch();
     }
   }, [executeFetch, profile]);
 
@@ -62,4 +57,3 @@ export function useUserProfile(
     refetch: executeFetch,
   };
 }
-
