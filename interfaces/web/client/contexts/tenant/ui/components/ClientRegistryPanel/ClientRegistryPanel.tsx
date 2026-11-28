@@ -6,24 +6,19 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  ClientBindingPreview,
+  listClientBindingsPreview,
+  listTenantOAuthClients,
+  registerTenantOAuthClient,
+  rotateTenantOAuthClientSecret,
+  SafeOAuthClient,
+  updateTenantOAuthClientStatus,
+  validateClientOriginProbe,
+} from '../../../data/tenant_api';
 import { AuthSession } from '../../../../identity/domain/types';
 
-export interface SafeOAuthClient {
-  readonly id: string;
-  readonly tenantId?: string;
-  readonly clientId: string;
-  readonly clientName: string;
-  readonly clientType: string;
-  readonly clientProfile?: string;
-  readonly status?: 'active' | 'suspended';
-  readonly allowedOrigins: readonly string[];
-  readonly redirectUris: readonly string[];
-  readonly allowedGrantTypes: readonly string[];
-  readonly scopes: readonly string[];
-  readonly isActive: boolean;
-  readonly secretGraceExpiresAt?: string | null;
-}
+export type { SafeOAuthClient };
 
 interface OneTimeSecretNotice {
   readonly clientId: string;
@@ -34,6 +29,13 @@ interface OneTimeSecretNotice {
 
 export interface ClientRegistryPanelProps {
   session: AuthSession;
+}
+
+function splitTrimmedList(raw: string, separator: string | RegExp): string[] {
+  return raw
+    .split(separator)
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 /**
@@ -55,7 +57,7 @@ export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
   const [creating, setCreating] = useState(false);
 
   const [bindingsByClient, setBindingsByClient] = useState<
-    Record<string, readonly { id: string; tenantId: string; customDomain: string | null; isActive: boolean }[]>
+    Record<string, readonly ClientBindingPreview[]>
   >({});
 
   const [validateClientId, setValidateClientId] = useState('portal-web');
@@ -68,18 +70,7 @@ export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
     setLoading(true);
     setListError(null);
     try {
-      const res = await apiRequest<{ clients?: SafeOAuthClient[]; error?: string }>(
-        '/api/v1/oauth2/clients',
-        {
-          token: session.token,
-          tenantId: session.tenantId,
-        }
-      );
-      if (!res.ok) {
-        setListError(res.data?.error ?? 'No se pudieron cargar los clientes OAuth2');
-        return;
-      }
-      setClients(Array.isArray(res.data?.clients) ? res.data.clients : []);
+      setClients(await listTenantOAuthClients(session));
     } catch (err) {
       setListError(err instanceof Error ? err.message : 'Error de red cargando clientes');
     } finally {
@@ -101,50 +92,24 @@ export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
     setSecretNotice(null);
     setCopiedSecret(false);
     try {
-      const origins = newOrigins
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const redirects = newRedirectUris
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const scopes = newScopes
-        .split(/\s+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const res = await apiRequest<{
-        clientId?: string;
-        clientSecret?: string;
-        secretGraceExpiresAt?: string | null;
-        message?: string;
-        error?: string;
-      }>('/api/v1/clients', {
-        method: 'POST',
-        token: session.token,
-        tenantId: session.tenantId,
-        body: {
-          clientName: newName.trim(),
-          clientProfile: newProfile,
-          allowedOrigins: origins,
-          redirectUris: redirects,
-          scopes,
-        },
+      const created = await registerTenantOAuthClient(session, {
+        clientName: newName.trim(),
+        clientProfile: newProfile,
+        allowedOrigins: splitTrimmedList(newOrigins, ','),
+        redirectUris: splitTrimmedList(newRedirectUris, ','),
+        scopes: splitTrimmedList(newScopes, /\s+/),
       });
-      if (!res.ok) {
-        setListError(res.data?.message ?? res.data?.error ?? 'No se pudo registrar el cliente');
-        return;
-      }
-      if (res.data?.clientSecret && res.data?.clientId) {
+      if (created.clientSecret && created.clientId) {
         setSecretNotice({
-          clientId: res.data.clientId,
-          clientSecret: res.data.clientSecret,
+          clientId: created.clientId,
+          clientSecret: created.clientSecret,
           actionLabel: 'Cliente confidencial registrado (copia única)',
         });
       }
       setNewName('');
       await loadClients();
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : 'No se pudo registrar el cliente');
     } finally {
       setCreating(false);
     }
@@ -155,20 +120,10 @@ export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
     setListError(null);
     try {
       const nextStatus = client.isActive ? 'suspended' : 'active';
-      const res = await apiRequest<{ message?: string; error?: string }>(
-        `/api/v1/clients/${encodeURIComponent(client.clientId)}`,
-        {
-          method: 'PATCH',
-          token: session.token,
-          tenantId: session.tenantId,
-          body: { status: nextStatus },
-        }
-      );
-      if (!res.ok) {
-        setListError(res.data?.message ?? res.data?.error ?? 'No se pudo actualizar el estado');
-        return;
-      }
+      await updateTenantOAuthClientStatus(session, client.clientId, nextStatus);
       await loadClients();
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : 'No se pudo actualizar el estado');
     } finally {
       setActionBusyId(null);
     }
@@ -179,31 +134,18 @@ export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
     setListError(null);
     setCopiedSecret(false);
     try {
-      const res = await apiRequest<{
-        clientId?: string;
-        clientSecret?: string;
-        secretGraceExpiresAt?: string | null;
-        message?: string;
-        error?: string;
-      }>(`/api/v1/clients/${encodeURIComponent(client.clientId)}/rotate-secret`, {
-        method: 'POST',
-        token: session.token,
-        tenantId: session.tenantId,
-        body: { gracePeriodSeconds: 300 },
-      });
-      if (!res.ok) {
-        setListError(res.data?.message ?? res.data?.error ?? 'No se pudo rotar el secreto');
-        return;
-      }
-      if (res.data?.clientSecret) {
+      const rotated = await rotateTenantOAuthClientSecret(session, client.clientId, 300);
+      if (rotated.clientSecret) {
         setSecretNotice({
-          clientId: res.data.clientId ?? client.clientId,
-          clientSecret: res.data.clientSecret,
-          secretGraceExpiresAt: res.data.secretGraceExpiresAt,
+          clientId: rotated.clientId ?? client.clientId,
+          clientSecret: rotated.clientSecret,
+          secretGraceExpiresAt: rotated.secretGraceExpiresAt,
           actionLabel: 'Secreto rotado con ventana de gracia dual (300s)',
         });
       }
       await loadClients();
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : 'No se pudo rotar el secreto');
     } finally {
       setActionBusyId(null);
     }
@@ -218,29 +160,21 @@ export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
   };
 
   const handleInspectBindings = async (clientId: string) => {
-    const res = await apiRequest<{
-      bindings?: readonly { id: string; tenantId: string; customDomain: string | null; isActive: boolean }[];
-    }>(`/api/v1/clients/${encodeURIComponent(clientId)}/bindings`, {
-      token: session.token,
-      tenantId: session.tenantId,
-    });
-    if (res.ok) {
-      setBindingsByClient((prev) => ({
-        ...prev,
-        [clientId]: Array.isArray(res.data?.bindings) ? res.data.bindings : [],
-      }));
+    const bindings = await listClientBindingsPreview(session, clientId);
+    if (bindings) {
+      setBindingsByClient((prev) => ({ ...prev, [clientId]: bindings }));
     }
   };
 
   const handleValidateOrigin = async () => {
     setValidating(true);
     try {
-      const res = await apiRequest('/api/v1/oauth2/clients/validate', {
-        method: 'POST',
-        body: { clientId: validateClientId, origin: validateOrigin },
+      const probe = await validateClientOriginProbe({
+        clientId: validateClientId,
+        origin: validateOrigin,
       });
-      setValidationTrace(res.trace.traceparent);
-      setValidationResult({ status: res.status, ...((res.data as object) || {}) });
+      setValidationTrace(probe.traceparent);
+      setValidationResult(probe.payload);
     } finally {
       setValidating(false);
     }

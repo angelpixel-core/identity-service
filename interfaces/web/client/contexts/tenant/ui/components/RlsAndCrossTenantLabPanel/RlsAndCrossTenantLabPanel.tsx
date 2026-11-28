@@ -5,7 +5,7 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import { probeTenantUserReadAccess } from '../../../data/tenant_api';
 import { AuthSession } from '../../../../identity/domain/types';
 
 export interface RlsAndCrossTenantLabPanelProps {
@@ -25,13 +25,10 @@ export function RlsAndCrossTenantLabPanel({ session }: RlsAndCrossTenantLabPanel
   const runProbe = async (tenantHeader: string) => {
     setBusy(true);
     try {
-      const res = await apiRequest(`/api/v1/users/${encodeURIComponent(session.userId)}`, {
-        token: session.token,
-        tenantId: tenantHeader,
-      });
-      setStatusCode(res.status);
-      setTraceparent(res.trace.traceparent);
-      setResult({ httpStatus: res.status, requestedTenant: tenantHeader, body: res.data });
+      const probe = await probeTenantUserReadAccess(session, tenantHeader);
+      setStatusCode(probe.status);
+      setTraceparent(probe.traceparent);
+      setResult(probe.payload);
     } finally {
       setBusy(false);
     }

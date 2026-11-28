@@ -5,7 +5,7 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import { requestM2mClientCredentialsToken } from '../../../data/tenant_api';
 
 /**
  * M2M Client Credentials Playground (US-04).
@@ -23,22 +23,11 @@ export function M2mPlaygroundPanel() {
     setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<{ error?: string; error_description?: string }>(
-        '/api/v1/oauth2/token',
-        {
-          method: 'POST',
-          body: {
-            grant_type: 'client_credentials',
-            client_id: clientId,
-            client_secret: clientSecret,
-            scope,
-          },
-        }
-      );
-      setTraceparent(res.trace.traceparent);
+      const res = await requestM2mClientCredentialsToken({ clientId, clientSecret, scope });
+      setTraceparent(res.traceparent);
       setResult(res.data);
       if (!res.ok) {
-        setError(res.data?.error_description ?? res.data?.error ?? 'Error emitiendo token M2M');
+        setError(res.error);
       }
     } finally {
       setBusy(false);

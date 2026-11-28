@@ -6,29 +6,17 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  AuthConfigInspectionResult,
+  fetchTenantPolicy,
+  inspectPublicAuthConfig,
+  KycMinLevel,
+  saveTenantPolicy,
+  TenantPolicyDTO,
+} from '../../../data/tenant_api';
 import { AuthSession } from '../../../../identity/domain/types';
 
-export type KycMinLevel = 'basic' | 'biometric_liveness';
-
-export interface TenantPolicyDTO {
-  readonly tenantId: string;
-  readonly requiredAttributes: {
-    readonly phone: boolean;
-  };
-  readonly kycPolicy: {
-    readonly required: boolean;
-    readonly minLevel: KycMinLevel;
-  };
-  readonly allowedAuthMethods: {
-    readonly password: boolean;
-    readonly passkeys: boolean;
-    readonly federatedOidc: boolean;
-  };
-  readonly updatedAt: string;
-  readonly updatedBy: string;
-  readonly isDefault: boolean;
-}
+export type { KycMinLevel, TenantPolicyDTO };
 
 export interface TenantPolicyEditorProps {
   readonly tenantId: string;
@@ -76,18 +64,7 @@ export function TenantPolicyEditor({
     setError(null);
     setSuccessMessage(null);
     try {
-      const res = await apiRequest<TenantPolicyDTO & { message?: string; error?: string }>(
-        `/api/v1/tenants/${encodeURIComponent(normalized)}/policy`,
-        {
-          token: session.token,
-          tenantId: session.tenantId,
-        }
-      );
-      if (!res.ok) {
-        setError(res.data?.message ?? res.data?.error ?? 'No se pudo cargar la política');
-        return;
-      }
-      applyPolicyToForm(res.data);
+      applyPolicyToForm(await fetchTenantPolicy(session, normalized));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de red cargando la política');
     } finally {
@@ -113,29 +90,17 @@ export function TenantPolicyEditor({
     setError(null);
     setSuccessMessage(null);
     try {
-      const res = await apiRequest<TenantPolicyDTO & { message?: string; error?: string }>(
-        `/api/v1/tenants/${encodeURIComponent(normalized)}/policy`,
-        {
-          method: 'PUT',
-          token: session.token,
-          tenantId: session.tenantId,
-          body: {
-            requiredAttributes: { phone: phoneRequired },
-            kycPolicy: { required: kycRequired, minLevel: kycMinLevel },
-            allowedAuthMethods: {
-              password: allowPassword,
-              passkeys: allowPasskeys,
-              federatedOidc: allowFederatedOidc,
-            },
-          },
-        }
-      );
-      if (!res.ok) {
-        setError(res.data?.message ?? res.data?.error ?? 'No se pudo guardar la política');
-        return;
-      }
-      applyPolicyToForm(res.data);
-      setSuccessMessage(`Política actualizada para el tenant "${res.data.tenantId}".`);
+      const updated = await saveTenantPolicy(session, normalized, {
+        requiredAttributes: { phone: phoneRequired },
+        kycPolicy: { required: kycRequired, minLevel: kycMinLevel },
+        allowedAuthMethods: {
+          password: allowPassword,
+          passkeys: allowPasskeys,
+          federatedOidc: allowFederatedOidc,
+        },
+      });
+      applyPolicyToForm(updated);
+      setSuccessMessage(`Política actualizada para el tenant "${updated.tenantId}".`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de red guardando la política');
     } finally {
@@ -312,37 +277,20 @@ export function TenantPolicyPanel({ session }: TenantPolicyPanelProps) {
   const [inspectClientId, setInspectClientId] = useState('portal-web');
   const [inspecting, setInspecting] = useState(false);
   const [inspectError, setInspectError] = useState<string | null>(null);
-  const [inspectResult, setInspectResult] = useState<{
-    status: number;
-    etag: string | null;
-    cacheControl: string | null;
-    payload: Record<string, unknown>;
-  } | null>(null);
+  const [inspectResult, setInspectResult] = useState<AuthConfigInspectionResult | null>(null);
 
   const handleInspectAuthConfig = async () => {
     setInspecting(true);
     setInspectError(null);
     try {
-      const qs = new URLSearchParams({
-        client_id: inspectClientId.trim() || 'portal-web',
-        tenant_id: session.tenantId,
-      });
-      const response = await fetch(`/api/v1/auth/config?${qs.toString()}`);
-      const payload = (await response.json()) as Record<string, unknown>;
-      if (!response.ok) {
-        setInspectResult(null);
-        setInspectError(
-          String(payload.error_description || payload.message || payload.error || `HTTP ${response.status}`)
-        );
-      } else {
-        setInspectResult({
-          status: response.status,
-          etag: response.headers.get('etag'),
-          cacheControl: response.headers.get('cache-control'),
-          payload,
-        });
-      }
+      setInspectResult(
+        await inspectPublicAuthConfig({
+          clientId: inspectClientId,
+          tenantId: session.tenantId,
+        })
+      );
     } catch (err) {
+      setInspectResult(null);
       setInspectError(err instanceof Error ? err.message : 'Error consultando /api/v1/auth/config');
     } finally {
       setInspecting(false);

@@ -5,21 +5,15 @@ import {
   M3Chip,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { apiRequest } from '../../../../../shared/api_client';
+import {
+  deleteTenantFederatedProvider,
+  listTenantFederatedProviders,
+  registerTenantFederatedProvider,
+  SafeTenantFederatedProviderItem,
+} from '../../../data/tenant_api';
 import { AuthSession } from '../../../../identity/domain/types';
 
-export interface SafeTenantFederatedProviderItem {
-  readonly id: string;
-  readonly tenantId: string;
-  readonly providerKey: string;
-  readonly displayName: string;
-  readonly protocol: 'oidc' | 'oauth2';
-  readonly issuerUrl: string;
-  readonly clientId: string;
-  readonly hasClientSecret: boolean;
-  readonly scopes: readonly string[];
-  readonly enabled: boolean;
-}
+export type { SafeTenantFederatedProviderItem };
 
 export interface TenantFederatedProvidersPanelProps {
   readonly session: AuthSession;
@@ -63,20 +57,13 @@ export function TenantFederatedProvidersPanel({
     const normalized = tenantToLoad.trim() || session.tenantId;
     setLoading(true);
     setError(null);
-    const res = await apiRequest<{
-      providers?: readonly SafeTenantFederatedProviderItem[];
-      message?: string;
-      error?: string;
-    }>(`/api/v1/tenants/${encodeURIComponent(normalized)}/federation/providers`, {
-      token: session.token,
-      tenantId: session.tenantId,
-    });
-    setLoading(false);
-    if (!res.ok) {
-      setError(res.data?.message || res.data?.error || `HTTP ${res.status}`);
-      return;
+    try {
+      setProviders(await listTenantFederatedProviders(session, normalized));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error cargando proveedores federados');
+    } finally {
+      setLoading(false);
     }
-    setProviders(Array.isArray(res.data?.providers) ? res.data.providers : []);
   };
 
   useEffect(() => {
@@ -93,13 +80,8 @@ export function TenantFederatedProvidersPanel({
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const res = await apiRequest<
-      SafeTenantFederatedProviderItem & { message?: string; error?: string }
-    >(`/api/v1/tenants/${encodeURIComponent(normalized)}/federation/providers`, {
-      method: 'POST',
-      token: session.token,
-      tenantId: session.tenantId,
-      body: {
+    try {
+      const created = await registerTenantFederatedProvider(session, normalized, {
         providerKey: providerKey.trim(),
         displayName: displayName.trim(),
         protocol,
@@ -107,36 +89,28 @@ export function TenantFederatedProvidersPanel({
         clientId: clientId.trim(),
         clientSecret: clientSecret.trim() || undefined,
         scopes,
-      },
-    });
-    setSubmitting(false);
-    if (!res.ok) {
-      setError(res.data?.message || res.data?.error || `HTTP ${res.status}`);
-      return;
+      });
+      setClientSecret('');
+      setSuccessMsg(`Proveedor "${created.providerKey}" guardado con secreto cifrado AES-256-GCM.`);
+      await loadProviders(normalized);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error guardando proveedor federado');
+    } finally {
+      setSubmitting(false);
     }
-    setClientSecret('');
-    setSuccessMsg(`Proveedor "${res.data.providerKey}" guardado con secreto cifrado AES-256-GCM.`);
-    await loadProviders(normalized);
   };
 
   const handleRemove = async (key: string) => {
     setError(null);
     setSuccessMsg(null);
     const normalized = targetTenantId.trim() || session.tenantId;
-    const res = await apiRequest<{ message?: string; error?: string }>(
-      `/api/v1/tenants/${encodeURIComponent(normalized)}/federation/providers/${encodeURIComponent(key)}`,
-      {
-        method: 'DELETE',
-        token: session.token,
-        tenantId: session.tenantId,
-      }
-    );
-    if (!res.ok) {
-      setError(res.data?.message || res.data?.error || `HTTP ${res.status}`);
-      return;
+    try {
+      await deleteTenantFederatedProvider(session, normalized, key);
+      setSuccessMsg(`Proveedor "${key}" eliminado de ${normalized}.`);
+      await loadProviders(normalized);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error eliminando proveedor federado');
     }
-    setSuccessMsg(`Proveedor "${key}" eliminado de ${normalized}.`);
-    await loadProviders(normalized);
   };
 
   return (
