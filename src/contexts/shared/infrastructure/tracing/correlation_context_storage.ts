@@ -1,5 +1,9 @@
 import { AsyncLocalStorage } from 'async_hooks';
 import { TraceContext } from '../../domain/tracing/trace_context';
+import {
+  ActiveTraceContextSnapshot,
+  TraceContextReaderPort,
+} from '../../domain/tracing/trace_context_reader_port';
 
 /**
  * Infrastructure adapter encapsulating Node.js AsyncLocalStorage for distributed tracing.
@@ -62,4 +66,28 @@ export class CorrelationContextStorage {
   public static getSpanId(): string | undefined {
     return this.current()?.spanId;
   }
+
+  /**
+   * Exposes a pure domain TraceContextReaderPort backed by AsyncLocalStorage.
+   */
+  public static asReader(): TraceContextReaderPort {
+    return {
+      current: (): ActiveTraceContextSnapshot | undefined => {
+        const active = CorrelationContextStorage.current();
+        if (!active) {
+          return undefined;
+        }
+        return Object.freeze({
+          requestId: active.requestId,
+          correlationId: active.correlationId,
+          traceId: active.traceId,
+          spanId: active.spanId,
+          traceparent: active.toTraceparent(),
+        });
+      },
+    };
+  }
 }
+
+export const correlationTraceContextReader: TraceContextReaderPort =
+  CorrelationContextStorage.asReader();

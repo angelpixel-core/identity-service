@@ -1,5 +1,8 @@
 import { TraceContext } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
-import { CorrelationContextStorage } from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
+import {
+  CorrelationContextStorage,
+  correlationTraceContextReader,
+} from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
 
 describe('Infrastructure: CorrelationContextStorage (AsyncLocalStorage)', () => {
   const sampleTraceId = '4bf92f3577b34da6a3ce929d0e0e4736';
@@ -99,6 +102,37 @@ describe('Infrastructure: CorrelationContextStorage (AsyncLocalStorage)', () => 
       for (const result of results) {
         expect(result.actualRequestId).toBe(result.expectedRequestId);
       }
+    });
+  });
+
+  describe('TraceContextReaderPort adapter (correlationTraceContextReader)', () => {
+    it('debe retornar undefined fuera de un scope activo', () => {
+      expect(correlationTraceContextReader.current()).toBeUndefined();
+      expect(CorrelationContextStorage.asReader().current()).toBeUndefined();
+    });
+
+    it('debe retornar un snapshot inmutable con los metadatos de traza dentro de run()', () => {
+      const context = TraceContext.create({
+        traceId: sampleTraceId,
+        spanId: sampleSpanId,
+        requestId: 'req-reader-1',
+        correlationId: 'corr-reader-1',
+      });
+
+      CorrelationContextStorage.run(context, () => {
+        const snapshot = correlationTraceContextReader.current();
+        expect(snapshot).toEqual({
+          requestId: 'req-reader-1',
+          correlationId: 'corr-reader-1',
+          traceId: sampleTraceId,
+          spanId: sampleSpanId,
+          traceparent: context.toTraceparent(),
+        });
+        expect(Object.isFrozen(snapshot)).toBe(true);
+        expect(CorrelationContextStorage.asReader().current()).toEqual(snapshot);
+      });
+
+      expect(correlationTraceContextReader.current()).toBeUndefined();
     });
   });
 });
