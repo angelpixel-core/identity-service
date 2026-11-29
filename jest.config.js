@@ -25,7 +25,7 @@ module.exports = {
     '^@identity/domain/(.*)$': '<rootDir>/src/contexts/identity/domain/$1',
     '^@identity/application/(.*)$': '<rootDir>/src/contexts/identity/application/$1',
     '^@identity/infrastructure/(.*)$': '<rootDir>/src/contexts/identity/infrastructure/$1',
-    '^@shared/(.*)$': '<rootDir>/src/shared/$1',
+    '^@shared/(.*)$': '<rootDir>/src/contexts/shared/$1',
   },
   verbose: true,
   clearMocks: true,

@@ -142,7 +142,8 @@
 │   │   └── ARTICLE-19-infrastructure-health-readiness-probes.md
 │   ├── refactors
 │   │   ├── ROADMAP.md
-│   │   └── ROADMAP_V2.md
+│   │   ├── ROADMAP_V2.md
+│   │   └── ROADMAP_V3.md
 │   ├── rules
 │   │   ├── ARCHITECTURE_RULES.md
 │   │   ├── DEVELOPMENT_WORKFLOW.md
@@ -1304,4 +1305,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-386 directories, 919 files
+386 directories, 920 files

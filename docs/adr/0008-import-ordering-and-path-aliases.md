@@ -26,7 +26,7 @@ Se configuran alias basados en Bounded Contexts y capas arquitectónicas:
 - `@identity/domain/*` $\to$ `src/contexts/identity/domain/*` (Núcleo puro de dominio: Agregados, Value Objects, Excepciones, Eventos).
 - `@identity/application/*` $\to$ `src/contexts/identity/application/*` (Puertos abstractos, Commands, Queries, Handlers).
 - `@identity/infrastructure/*` $\to$ `src/contexts/identity/infrastructure/*` (Adaptadores técnicos: DB, Logging, Criptografía, Repositorios).
-- `@shared/*` $\to$ `src/shared/*` (Kernel compartido e infraestructura transversal).
+- `@shared/*` $\to$ `src/contexts/shared/*` (Kernel compartido e infraestructura transversal).
 
 ### 2. Convención Canónica de Ordenación de Imports (Outside-In / Hexagonal)
 Todo archivo en el repositorio debe agrupar y ordenar sus imports en 5 bloques secuenciales separados por una línea en blanco:

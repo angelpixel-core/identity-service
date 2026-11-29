@@ -13,7 +13,7 @@
       "@identity/domain/*": ["src/contexts/identity/domain/*"],
       "@identity/application/*": ["src/contexts/identity/application/*"],
       "@identity/infrastructure/*": ["src/contexts/identity/infrastructure/*"],
-      "@shared/*": ["src/shared/*"]
+      "@shared/*": ["src/contexts/shared/*"]
     },
     "strict": true,
     "noImplicitAny": true,
