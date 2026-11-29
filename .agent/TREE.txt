@@ -636,155 +636,222 @@
 │   └── contexts
 │       ├── identity
 │       │   ├── application
-│       │   │   ├── commands
-│       │   │   │   ├── authenticate_client_m2m
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── begin_passkey_authentication
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── begin_passkey_registration
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── create_client_tenant_binding
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── delete_user
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── exchange_authorization_code
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   ├── dto.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── issue_authorization_code
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   ├── dto.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── link_or_provision_federated_user
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   ├── dto.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── login_user
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── process_federated_callback
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   ├── dto.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── process_kyc_webhook
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── register_client
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── register_tenant_federated_provider
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── register_user
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── remove_tenant_federated_provider
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── revoke_client_tenant_binding
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── revoke_passkey
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── revoke_session
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── rotate_client_secret
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── rotate_db_credentials
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── rotate_refresh_token
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   ├── dto.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── rotate_signing_key
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── start_kyc_verification
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── update_client
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── update_client_tenant_binding
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── update_user_profile
-│       │   │   │   │   ├── command.ts
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── upsert_tenant_policy
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── verify_passkey_authentication
-│       │   │   │   │   └── handler.ts
-│       │   │   │   └── verify_passkey_registration
-│       │   │   │       └── handler.ts
-│       │   │   ├── dtos
-│       │   │   │   ├── client_tenant_binding
-│       │   │   │   │   └── dto.ts
-│       │   │   │   ├── client_validation
-│       │   │   │   │   └── dto.ts
-│       │   │   │   ├── kyc
-│       │   │   │   │   └── dto.ts
-│       │   │   │   ├── oauth2_token
-│       │   │   │   │   └── dto.ts
-│       │   │   │   ├── passkey
-│       │   │   │   │   └── dto.ts
-│       │   │   │   ├── register_user
-│       │   │   │   │   └── dto.ts
-│       │   │   │   └── user_profile
-│       │   │   │       └── dto.ts
 │       │   │   ├── ports
 │       │   │   │   ├── cache
-│       │   │   │   │   └── cache_provider.ts
+│       │   │   │   │   └── cache_provider_port.ts
 │       │   │   │   ├── database
-│       │   │   │   │   └── tenant_transaction_runner.ts
+│       │   │   │   │   └── tenant_transaction_runner_port.ts
 │       │   │   │   ├── federation
 │       │   │   │   │   └── tenant_federated_providers_port.ts
 │       │   │   │   ├── kyc
 │       │   │   │   │   └── kyc_verification_port.ts
 │       │   │   │   └── security
-│       │   │   │       ├── audit_logger.ts
-│       │   │   │       ├── hash_provider.ts
-│       │   │   │       ├── token_provider.ts
+│       │   │   │       ├── audit_logger_port.ts
+│       │   │   │       ├── hash_provider_port.ts
+│       │   │   │       ├── token_provider_port.ts
 │       │   │   │       └── webauthn_verifier_port.ts
-│       │   │   ├── queries
-│       │   │   │   ├── generate_federated_login_url
-│       │   │   │   │   ├── handler.ts
-│       │   │   │   │   └── query.ts
-│       │   │   │   ├── get_jwks
-│       │   │   │   │   ├── handler.ts
-│       │   │   │   │   └── query.ts
-│       │   │   │   ├── get_kyc_status
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── get_openid_configuration
-│       │   │   │   │   ├── handler.ts
-│       │   │   │   │   └── query.ts
-│       │   │   │   ├── get_platform_posture
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── get_public_auth_config
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── get_secrets_status
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── get_tenant_policy
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── get_user_profile
-│       │   │   │   │   ├── handler.ts
-│       │   │   │   │   └── query.ts
-│       │   │   │   ├── list_client_tenant_bindings
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── list_clients
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── list_passkeys
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── list_security_audit_events
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── list_tenant_federated_providers
-│       │   │   │   │   └── handler.ts
-│       │   │   │   ├── resolve_client_tenant_context
-│       │   │   │   │   └── handler.ts
-│       │   │   │   └── validate_client_origin
-│       │   │   │       ├── handler.ts
-│       │   │   │       └── query.ts
-│       │   │   ├── security
+│       │   │   ├── services
 │       │   │   │   └── audit_event_builder.ts
-│       │   │   └── services
-│       │   │       ├── kyc_claims_resolver.ts
-│       │   │       └── tenant_federated_provider_resolver.ts
+│       │   │   └── slices
+│       │   │       ├── auth_users
+│       │   │       │   ├── commands
+│       │   │       │   │   ├── delete_user
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── login_user
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── register_user
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   └── update_user_profile
+│       │   │       │   │       ├── command.ts
+│       │   │       │   │       └── handler.ts
+│       │   │       │   ├── dtos
+│       │   │       │   │   ├── register_user
+│       │   │       │   │   │   └── dto.ts
+│       │   │       │   │   └── user_profile
+│       │   │       │   │       └── dto.ts
+│       │   │       │   └── queries
+│       │   │       │       ├── get_public_auth_config
+│       │   │       │       │   ├── dto.ts
+│       │   │       │       │   ├── handler.ts
+│       │   │       │       │   └── query.ts
+│       │   │       │       └── get_user_profile
+│       │   │       │           ├── handler.ts
+│       │   │       │           └── query.ts
+│       │   │       ├── clients
+│       │   │       │   ├── commands
+│       │   │       │   │   ├── authenticate_client_m2m
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── create_client_tenant_binding
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── register_client
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── revoke_client_tenant_binding
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── rotate_client_secret
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── update_client
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   └── update_client_tenant_binding
+│       │   │       │   │       ├── command.ts
+│       │   │       │   │       └── handler.ts
+│       │   │       │   ├── dtos
+│       │   │       │   │   ├── client_tenant_binding
+│       │   │       │   │   │   └── dto.ts
+│       │   │       │   │   ├── client_validation
+│       │   │       │   │   │   └── dto.ts
+│       │   │       │   │   └── oauth2_token
+│       │   │       │   │       └── dto.ts
+│       │   │       │   └── queries
+│       │   │       │       ├── list_client_tenant_bindings
+│       │   │       │       │   ├── handler.ts
+│       │   │       │       │   └── query.ts
+│       │   │       │       ├── list_clients
+│       │   │       │       │   ├── handler.ts
+│       │   │       │       │   └── query.ts
+│       │   │       │       ├── resolve_client_tenant_context
+│       │   │       │       │   ├── dto.ts
+│       │   │       │       │   ├── handler.ts
+│       │   │       │       │   └── query.ts
+│       │   │       │       └── validate_client_origin
+│       │   │       │           ├── handler.ts
+│       │   │       │           └── query.ts
+│       │   │       ├── federation
+│       │   │       │   ├── commands
+│       │   │       │   │   ├── link_or_provision_federated_user
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── process_federated_callback
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── register_tenant_federated_provider
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   └── remove_tenant_federated_provider
+│       │   │       │   │       ├── command.ts
+│       │   │       │   │       ├── dto.ts
+│       │   │       │   │       └── handler.ts
+│       │   │       │   ├── queries
+│       │   │       │   │   ├── generate_federated_login_url
+│       │   │       │   │   │   ├── handler.ts
+│       │   │       │   │   │   └── query.ts
+│       │   │       │   │   └── list_tenant_federated_providers
+│       │   │       │   │       ├── handler.ts
+│       │   │       │   │       └── query.ts
+│       │   │       │   └── services
+│       │   │       │       └── tenant_federated_provider_resolver.ts
+│       │   │       ├── governance_security
+│       │   │       │   ├── commands
+│       │   │       │   │   ├── rotate_db_credentials
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   └── rotate_signing_key
+│       │   │       │   │       ├── command.ts
+│       │   │       │   │       ├── dto.ts
+│       │   │       │   │       └── handler.ts
+│       │   │       │   └── queries
+│       │   │       │       ├── get_platform_posture
+│       │   │       │       │   ├── dto.ts
+│       │   │       │       │   ├── handler.ts
+│       │   │       │       │   └── query.ts
+│       │   │       │       ├── get_secrets_status
+│       │   │       │       │   ├── dto.ts
+│       │   │       │       │   ├── handler.ts
+│       │   │       │       │   └── query.ts
+│       │   │       │       └── list_security_audit_events
+│       │   │       │           ├── dto.ts
+│       │   │       │           ├── handler.ts
+│       │   │       │           └── query.ts
+│       │   │       ├── kyc
+│       │   │       │   ├── commands
+│       │   │       │   │   ├── process_kyc_webhook
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   └── start_kyc_verification
+│       │   │       │   │       ├── command.ts
+│       │   │       │   │       ├── dto.ts
+│       │   │       │   │       └── handler.ts
+│       │   │       │   ├── dtos
+│       │   │       │   │   └── dto.ts
+│       │   │       │   ├── queries
+│       │   │       │   │   └── get_kyc_status
+│       │   │       │   │       ├── handler.ts
+│       │   │       │   │       └── query.ts
+│       │   │       │   └── services
+│       │   │       │       └── kyc_claims_resolver.ts
+│       │   │       ├── oauth2_sessions
+│       │   │       │   └── commands
+│       │   │       │       ├── exchange_authorization_code
+│       │   │       │       │   ├── command.ts
+│       │   │       │       │   ├── dto.ts
+│       │   │       │       │   └── handler.ts
+│       │   │       │       ├── issue_authorization_code
+│       │   │       │       │   ├── command.ts
+│       │   │       │       │   ├── dto.ts
+│       │   │       │       │   └── handler.ts
+│       │   │       │       ├── revoke_session
+│       │   │       │       │   ├── command.ts
+│       │   │       │       │   └── handler.ts
+│       │   │       │       └── rotate_refresh_token
+│       │   │       │           ├── command.ts
+│       │   │       │           ├── dto.ts
+│       │   │       │           └── handler.ts
+│       │   │       ├── oidc_discovery
+│       │   │       │   └── queries
+│       │   │       │       ├── get_jwks
+│       │   │       │       │   ├── handler.ts
+│       │   │       │       │   └── query.ts
+│       │   │       │       └── get_openid_configuration
+│       │   │       │           ├── handler.ts
+│       │   │       │           └── query.ts
+│       │   │       ├── passkeys
+│       │   │       │   ├── commands
+│       │   │       │   │   ├── begin_passkey_authentication
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── begin_passkey_registration
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── revoke_passkey
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   ├── verify_passkey_authentication
+│       │   │       │   │   │   ├── command.ts
+│       │   │       │   │   │   └── handler.ts
+│       │   │       │   │   └── verify_passkey_registration
+│       │   │       │   │       ├── command.ts
+│       │   │       │   │       └── handler.ts
+│       │   │       │   ├── dtos
+│       │   │       │   │   └── dto.ts
+│       │   │       │   └── queries
+│       │   │       │       └── list_passkeys
+│       │   │       │           ├── handler.ts
+│       │   │       │           └── query.ts
+│       │   │       └── tenants
+│       │   │           ├── commands
+│       │   │           │   └── upsert_tenant_policy
+│       │   │           │       ├── command.ts
+│       │   │           │       ├── dto.ts
+│       │   │           │       └── handler.ts
+│       │   │           └── queries
+│       │   │               └── get_tenant_policy
+│       │   │                   ├── dto.ts
+│       │   │                   ├── handler.ts
+│       │   │                   └── query.ts
 │       │   ├── domain
 │       │   │   ├── entities
 │       │   │   │   ├── authorization_code
@@ -817,7 +884,8 @@
 │       │   │   ├── ports
 │       │   │   │   ├── crypto
 │       │   │   │   │   └── asymmetric_key_provider_port.ts
-│       │   │   │   ├── external_identity_provider_port.ts
+│       │   │   │   ├── federation
+│       │   │   │   │   └── external_identity_provider_port.ts
 │       │   │   │   ├── repositories
 │       │   │   │   │   ├── authorization_code_repository_port.ts
 │       │   │   │   │   ├── client_application_repository_port.ts
@@ -930,21 +998,22 @@
 │           │   ├── health
 │           │   │   ├── dependency_probe.ts
 │           │   │   ├── health_check_port.ts
-│           │   │   ├── health_types.ts
-│           │   │   └── in_memory_health_adapter.ts
+│           │   │   └── health_types.ts
 │           │   ├── telemetry
-│           │   │   ├── in_memory_metrics_adapter.ts
 │           │   │   ├── metric_types.ts
 │           │   │   └── metrics_port.ts
 │           │   └── tracing
-│           │       └── trace_context.ts
+│           │       ├── trace_context.ts
+│           │       └── trace_context_reader_port.ts
 │           └── infrastructure
 │               ├── health
+│               │   ├── in_memory_health_adapter.ts
 │               │   └── probes
 │               │       ├── cache_probe.ts
 │               │       ├── keyvault_probe.ts
 │               │       └── postgres_probe.ts
 │               ├── telemetry
+│               │   ├── in_memory_metrics_adapter.ts
 │               │   ├── metrics_middleware.ts
 │               │   └── opentelemetry_metrics_adapter.ts
 │               └── tracing
@@ -1088,7 +1157,7 @@
 │       │   │   │   └── test_register_passkey_handlers.ts
 │       │   │   ├── ports
 │       │   │   │   └── test_ports_contracts.ts
-│       │   │   ├── security
+│       │   │   ├── services
 │       │   │   │   └── test_audit_event_builder.ts
 │       │   │   ├── session
 │       │   │   │   ├── test_revoke_session_handler.ts
@@ -1175,19 +1244,19 @@
 │       ├── shared
 │       │   ├── domain
 │       │   │   ├── health
-│       │   │   │   ├── test_health_types.ts
-│       │   │   │   └── test_in_memory_health_adapter.ts
+│       │   │   │   └── test_health_types.ts
 │       │   │   ├── telemetry
-│       │   │   │   ├── test_in_memory_metrics_adapter.ts
 │       │   │   │   └── test_metric_types.ts
 │       │   │   └── tracing
 │       │   │       └── test_trace_context.ts
 │       │   └── infrastructure
 │       │       ├── health
 │       │       │   ├── test_cache_probe.ts
+│       │       │   ├── test_in_memory_health_adapter.ts
 │       │       │   ├── test_keyvault_probe.ts
 │       │       │   └── test_postgres_probe.ts
 │       │       ├── telemetry
+│       │       │   ├── test_in_memory_metrics_adapter.ts
 │       │       │   ├── test_metrics_middleware.ts
 │       │       │   └── test_opentelemetry_metrics_adapter.ts
 │       │       └── tracing
@@ -1196,4 +1265,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-347 directories, 850 files
+374 directories, 892 files
