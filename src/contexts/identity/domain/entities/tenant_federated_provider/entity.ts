@@ -1,85 +1,23 @@
 import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import {
+  CreateTenantFederatedProviderProps,
+  FederatedProviderProtocol,
+  ReconstituteTenantFederatedProviderProps,
+  SafeTenantFederatedProviderDto,
+  TenantFederatedProviderPatch,
+  normalizeOptionalUrl,
+  normalizeProviderKey,
+  validateProviderUrl,
+} from './types';
 
-export type FederatedProviderProtocol = 'oidc' | 'oauth2';
-
-export interface CreateTenantFederatedProviderProps {
-  readonly id: string;
-  readonly tenantId: TenantId;
-  readonly providerKey: string;
-  readonly displayName: string;
-  readonly protocol: FederatedProviderProtocol;
-  readonly issuerUrl: string;
-  readonly authorizationEndpoint?: string | null;
-  readonly tokenEndpoint?: string | null;
-  readonly jwksUri?: string | null;
-  readonly clientId: string;
-  readonly encryptedClientSecret: string;
-  readonly scopes?: readonly string[];
-  readonly enabled?: boolean;
-}
-
-export interface ReconstituteTenantFederatedProviderProps
-  extends CreateTenantFederatedProviderProps {
-  readonly createdAt: Date;
-  readonly updatedAt: Date;
-}
-
-export interface SafeTenantFederatedProviderDto {
-  readonly id: string;
-  readonly tenantId: string;
-  readonly providerKey: string;
-  readonly displayName: string;
-  readonly protocol: FederatedProviderProtocol;
-  readonly issuerUrl: string;
-  readonly authorizationEndpoint: string | null;
-  readonly tokenEndpoint: string | null;
-  readonly jwksUri: string | null;
-  readonly clientId: string;
-  readonly hasClientSecret: true;
-  readonly scopes: readonly string[];
-  readonly enabled: boolean;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
-
-const PROVIDER_KEY_REGEX = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
-
-export function normalizeProviderKey(raw: string): string {
-  const normalized = raw.trim().toLowerCase();
-  if (!PROVIDER_KEY_REGEX.test(normalized)) {
-    throw new DomainValidationError(
-      `Invalid providerKey "${raw}": must be 3-64 lowercase alphanumeric/hyphen characters`
-    );
-  }
-  return normalized;
-}
-
-export function validateProviderUrl(raw: string, fieldName: string): string {
-  const trimmed = raw.trim();
-  let parsed: URL;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
-    throw new DomainValidationError(`Invalid ${fieldName} "${raw}": must be a valid URL`);
-  }
-  const isLocalHttp =
-    parsed.protocol === 'http:' &&
-    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
-  if (parsed.protocol !== 'https:' && !isLocalHttp) {
-    throw new DomainValidationError(
-      `Invalid ${fieldName} "${raw}": must use https:// (or http://localhost in dev/test)`
-    );
-  }
-  return trimmed;
-}
-
-function normalizeOptionalUrl(raw: string | null | undefined, fieldName: string): string | null {
-  if (raw === undefined || raw === null) return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  return validateProviderUrl(trimmed, fieldName);
-}
+export type {
+  CreateTenantFederatedProviderProps,
+  FederatedProviderProtocol,
+  ReconstituteTenantFederatedProviderProps,
+  SafeTenantFederatedProviderDto,
+};
+export { normalizeProviderKey, validateProviderUrl };
 
 /**
  * Entidad de Dominio: TenantFederatedProvider (US-33)
@@ -203,18 +141,22 @@ export class TenantFederatedProvider {
     });
   }
 
-  public update(patch: {
-    readonly displayName?: string;
-    readonly protocol?: FederatedProviderProtocol;
-    readonly issuerUrl?: string;
-    readonly authorizationEndpoint?: string | null;
-    readonly tokenEndpoint?: string | null;
-    readonly jwksUri?: string | null;
-    readonly clientId?: string;
-    readonly encryptedClientSecret?: string;
-    readonly scopes?: readonly string[];
-    readonly enabled?: boolean;
-  }): void {
+  private applyEndpointUpdates(patch: TenantFederatedProviderPatch): void {
+    if (patch.issuerUrl !== undefined) {
+      this.issuerUrl = validateProviderUrl(patch.issuerUrl, 'issuerUrl');
+    }
+    if (patch.authorizationEndpoint !== undefined) {
+      this.authorizationEndpoint = normalizeOptionalUrl(patch.authorizationEndpoint, 'authorizationEndpoint');
+    }
+    if (patch.tokenEndpoint !== undefined) {
+      this.tokenEndpoint = normalizeOptionalUrl(patch.tokenEndpoint, 'tokenEndpoint');
+    }
+    if (patch.jwksUri !== undefined) {
+      this.jwksUri = normalizeOptionalUrl(patch.jwksUri, 'jwksUri');
+    }
+  }
+
+  private applyIdentityUpdates(patch: TenantFederatedProviderPatch): void {
     if (patch.displayName !== undefined) {
       const trimmed = patch.displayName.trim();
       if (!trimmed) throw new DomainValidationError('displayName cannot be empty');
@@ -226,26 +168,16 @@ export class TenantFederatedProvider {
       }
       this.protocol = patch.protocol;
     }
-    if (patch.issuerUrl !== undefined) {
-      this.issuerUrl = validateProviderUrl(patch.issuerUrl, 'issuerUrl');
-    }
-    if (patch.authorizationEndpoint !== undefined) {
-      this.authorizationEndpoint = normalizeOptionalUrl(
-        patch.authorizationEndpoint,
-        'authorizationEndpoint'
-      );
-    }
-    if (patch.tokenEndpoint !== undefined) {
-      this.tokenEndpoint = normalizeOptionalUrl(patch.tokenEndpoint, 'tokenEndpoint');
-    }
-    if (patch.jwksUri !== undefined) {
-      this.jwksUri = normalizeOptionalUrl(patch.jwksUri, 'jwksUri');
-    }
     if (patch.clientId !== undefined) {
       const trimmed = patch.clientId.trim();
       if (!trimmed) throw new DomainValidationError('clientId cannot be empty');
       this.clientId = trimmed;
     }
+  }
+
+  public update(patch: TenantFederatedProviderPatch): void {
+    this.applyIdentityUpdates(patch);
+    this.applyEndpointUpdates(patch);
     if (patch.encryptedClientSecret !== undefined && patch.encryptedClientSecret.trim()) {
       this.encryptedClientSecret = patch.encryptedClientSecret;
     }

@@ -104,38 +104,57 @@ export class TraceContext {
     });
   }
 
-  /**
-   * Parses an incoming W3C traceparent header and derives a child span for this service hop.
-   */
-  public static fromW3C(traceparent: string, requestId?: string, correlationId?: string): TraceContext {
+  private static assertValidW3CFields(
+    version: string | undefined,
+    traceId: string | undefined,
+    parentSpanId: string | undefined,
+    traceFlags: string | undefined,
+    raw: string
+  ): { traceId: string; parentSpanId: string; traceFlags: string } {
+    if (!version || !traceId || !parentSpanId || !traceFlags) {
+      throw new InvalidTraceContextError(`Malformed traceparent header format: "${raw}"`);
+    }
+    if (version !== DEFAULT_VERSION) {
+      throw new InvalidTraceContextError(`Unsupported W3C traceparent version: "${version}". Expected "${DEFAULT_VERSION}".`);
+    }
+    if (traceId === ALL_ZEROES_TRACE_ID) {
+      throw new InvalidTraceContextError('All-zeroes trace-id is forbidden by W3C specification.');
+    }
+    if (parentSpanId === ALL_ZEROES_SPAN_ID) {
+      throw new InvalidTraceContextError('All-zeroes span-id is forbidden by W3C specification.');
+    }
+    return { traceId, parentSpanId, traceFlags };
+  }
+
+  private static parseW3CComponents(traceparent: string): {
+    traceId: string;
+    parentSpanId: string;
+    traceFlags: string;
+  } {
     if (!traceparent || typeof traceparent !== 'string') {
       throw new InvalidTraceContextError('Traceparent header must be a non-empty string');
     }
 
-    const trimmed = traceparent.trim().toLowerCase();
-    const match = trimmed.match(W3C_TRACEPARENT_REGEX);
-
+    const match = traceparent.trim().toLowerCase().match(W3C_TRACEPARENT_REGEX);
     if (!match) {
       throw new InvalidTraceContextError(`Malformed traceparent header format: "${traceparent}"`);
     }
 
     const [, version, incomingTraceId, incomingParentSpanId, traceFlags] = match;
+    return TraceContext.assertValidW3CFields(
+      version,
+      incomingTraceId,
+      incomingParentSpanId,
+      traceFlags,
+      traceparent
+    );
+  }
 
-    if (!version || !incomingTraceId || !incomingParentSpanId || !traceFlags) {
-      throw new InvalidTraceContextError(`Malformed traceparent header format: "${traceparent}"`);
-    }
-
-    if (version !== DEFAULT_VERSION) {
-      throw new InvalidTraceContextError(`Unsupported W3C traceparent version: "${version}". Expected "${DEFAULT_VERSION}".`);
-    }
-
-    if (incomingTraceId === ALL_ZEROES_TRACE_ID) {
-      throw new InvalidTraceContextError('All-zeroes trace-id is forbidden by W3C specification.');
-    }
-
-    if (incomingParentSpanId === ALL_ZEROES_SPAN_ID) {
-      throw new InvalidTraceContextError('All-zeroes span-id is forbidden by W3C specification.');
-    }
+  /**
+   * Parses an incoming W3C traceparent header and derives a child span for this service hop.
+   */
+  public static fromW3C(traceparent: string, requestId?: string, correlationId?: string): TraceContext {
+    const { traceId, parentSpanId, traceFlags } = TraceContext.parseW3CComponents(traceparent);
 
     // Microservice hop: derive a fresh unique spanId for this service while recording parentSpanId
     const localSpanId = randomBytes(8).toString('hex');
@@ -144,12 +163,12 @@ export class TraceContext {
 
     return new TraceContext({
       version: DEFAULT_VERSION,
-      traceId: incomingTraceId,
+      traceId,
       spanId: localSpanId,
       traceFlags,
       requestId: activeRequestId,
       correlationId: activeCorrelationId,
-      parentSpanId: incomingParentSpanId,
+      parentSpanId,
     });
   }
 

@@ -110,6 +110,19 @@ export class RefreshSession {
     }
   }
 
+  private static resolveIds(props: CreateRefreshSessionProps): {
+    tenantId: TenantId;
+    clientId: ClientId;
+    plainToken: string;
+    tokenHash: string;
+  } {
+    const tenantId = props.tenantId instanceof TenantId ? props.tenantId : TenantId.create(props.tenantId);
+    const clientId = props.clientId instanceof ClientId ? props.clientId : ClientId.create(props.clientId);
+    const plainToken = props.plainToken || this.generatePlainToken();
+    const tokenHash = props.tokenHash || this.hashToken(plainToken);
+    return { tenantId, clientId, plainToken, tokenHash };
+  }
+
   /**
    * Factoría para crear una nueva sesión de refresco (génesis de una nueva familia).
    */
@@ -118,18 +131,10 @@ export class RefreshSession {
       throw new DomainValidationError('userId is required for RefreshSession');
     }
 
-    const tenantId =
-      props.tenantId instanceof TenantId ? props.tenantId : TenantId.create(props.tenantId);
-    const clientId =
-      props.clientId instanceof ClientId ? props.clientId : ClientId.create(props.clientId);
-
-    const plainToken = props.plainToken || this.generatePlainToken();
-    const tokenHash = props.tokenHash || this.hashToken(plainToken);
-
+    const { tenantId, clientId, plainToken, tokenHash } = this.resolveIds(props);
     const now = new Date();
     const ttlDays = props.ttlDays ?? this.DEFAULT_TTL_DAYS;
-    const expiresAt =
-      props.expiresAt ?? new Date(now.getTime() + ttlDays * 24 * 60 * 60 * 1000);
+    const expiresAt = props.expiresAt ?? new Date(now.getTime() + ttlDays * 24 * 60 * 60 * 1000);
 
     const session = new RefreshSession({
       id: props.id || crypto.randomUUID(),

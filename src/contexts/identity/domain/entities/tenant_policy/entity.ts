@@ -75,6 +75,23 @@ export class TenantPolicy {
     });
   }
 
+  private static normalizeAuthMethods(
+    rawMethods?: Partial<TenantAllowedAuthMethods>
+  ): TenantAllowedAuthMethods {
+    const allowedAuthMethods: TenantAllowedAuthMethods = {
+      password: rawMethods?.password ?? true,
+      passkeys: rawMethods?.passkeys ?? false,
+      federatedOidc: rawMethods?.federatedOidc ?? true,
+    };
+
+    if (!allowedAuthMethods.password && !allowedAuthMethods.passkeys && !allowedAuthMethods.federatedOidc) {
+      throw new InvalidTenantPolicyError(
+        'At least one authentication method (password, passkeys, or federatedOidc) must be enabled'
+      );
+    }
+    return allowedAuthMethods;
+  }
+
   private static validateAndNormalize(props: CreateTenantPolicyProps): {
     requiredAttributes: TenantRequiredAttributes;
     kycPolicy: TenantKycPolicy;
@@ -95,23 +112,11 @@ export class TenantPolicy {
       minLevel,
     };
 
-    const allowedAuthMethods: TenantAllowedAuthMethods = {
-      password: props.allowedAuthMethods?.password ?? true,
-      passkeys: props.allowedAuthMethods?.passkeys ?? false,
-      federatedOidc: props.allowedAuthMethods?.federatedOidc ?? true,
+    return {
+      requiredAttributes,
+      kycPolicy,
+      allowedAuthMethods: TenantPolicy.normalizeAuthMethods(props.allowedAuthMethods),
     };
-
-    if (
-      !allowedAuthMethods.password &&
-      !allowedAuthMethods.passkeys &&
-      !allowedAuthMethods.federatedOidc
-    ) {
-      throw new InvalidTenantPolicyError(
-        'At least one authentication method (password, passkeys, or federatedOidc) must be enabled'
-      );
-    }
-
-    return { requiredAttributes, kycPolicy, allowedAuthMethods };
   }
 
   public static create(props: CreateTenantPolicyProps): TenantPolicy {

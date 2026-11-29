@@ -69,25 +69,24 @@ export class AuthorizationCode {
     this.createdAt = props.createdAt;
   }
 
-  public static create(props: CreateAuthorizationCodeProps): AuthorizationCode {
+  private static assertValidCreateProps(props: CreateAuthorizationCodeProps): void {
     if (!props.userId || typeof props.userId !== 'string' || props.userId.trim().length === 0) {
       throw new DomainValidationError('userId must be a non-empty string');
     }
-
     if (!props.redirectUri || typeof props.redirectUri !== 'string' || props.redirectUri.trim().length === 0) {
       throw new DomainValidationError('redirectUri must be a non-empty string');
     }
+  }
 
-    const clientId =
-      props.clientId instanceof ClientId
-        ? props.clientId
-        : ClientId.create(props.clientId);
+  private static trimOptional(value?: string | null): string | null {
+    return value ? value.trim() : null;
+  }
 
-    const tenantId =
-      props.tenantId instanceof TenantId
-        ? props.tenantId
-        : TenantId.create(props.tenantId);
+  public static create(props: CreateAuthorizationCodeProps): AuthorizationCode {
+    AuthorizationCode.assertValidCreateProps(props);
 
+    const clientId = props.clientId instanceof ClientId ? props.clientId : ClientId.create(props.clientId);
+    const tenantId = props.tenantId instanceof TenantId ? props.tenantId : TenantId.create(props.tenantId);
     const code = props.code || crypto.randomBytes(32).toString('base64url');
     const now = new Date();
     const ttlSeconds = props.ttlSeconds ?? AuthorizationCode.DEFAULT_TTL_SECONDS;
@@ -100,11 +99,11 @@ export class AuthorizationCode {
       tenantId,
       redirectUri: props.redirectUri.trim(),
       scope: (props.scope || 'openid').trim(),
-      codeChallenge: props.codeChallenge ? props.codeChallenge.trim() : null,
-      codeChallengeMethod: props.codeChallengeMethod ? props.codeChallengeMethod.trim() : null,
+      codeChallenge: AuthorizationCode.trimOptional(props.codeChallenge),
+      codeChallengeMethod: AuthorizationCode.trimOptional(props.codeChallengeMethod),
       expiresAt,
       consumed: false,
-      nonce: props.nonce ? props.nonce.trim() : null,
+      nonce: AuthorizationCode.trimOptional(props.nonce),
       createdAt: now,
     });
   }

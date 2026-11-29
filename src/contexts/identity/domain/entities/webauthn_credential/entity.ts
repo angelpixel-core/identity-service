@@ -57,16 +57,16 @@ export class WebAuthnCredential {
     this.createdAt = params.createdAt;
   }
 
-  public static create(props: CreateWebAuthnCredentialProps): WebAuthnCredential {
-    if (!props.id?.trim()) {
-      throw new DomainValidationError('WebAuthnCredential id must be a non-empty string');
+  private static assertNonEmptyString(value: string | undefined, label: string): void {
+    if (!value?.trim()) {
+      throw new DomainValidationError(`WebAuthnCredential ${label} must be a non-empty string`);
     }
-    if (!props.userId?.trim()) {
-      throw new DomainValidationError('WebAuthnCredential userId must be a non-empty string');
-    }
-    if (!props.credentialId?.trim()) {
-      throw new DomainValidationError('WebAuthnCredential credentialId must be a non-empty string');
-    }
+  }
+
+  private static assertValidProps(props: CreateWebAuthnCredentialProps): number {
+    WebAuthnCredential.assertNonEmptyString(props.id, 'id');
+    WebAuthnCredential.assertNonEmptyString(props.userId, 'userId');
+    WebAuthnCredential.assertNonEmptyString(props.credentialId, 'credentialId');
     if (!Buffer.isBuffer(props.publicKeyCose) || props.publicKeyCose.length === 0) {
       throw new DomainValidationError('WebAuthnCredential publicKeyCose must be a non-empty Buffer');
     }
@@ -74,7 +74,11 @@ export class WebAuthnCredential {
     if (!Number.isInteger(counter) || counter < 0) {
       throw new DomainValidationError('WebAuthnCredential counter must be a non-negative integer');
     }
+    return counter;
+  }
 
+  public static create(props: CreateWebAuthnCredentialProps): WebAuthnCredential {
+    const counter = WebAuthnCredential.assertValidProps(props);
     const deviceType: WebAuthnDeviceType =
       props.deviceType === 'multiDevice' ? 'multiDevice' : 'singleDevice';
 

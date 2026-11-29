@@ -57,53 +57,38 @@ export function sanitizeString(value: string): string {
   return result;
 }
 
+function sanitizeErrorValue(value: Error): Record<string, unknown> {
+  return {
+    name: value.name,
+    message: sanitizeString(value.message),
+    stack: value.stack ? sanitizeString(value.stack) : undefined,
+  };
+}
+
+function sanitizeObjectRecord(value: object, seen: WeakSet<object>): Record<string, unknown> {
+  const sanitizedObj: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    sanitizedObj[k] = isSensitiveKey(k) ? REDACTED_VALUE : sanitizeAuditValue(v, seen);
+  }
+  return sanitizedObj;
+}
+
+function sanitizeComplexValue(value: object, seen: WeakSet<object>): unknown {
+  if (value instanceof Date) return value.toISOString();
+  if (value instanceof Error) return sanitizeErrorValue(value);
+  if (seen.has(value)) return '[CIRCULAR]';
+  seen.add(value);
+  return Array.isArray(value) ? value.map((item) => sanitizeAuditValue(item, seen)) : sanitizeObjectRecord(value, seen);
+}
+
 /**
  * Sanitiza recursivamente cualquier valor u objeto, protegiendo contra ciclos y preservando inmutabilidad.
  */
 export function sanitizeAuditValue(value: unknown, seen = new WeakSet<object>()): unknown {
-  if (value === null || value === undefined) {
-    return value;
-  }
-
-  if (typeof value === 'string') {
-    return sanitizeString(value);
-  }
-
-  if (typeof value !== 'object') {
-    return value;
-  }
-
-  if (value instanceof Date) {
-    return value.toISOString();
-  }
-
-  if (value instanceof Error) {
-    return {
-      name: value.name,
-      message: sanitizeString(value.message),
-      stack: value.stack ? sanitizeString(value.stack) : undefined,
-    };
-  }
-
-  if (seen.has(value)) {
-    return '[CIRCULAR]';
-  }
-  seen.add(value);
-
-  if (Array.isArray(value)) {
-    return value.map((item) => sanitizeAuditValue(item, seen));
-  }
-
-  const sanitizedObj: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(value)) {
-    if (isSensitiveKey(k)) {
-      sanitizedObj[k] = REDACTED_VALUE;
-    } else {
-      sanitizedObj[k] = sanitizeAuditValue(v, seen);
-    }
-  }
-
-  return sanitizedObj;
+  if (value === null || value === undefined) return value;
+  if (typeof value === 'string') return sanitizeString(value);
+  if (typeof value !== 'object') return value;
+  return sanitizeComplexValue(value, seen);
 }
 
 /**

@@ -71,51 +71,55 @@ export class InMemoryMetricsAdapter implements MetricsPort {
     });
   }
 
+  private appendCounterMetric(
+    lines: string[],
+    name: string,
+    help: string,
+    entries: Map<string, number>
+  ): void {
+    if (entries.size === 0) return;
+    lines.push(`# HELP ${name} ${help}`);
+    lines.push(`# TYPE ${name} counter`);
+    for (const [labels, count] of entries.entries()) {
+      lines.push(`${name}{${labels}} ${count}`);
+    }
+  }
+
+  private appendHistogramMetric(
+    lines: string[],
+    name: string,
+    help: string,
+    entries: Map<string, { count: number; sum: number }>
+  ): void {
+    if (entries.size === 0) return;
+    lines.push(`# HELP ${name} ${help}`);
+    lines.push(`# TYPE ${name} histogram`);
+    for (const [labels, stats] of entries.entries()) {
+      lines.push(`${name}_sum{${labels}} ${stats.sum}`);
+      lines.push(`${name}_count{${labels}} ${stats.count}`);
+    }
+  }
+
   public async getMetrics(): Promise<string> {
     const lines: string[] = [];
 
-    // HTTP Requests
     if (this.httpRequests.size > 0) {
       lines.push('# HELP http_requests_total Total number of HTTP requests processed.');
       lines.push('# TYPE http_requests_total counter');
       for (const [labels, stats] of this.httpRequests.entries()) {
         lines.push(`http_requests_total{${labels}} ${stats.count}`);
       }
-
-      lines.push('# HELP http_request_duration_seconds HTTP request duration in seconds.');
-      lines.push('# TYPE http_request_duration_seconds histogram');
-      for (const [labels, stats] of this.httpRequests.entries()) {
-        lines.push(`http_request_duration_seconds_sum{${labels}} ${stats.sum}`);
-        lines.push(`http_request_duration_seconds_count{${labels}} ${stats.count}`);
-      }
+      this.appendHistogramMetric(
+        lines,
+        'http_request_duration_seconds',
+        'HTTP request duration in seconds.',
+        this.httpRequests
+      );
     }
 
-    // HTTP Errors
-    if (this.httpErrors.size > 0) {
-      lines.push('# HELP http_errors_total Total number of HTTP error responses.');
-      lines.push('# TYPE http_errors_total counter');
-      for (const [labels, count] of this.httpErrors.entries()) {
-        lines.push(`http_errors_total{${labels}} ${count}`);
-      }
-    }
-
-    // Auth Attempts
-    if (this.authAttempts.size > 0) {
-      lines.push('# HELP auth_attempts_total Total authentication attempts.');
-      lines.push('# TYPE auth_attempts_total counter');
-      for (const [labels, count] of this.authAttempts.entries()) {
-        lines.push(`auth_attempts_total{${labels}} ${count}`);
-      }
-    }
-
-    // Tokens Issued
-    if (this.tokensIssued.size > 0) {
-      lines.push('# HELP auth_tokens_issued_total Total tokens minted or rotated.');
-      lines.push('# TYPE auth_tokens_issued_total counter');
-      for (const [labels, count] of this.tokensIssued.entries()) {
-        lines.push(`auth_tokens_issued_total{${labels}} ${count}`);
-      }
-    }
+    this.appendCounterMetric(lines, 'http_errors_total', 'Total number of HTTP error responses.', this.httpErrors);
+    this.appendCounterMetric(lines, 'auth_attempts_total', 'Total authentication attempts.', this.authAttempts);
+    this.appendCounterMetric(lines, 'auth_tokens_issued_total', 'Total tokens minted or rotated.', this.tokensIssued);
 
     // DB Queries
     if (this.dbQueries.size > 0) {

@@ -54,6 +54,25 @@ export class UserKycVerification {
     this.updatedAt = params.updatedAt;
   }
 
+  private static parseStatusAndLevel(props: CreateUserKycVerificationProps): {
+    status: KycStatus;
+    level: KycLevel;
+  } {
+    const status: KycStatus = props.status ?? 'UNVERIFIED';
+    if (!['UNVERIFIED', 'PENDING', 'VERIFIED', 'REJECTED'].includes(status)) {
+      throw new DomainValidationError(`Invalid KYC status "${String(status)}"`);
+    }
+    const level: KycLevel = props.level ?? 'basic';
+    if (level !== 'basic' && level !== 'biometric_liveness') {
+      throw new DomainValidationError(`Invalid KYC level "${String(level)}"`);
+    }
+    return { status, level };
+  }
+
+  private static cloneDate(value?: Date | null): Date | null {
+    return value ? new Date(value.getTime()) : null;
+  }
+
   public static create(props: CreateUserKycVerificationProps): UserKycVerification {
     if (!props.id?.trim()) {
       throw new DomainValidationError('UserKycVerification id must be a non-empty string');
@@ -62,15 +81,7 @@ export class UserKycVerification {
       throw new DomainValidationError('UserKycVerification userId must be a non-empty string');
     }
 
-    const status: KycStatus = props.status ?? 'UNVERIFIED';
-    if (!['UNVERIFIED', 'PENDING', 'VERIFIED', 'REJECTED'].includes(status)) {
-      throw new DomainValidationError(`Invalid KYC status "${String(status)}"`);
-    }
-
-    const level: KycLevel = props.level ?? 'basic';
-    if (level !== 'basic' && level !== 'biometric_liveness') {
-      throw new DomainValidationError(`Invalid KYC level "${String(level)}"`);
-    }
+    const { status, level } = UserKycVerification.parseStatusAndLevel(props);
 
     return new UserKycVerification({
       id: props.id.trim(),
@@ -79,9 +90,9 @@ export class UserKycVerification {
       status,
       level,
       providerRef: props.providerRef?.trim() || null,
-      verifiedAt: props.verifiedAt ? new Date(props.verifiedAt.getTime()) : null,
-      expiresAt: props.expiresAt ? new Date(props.expiresAt.getTime()) : null,
-      updatedAt: props.updatedAt ? new Date(props.updatedAt.getTime()) : new Date(),
+      verifiedAt: UserKycVerification.cloneDate(props.verifiedAt),
+      expiresAt: UserKycVerification.cloneDate(props.expiresAt),
+      updatedAt: UserKycVerification.cloneDate(props.updatedAt) ?? new Date(),
     });
   }
 
