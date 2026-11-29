@@ -10,32 +10,19 @@ import {
 } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
 import { KeyId } from '@identity/domain/value_objects/key_id/value';
 import { JsonWebKeyVO } from '@identity/domain/value_objects/json_web_key/value';
+import {
+  RetainedKey,
+  RsaKeyAdapterOptions,
+  computeRsaThumbprint,
+  resolveInitialRsaKeyPair,
+} from './rsa_key_helpers';
 
-export interface RsaKeyAdapterOptions {
-  readonly privateKeyPem?: string;
-  readonly publicKeyPem?: string;
-  readonly keyId?: string;
-  readonly defaultExpiresIn?: string | number;
-}
-
-interface RetainedKey {
-  readonly keyId: KeyId;
-  readonly publicKeyPem: string;
-  readonly jwkDto: JsonWebKeyDto;
-  readonly expiresAt: number;
-}
+export type { RsaKeyAdapterOptions };
 
 /**
  * Secondary Adapter: RsaKeyAdapter
  * Implementación de AsymmetricKeyProviderPort basada en la API estándar de criptografía
  * de Node.js (node:crypto) y firmado asimétrico RS256 con jsonwebtoken.
- *
- * Características de Resiliencia y Cumplimiento (US-16):
- * 1. Soporte para Key Rollover asimétrico en caliente (Zero-Downtime Key Rotation).
- * 2. Retención de claves públicas previas en JWKS (RFC 7517) durante una ventana de gracia configurable.
- * 3. Verificación transparente multi-clave basada en la cabecera 'kid' del token JWT.
- * 4. Redacción estricta de claves privadas en logs e inspección (util.inspect).
- * 5. Cumplimiento con PCI-DSS v4.0 Req 3.6 y SOC 2 CC6.1.
  */
 export class RsaKeyAdapter implements AsymmetricKeyProviderPort {
   private activePrivateKeyPem: string;
@@ -47,39 +34,10 @@ export class RsaKeyAdapter implements AsymmetricKeyProviderPort {
 
   constructor(options?: RsaKeyAdapterOptions) {
     this.defaultExpiresIn = options?.defaultExpiresIn ?? '1h';
-
-    if (options?.privateKeyPem && options?.publicKeyPem) {
-      try {
-        crypto.createPrivateKey(options.privateKeyPem);
-        crypto.createPublicKey(options.publicKeyPem);
-      } catch (err: unknown) {
-        const errorMsg = err instanceof Error ? err.message : String(err);
-        throw new Error(`Invalid RSA PEM keypair: ${errorMsg}`);
-      }
-
-      this.activePrivateKeyPem = options.privateKeyPem;
-      this.activePublicKeyPem = options.publicKeyPem;
-      const rawKid = options.keyId ?? this.computeThumbprint(this.activePublicKeyPem);
-      this.activeKeyId = KeyId.create(rawKid);
-    } else {
-      // Auto-generación en memoria de par de claves RSA 2048-bit (seguro para desarrollo y tests)
-      const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', {
-        modulusLength: 2048,
-        publicKeyEncoding: {
-          type: 'spki',
-          format: 'pem',
-        },
-        privateKeyEncoding: {
-          type: 'pkcs8',
-          format: 'pem',
-        },
-      });
-
-      this.activePrivateKeyPem = privateKey;
-      this.activePublicKeyPem = publicKey;
-      const rawKid = options?.keyId ?? this.computeThumbprint(this.activePublicKeyPem);
-      this.activeKeyId = KeyId.create(rawKid);
-    }
+    const initial = resolveInitialRsaKeyPair(options);
+    this.activePrivateKeyPem = initial.privateKeyPem;
+    this.activePublicKeyPem = initial.publicKeyPem;
+    this.activeKeyId = initial.keyId;
 
     this.activeJwkDto = this.buildJwkDto(this.activeKeyId, this.activePublicKeyPem);
   }
@@ -302,56 +260,33 @@ export class RsaKeyAdapter implements AsymmetricKeyProviderPort {
       throw new Error('Failed to extract modulus (n) and exponent (e) from public key');
     }
 
-    const jwkVo = JsonWebKeyVO.create({
+    return JsonWebKeyVO.create({
       kty: 'RSA',
       use: 'sig',
       alg: 'RS256',
       kid: keyId,
       n: jwkData.n,
       e: jwkData.e,
-    });
-
-    return jwkVo.toDto();
+    }).toDto();
   }
 
   private purgeExpiredKeys(): void {
     const now = Date.now();
     for (const [kid, retained] of this.retainedKeys.entries()) {
-      if (now > retained.expiresAt) {
-        this.retainedKeys.delete(kid);
-      }
+      if (now > retained.expiresAt) this.retainedKeys.delete(kid);
     }
   }
 
-  private verifyWithRetainedKeys<T>(
-    token: string,
-    resolve: (value: T) => void,
-    reject: (reason?: unknown) => void
-  ): void {
+  private verifyWithRetainedKeys<T>(token: string, resolve: (value: T) => void, reject: (reason?: unknown) => void): void {
     const candidates = Array.from(this.retainedKeys.values());
-    if (candidates.length === 0) {
-      return reject(new Error('Token verification failed: no matching public key found'));
-    }
-
+    if (candidates.length === 0) return reject(new Error('Token verification failed: no matching public key found'));
     let errorToReport: unknown = null;
     for (const retained of candidates) {
-      try {
-        const decoded = jwt.verify(token, retained.publicKeyPem, { algorithms: ['RS256'] });
-        return resolve(decoded as T);
-      } catch (err) {
-        errorToReport = err;
-      }
+      try { return resolve(jwt.verify(token, retained.publicKeyPem, { algorithms: ['RS256'] }) as T); }
+      catch (err) { errorToReport = err; }
     }
-
     reject(errorToReport ?? new Error('Token verification failed against all retained keys'));
   }
 
-  private computeThumbprint(publicKeyPem: string): string {
-    const cleanKey = publicKeyPem
-      .replace(/-----BEGIN [A-Z ]+-----/g, '')
-      .replace(/-----END [A-Z ]+-----/g, '')
-      .replace(/\s+/g, '');
-    const hash = crypto.createHash('sha256').update(cleanKey).digest('hex');
-    return `key-${hash.substring(0, 12)}`;
-  }
+  private computeThumbprint(publicKeyPem: string): string { return computeRsaThumbprint(publicKeyPem); }
 }

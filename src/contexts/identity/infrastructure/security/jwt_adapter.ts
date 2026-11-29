@@ -50,6 +50,31 @@ export class JwtTokenAdapter implements TokenProviderPort {
     });
   }
 
+  private extractExtraClaims(raw: Record<string, unknown>): Record<string, unknown> {
+    const extraClaims: Record<string, unknown> = {};
+    if (Array.isArray(raw.amr)) extraClaims.amr = raw.amr;
+    if (typeof raw.client_id === 'string') extraClaims.client_id = raw.client_id;
+    if (typeof raw.kyc_verified === 'boolean') extraClaims.kyc_verified = raw.kyc_verified;
+    if (typeof raw.kyc_status === 'string') extraClaims.kyc_status = raw.kyc_status;
+    return extraClaims;
+  }
+
+  private mapDecodedToAuthClaims(decoded: string | JwtPayload): AuthTokenClaims {
+    const payload = decoded as JwtPayload & Partial<AuthTokenClaims>;
+    if (!payload.userId || !payload.email || !payload.tenantId) {
+      throw new Error('Token payload missing required claims');
+    }
+    const extraClaims = this.extractExtraClaims(payload as Record<string, unknown>);
+    return {
+      userId: payload.userId,
+      email: payload.email,
+      tenantId: payload.tenantId,
+      ...(payload.roles && Array.isArray(payload.roles) ? { roles: payload.roles } : {}),
+      ...(payload.actorType ? { actorType: payload.actorType } : {}),
+      ...(Object.keys(extraClaims).length > 0 ? { claims: extraClaims } : {}),
+    };
+  }
+
   /**
    * Verifica la autenticidad y vigencia temporal de un token JWT, retornando sus claims.
    */
@@ -63,37 +88,11 @@ export class JwtTokenAdapter implements TokenProviderPort {
         if (err || !decoded) {
           return reject(err ?? new Error('Invalid token'));
         }
-
-        const payload = decoded as JwtPayload & Partial<AuthTokenClaims>;
-
-        if (!payload.userId || !payload.email || !payload.tenantId) {
-          return reject(new Error('Token payload missing required claims'));
+        try {
+          resolve(this.mapDecodedToAuthClaims(decoded));
+        } catch (mapErr) {
+          reject(mapErr);
         }
-
-        const extraClaims: Record<string, unknown> = {};
-        if (Array.isArray((payload as Record<string, unknown>).amr)) {
-          extraClaims.amr = (payload as Record<string, unknown>).amr;
-        }
-        if (typeof (payload as Record<string, unknown>).client_id === 'string') {
-          extraClaims.client_id = (payload as Record<string, unknown>).client_id;
-        }
-        if (typeof (payload as Record<string, unknown>).kyc_verified === 'boolean') {
-          extraClaims.kyc_verified = (payload as Record<string, unknown>).kyc_verified;
-        }
-        if (typeof (payload as Record<string, unknown>).kyc_status === 'string') {
-          extraClaims.kyc_status = (payload as Record<string, unknown>).kyc_status;
-        }
-
-        const result: AuthTokenClaims = {
-          userId: payload.userId,
-          email: payload.email,
-          tenantId: payload.tenantId,
-          ...(payload.roles && Array.isArray(payload.roles) ? { roles: payload.roles } : {}),
-          ...(payload.actorType ? { actorType: payload.actorType } : {}),
-          ...(Object.keys(extraClaims).length > 0 ? { claims: extraClaims } : {}),
-        };
-
-        resolve(result);
       });
     });
   }

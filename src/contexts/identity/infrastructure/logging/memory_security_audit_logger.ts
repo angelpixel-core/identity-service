@@ -27,20 +27,30 @@ export class InMemorySecurityAuditLogger implements SecurityAuditLoggerPort {
     return [...this.events];
   }
 
+  private matchesText(actual: string | undefined, expected: string | undefined, upper = false): boolean {
+    if (!expected) return true;
+    const target = expected.trim();
+    if (!target) return true;
+    return upper ? (actual ?? '').toUpperCase() === target.toUpperCase() : actual === target;
+  }
+
+  private matchesFilter(ev: CanonicalSecurityAuditEvent, filters?: SecurityAuditQueryFilters): boolean {
+    if (!filters) return true;
+    return (
+      this.matchesText(ev.tenantId, filters.tenantId) &&
+      this.matchesText(ev.severity, filters.severity, true) &&
+      this.matchesText(ev.eventType, filters.eventType, true)
+    );
+  }
+
   public getRecentEvents(filters?: SecurityAuditQueryFilters): CanonicalSecurityAuditEvent[] {
     const limit = Math.min(200, Math.max(1, filters?.limit ?? 50));
-    const tenantFilter = filters?.tenantId?.trim();
-    const severityFilter = filters?.severity?.trim().toUpperCase();
-    const eventTypeFilter = filters?.eventType?.trim().toUpperCase();
-
     const matched: CanonicalSecurityAuditEvent[] = [];
     for (let i = this.canonicalEvents.length - 1; i >= 0 && matched.length < limit; i -= 1) {
       const ev = this.canonicalEvents[i];
-      if (!ev) continue;
-      if (tenantFilter && ev.tenantId !== tenantFilter) continue;
-      if (severityFilter && ev.severity.toUpperCase() !== severityFilter) continue;
-      if (eventTypeFilter && ev.eventType.toUpperCase() !== eventTypeFilter) continue;
-      matched.push(ev);
+      if (ev && this.matchesFilter(ev, filters)) {
+        matched.push(ev);
+      }
     }
     return matched;
   }

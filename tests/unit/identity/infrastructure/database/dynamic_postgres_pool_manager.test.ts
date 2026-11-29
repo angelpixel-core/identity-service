@@ -72,11 +72,7 @@ describe('Unit: DynamicPostgresPoolManager (US-16 Zero-Downtime Database Pool Re
   });
 
   it('should successfully reload credentials, increment generation, and perform atomic swap', async () => {
-    let factoryCallCount = 0;
-    const poolFactory = jest.fn().mockImplementation(() => {
-      factoryCallCount += 1;
-      return mockNewPool;
-    });
+    const poolFactory = jest.fn().mockImplementation(() => mockNewPool);
 
     const manager = new DynamicPostgresPoolManager({
       initialPool: mockInitialPool,

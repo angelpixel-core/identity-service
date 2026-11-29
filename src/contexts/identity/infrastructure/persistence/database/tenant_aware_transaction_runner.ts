@@ -70,6 +70,29 @@ export class TenantAwareTransactionRunner implements TenantTransactionRunnerPort
    * @param existingClient Conexión opcional para anidamiento transaccional.
    * @returns Resultado del callback.
    */
+  private async applySessionVariables(
+    client: DatabaseClient,
+    targetSession: TenantSessionContext
+  ): Promise<void> {
+    await client.query("SELECT set_config('app.current_tenant_id', $1, true)", [
+      targetSession.getTenantIdValue(),
+      true,
+    ]);
+    TenantAwareTransactionRunner.activeSessions.set(client, targetSession);
+
+    const activeTrace = CorrelationContextStorage.current();
+    if (activeTrace) {
+      await client.query("SELECT set_config('app.traceparent', $1, true)", [
+        activeTrace.toTraceparent(),
+        true,
+      ]);
+      await client.query("SELECT set_config('app.request_id', $1, true)", [
+        activeTrace.requestId,
+        true,
+      ]);
+    }
+  }
+
   public async runInTenantContext<T>(
     tenant: TenantSessionContext | TenantId | string,
     operation: (client: DatabaseClient, session: TenantSessionContext) => Promise<T>,
@@ -97,23 +120,7 @@ export class TenantAwareTransactionRunner implements TenantTransactionRunnerPort
       }
 
       try {
-        await client.query("SELECT set_config('app.current_tenant_id', $1, true)", [
-          targetSession.getTenantIdValue(),
-          true,
-        ]);
-        TenantAwareTransactionRunner.activeSessions.set(client, targetSession);
-
-        const activeTrace = CorrelationContextStorage.current();
-        if (activeTrace) {
-          await client.query("SELECT set_config('app.traceparent', $1, true)", [
-            activeTrace.toTraceparent(),
-            true,
-          ]);
-          await client.query("SELECT set_config('app.request_id', $1, true)", [
-            activeTrace.requestId,
-            true,
-          ]);
-        }
+        await this.applySessionVariables(client, targetSession);
       } catch (err) {
         hasError = true;
         await this.handleRollback(client, err, 'set_config');
