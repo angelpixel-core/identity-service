@@ -109,15 +109,22 @@ function attachRefreshCookie(req: Request, res: Response, refreshToken: string):
   });
 }
 
-function shouldSendWwwAuthenticate(error: any, req: Request): boolean {
+type OAuthErrorLike = { statusCode?: number; errorCode: string; errorDescription?: string };
+
+function isOAuthErrorLike(error: unknown): error is OAuthErrorLike {
+  return (
+    error instanceof OAuth2AuthenticationError ||
+    (typeof error === 'object' && error !== null && 'errorCode' in error && typeof (error as OAuthErrorLike).errorCode === 'string')
+  );
+}
+
+function shouldSendWwwAuthenticate(error: OAuthErrorLike, req: Request): boolean {
   const isUnauthorized = error.statusCode === 401 || (!error.statusCode && error.errorCode === 'invalid_client');
   return Boolean(isUnauthorized && req.headers.authorization?.startsWith('Basic '));
 }
 
-function handleTokenIssueError(error: any, req: Request, res: Response, next: NextFunction): void {
-  const isOAuthError =
-    error instanceof OAuth2AuthenticationError || (error && typeof error === 'object' && error.errorCode);
-  if (!isOAuthError) {
+function handleTokenIssueError(error: unknown, req: Request, res: Response, next: NextFunction): void {
+  if (!isOAuthErrorLike(error)) {
     next(error);
     return;
   }
@@ -213,7 +220,7 @@ export class OAuth2TokenController {
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Pragma', 'no-cache');
       res.status(200).json(tokenResponse);
-    } catch (error: any) {
+    } catch (error: unknown) {
       handleTokenIssueError(error, req, res, next);
     }
   };

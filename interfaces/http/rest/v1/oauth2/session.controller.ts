@@ -24,10 +24,17 @@ function setNoStoreHeaders(res: Response): void {
   res.setHeader('Pragma', 'no-cache');
 }
 
-function handleSessionOAuth2Error(error: any, res: Response, next: NextFunction): void {
-  const isOAuthError =
-    error instanceof OAuth2AuthenticationError || (error && typeof error === 'object' && error.errorCode);
-  if (!isOAuthError) {
+type OAuthErrorLike = { statusCode?: number; errorCode: string; errorDescription?: string };
+
+function isOAuthErrorLike(error: unknown): error is OAuthErrorLike {
+  return (
+    error instanceof OAuth2AuthenticationError ||
+    (typeof error === 'object' && error !== null && 'errorCode' in error && typeof (error as OAuthErrorLike).errorCode === 'string')
+  );
+}
+
+function handleSessionOAuth2Error(error: unknown, res: Response, next: NextFunction): void {
+  if (!isOAuthErrorLike(error)) {
     next(error);
     return;
   }
@@ -85,7 +92,7 @@ export class OAuth2SessionController {
         expires_in: result.expires_in,
         ...(result.id_token ? { id_token: result.id_token } : {}),
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       handleSessionOAuth2Error(error, res, next);
     }
   };
@@ -104,7 +111,7 @@ export class OAuth2SessionController {
       res.cookie('refresh_token', '', this.getCookieOptions(req, 0));
       setNoStoreHeaders(res);
       res.status(200).json({ message: 'Session revoked successfully' });
-    } catch (error: any) {
+    } catch (error: unknown) {
       handleSessionOAuth2Error(error, res, next);
     }
   };

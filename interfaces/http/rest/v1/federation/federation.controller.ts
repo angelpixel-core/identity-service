@@ -21,7 +21,10 @@ function parseProviderParam(rawProvider: unknown, res: Response): FederatedProvi
   return result.data as FederatedProviderId;
 }
 
-function buildCallbackResponsePayload(result: any, sessionData: any) {
+type CallbackExecutionResult = Awaited<ReturnType<ProcessFederatedCallbackCommandHandler['execute']>>;
+type LinkOrProvisionResult = Awaited<ReturnType<LinkOrProvisionFederatedUserCommandHandler['execute']>>;
+
+function buildCallbackResponsePayload(result: CallbackExecutionResult, sessionData?: LinkOrProvisionResult) {
   return {
     status: 'success',
     ...(sessionData
@@ -106,8 +109,8 @@ function renderCallbackHtml(responsePayload: unknown): string {
 </html>`;
 }
 
-function handleCallbackError(err: any, res: Response): void {
-  const message = err?.message || 'Federation callback processing failed';
+function handleCallbackError(err: unknown, res: Response): void {
+  const message = err instanceof Error ? err.message : 'Federation callback processing failed';
   const isInvalidRequest =
     message.includes('Anti-CSRF') || message.includes('state') || message.includes('required');
   const status = isInvalidRequest ? 400 : 401;
@@ -177,12 +180,13 @@ export class FederationController {
         return;
       }
       res.redirect(302, result.url);
-    } catch (err: any) {
-      res.status(400).json({ error: 'invalid_request', error_description: err.message });
+    } catch (err: unknown) {
+      const errorDescription = err instanceof Error ? err.message : 'Failed to generate login URL';
+      res.status(400).json({ error: 'invalid_request', error_description: errorDescription });
     }
   };
 
-  private async createSessionIfConfigured(req: Request, res: Response, result: any) {
+  private async createSessionIfConfigured(req: Request, res: Response, result: CallbackExecutionResult) {
     if (!this.linkOrProvisionHandler) return undefined;
     const forwardedFor = req.headers['x-forwarded-for'] as string | undefined;
     const sessionResult = await this.linkOrProvisionHandler.execute({
@@ -227,7 +231,7 @@ export class FederationController {
         return;
       }
       res.status(200).json(responsePayload);
-    } catch (err: any) {
+    } catch (err: unknown) {
       handleCallbackError(err, res);
     }
   };

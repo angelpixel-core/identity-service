@@ -86,18 +86,18 @@ export class OAuth2ClientController {
     return callerTenantId;
   }
 
-  private pickBodyField<T = any>(
-    body: Record<string, any>,
+  private pickBodyField<T>(
+    body: Record<string, unknown>,
     camelKey: string,
     snakeKey: string,
     fallback?: T
   ): T {
-    return body[camelKey] ?? body[snakeKey] ?? (fallback as T);
+    return (body[camelKey] ?? body[snakeKey] ?? fallback) as T;
   }
 
-  private buildRegisterClientCommand(req: Request) {
+  private buildRegisterClientCommand(req: Request): Parameters<RegisterClientCommandHandler['execute']>[0] {
     const { tenantId, userId, isRootOperator } = getCallerContext(req);
-    const body = (req.body ?? {}) as Record<string, any>;
+    const body = (req.body ?? {}) as Record<string, unknown>;
     return {
       tenantId: this.resolveRegisterTargetTenant(body, tenantId, isRootOperator),
       clientId: this.pickBodyField(body, 'clientId', 'client_id'),
@@ -107,7 +107,7 @@ export class OAuth2ClientController {
       allowedOrigins: this.pickBodyField(body, 'allowedOrigins', 'allowed_origins', []),
       redirectUris: this.pickBodyField(body, 'redirectUris', 'redirect_uris', []),
       allowedGrantTypes: this.pickBodyField(body, 'allowedGrantTypes', 'allowed_grant_types'),
-      scopes: body.scopes,
+      scopes: body.scopes as string[] | undefined,
       actorUserId: userId,
     };
   }

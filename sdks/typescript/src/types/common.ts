@@ -1,7 +1,7 @@
 /**
  * Abstracción de transporte HTTP para desacoplar el SDK del entorno de ejecución (Node.js fetch, Axios o Mock).
  */
-export interface HttpResponse<T = any> {
+export interface HttpResponse<T = unknown> {
   status: number;
   data: T;
   headers?: Record<string, string>;
@@ -19,10 +19,10 @@ export interface RequestOptions {
 }
 
 export interface HttpTransport {
-  get?: <T = any>(path: string, options?: RequestOptions) => Promise<HttpResponse<T>>;
-  post: <T = any>(path: string, body?: any, options?: RequestOptions) => Promise<HttpResponse<T>>;
-  put?: <T = any>(path: string, body?: any, options?: RequestOptions) => Promise<HttpResponse<T>>;
-  patch?: <T = any>(path: string, body?: any, options?: RequestOptions) => Promise<HttpResponse<T>>;
-  delete?: <T = any>(path: string, options?: RequestOptions) => Promise<HttpResponse<T>>;
+  get?: <T = unknown>(path: string, options?: RequestOptions) => Promise<HttpResponse<T>>;
+  post: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) => Promise<HttpResponse<T>>;
+  put?: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) => Promise<HttpResponse<T>>;
+  patch?: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) => Promise<HttpResponse<T>>;
+  delete?: <T = unknown>(path: string, options?: RequestOptions) => Promise<HttpResponse<T>>;
 }
 

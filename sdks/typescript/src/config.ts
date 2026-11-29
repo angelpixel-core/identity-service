@@ -22,10 +22,10 @@ export function createDefaultTransport(baseUrl: string, defaultHeaders: Record<s
     return `${cleanBase}${cleanPath}`;
   };
 
-  const request = async <T = any>(
+  const request = async <T = unknown>(
     method: string,
     path: string,
-    body?: any,
+    body?: unknown,
     options?: RequestOptions
   ): Promise<HttpResponse<T>> => {
     const url = sanitizeUrl(path);
@@ -47,7 +47,7 @@ export function createDefaultTransport(baseUrl: string, defaultHeaders: Record<s
       });
 
       const contentType = res.headers.get('content-type') || '';
-      let data: any = null;
+      let data: unknown = null;
       if (contentType.includes('application/json')) {
         data = await res.json();
       } else {
@@ -60,7 +60,7 @@ export function createDefaultTransport(baseUrl: string, defaultHeaders: Record<s
 
       return {
         status: res.status,
-        data,
+        data: data as T,
       };
     } finally {
       clearTimeout(timeoutId);
@@ -68,11 +68,11 @@ export function createDefaultTransport(baseUrl: string, defaultHeaders: Record<s
   };
 
   return {
-    get: <T = any>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
-    post: <T = any>(path: string, body?: any, options?: RequestOptions) => request<T>('POST', path, body, options),
-    put: <T = any>(path: string, body?: any, options?: RequestOptions) => request<T>('PUT', path, body, options),
-    patch: <T = any>(path: string, body?: any, options?: RequestOptions) => request<T>('PATCH', path, body, options),
-    delete: <T = any>(path: string, options?: RequestOptions) => request<T>('DELETE', path, undefined, options),
+    get: <T = unknown>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
+    post: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, body, options),
+    put: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) => request<T>('PUT', path, body, options),
+    patch: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) => request<T>('PATCH', path, body, options),
+    delete: <T = unknown>(path: string, options?: RequestOptions) => request<T>('DELETE', path, undefined, options),
   };
 }
 

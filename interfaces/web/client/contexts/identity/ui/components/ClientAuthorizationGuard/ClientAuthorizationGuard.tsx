@@ -37,12 +37,13 @@ export function ClientAuthorizationGuard({
     try {
       await client.validateOrigin({ clientId, origin: currentOrigin });
       setAuthorized(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorObj = typeof err === 'object' && err !== null ? (err as { status?: number; errorCode?: string; message?: string }) : {};
       setAuthorized(false);
       setError({
-        status: err?.status,
-        errorCode: err?.errorCode || 'client_authorization_error',
-        message: err?.message || 'Failed to authorize client application origin',
+        status: errorObj.status,
+        errorCode: errorObj.errorCode || 'client_authorization_error',
+        message: (err instanceof Error ? err.message : errorObj.message) || 'Failed to authorize client application origin',
       });
     } finally {
       setLoading(false);

@@ -37,8 +37,8 @@ export class UserController {
       });
 
       res.status(200).json(profile);
-    } catch (error: any) {
-      if (error?.message?.includes('not found')) {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message.includes('not found')) {
         res.status(404).json({ error: 'User not found' });
         return;
       }
@@ -63,12 +63,12 @@ export class UserController {
       });
 
       res.status(200).json(updatedProfile);
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof DomainValidationError) {
         res.status(400).json({ error: error.message });
         return;
       }
-      if (error?.message?.includes('not found')) {
+      if (error instanceof Error && error.message.includes('not found')) {
         res.status(404).json({ error: 'User not found' });
         return;
       }
@@ -97,12 +97,12 @@ export class UserController {
       });
 
       res.status(204).send();
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof DomainValidationError) {
         res.status(400).json({ error: error.message });
         return;
       }
-      if (error?.message?.includes('not found')) {
+      if (error instanceof Error && error.message.includes('not found')) {
         res.status(404).json({ error: 'User not found' });
         return;
       }

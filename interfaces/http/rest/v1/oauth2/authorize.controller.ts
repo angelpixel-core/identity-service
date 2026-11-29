@@ -48,10 +48,17 @@ function extractAuthorizeParams(req: Request) {
   };
 }
 
-function handleAuthorizeError(error: any, res: Response, next: NextFunction): void {
-  const isOAuthError =
-    error instanceof OAuth2AuthenticationError || (error && typeof error === 'object' && error.errorCode);
-  if (isOAuthError) {
+type OAuthErrorLike = { statusCode?: number; errorCode: string; errorDescription?: string };
+
+function isOAuthErrorLike(error: unknown): error is OAuthErrorLike {
+  return (
+    error instanceof OAuth2AuthenticationError ||
+    (typeof error === 'object' && error !== null && 'errorCode' in error && typeof (error as OAuthErrorLike).errorCode === 'string')
+  );
+}
+
+function handleAuthorizeError(error: unknown, res: Response, next: NextFunction): void {
+  if (isOAuthErrorLike(error)) {
     res.status(error.statusCode || 400).json({
       error: error.errorCode,
       error_description: error.errorDescription,
@@ -119,7 +126,7 @@ export class OAuth2AuthorizeController {
       }
 
       res.redirect(302, result.callbackUrl);
-    } catch (error: any) {
+    } catch (error: unknown) {
       handleAuthorizeError(error, res, next);
     }
   };

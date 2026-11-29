@@ -50,8 +50,8 @@ export function UserProfileCard({
     try {
       const data = await fetchProfile();
       setProfile(data);
-    } catch (err: any) {
-      setError(err?.message || 'Failed to load profile');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load profile');
     } finally {
       setLoading(false);
     }

@@ -165,8 +165,8 @@ export class AuthController {
         );
       }
       res.status(200).json(profile);
-    } catch (error: any) {
-      if (error?.message?.includes('not found')) {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message.includes('not found')) {
         res.status(404).json({ error: error.message });
         return;
       }

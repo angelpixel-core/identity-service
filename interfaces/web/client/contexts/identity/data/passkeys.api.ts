@@ -30,15 +30,40 @@ export function bufferToBase64url(buf: ArrayBuffer | Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+export interface PasskeyCredentialDescriptorJSON {
+  id: string;
+  type: PublicKeyCredentialType;
+  transports?: AuthenticatorTransport[];
+}
+
+export interface PasskeyRequestOptionsJSON {
+  challenge: string;
+  timeout?: number;
+  rpId?: string;
+  allowCredentials?: PasskeyCredentialDescriptorJSON[];
+  userVerification?: UserVerificationRequirement;
+}
+
+export interface PasskeyCreationOptionsJSON {
+  challenge: string;
+  rp: PublicKeyCredentialRpEntity;
+  user: { id?: string; name: string; displayName: string };
+  pubKeyCredParams?: PublicKeyCredentialParameters[];
+  timeout?: number;
+  excludeCredentials?: PasskeyCredentialDescriptorJSON[];
+  authenticatorSelection?: AuthenticatorSelectionCriteria;
+  attestation?: AttestationConveyancePreference;
+}
+
 function mapCredentialDescriptors(rawList: unknown): PublicKeyCredentialDescriptor[] {
   if (!Array.isArray(rawList)) return [];
-  return rawList.map((cred: any) => ({
+  return rawList.map((cred: PasskeyCredentialDescriptorJSON) => ({
     ...cred,
     id: base64urlToUint8Array(String(cred.id)) as unknown as BufferSource,
   }));
 }
 
-export function buildPasskeyRequestOptions(opts: Record<string, any>): PublicKeyCredentialRequestOptions {
+export function buildPasskeyRequestOptions(opts: PasskeyRequestOptionsJSON): PublicKeyCredentialRequestOptions {
   return {
     ...opts,
     challenge: base64urlToUint8Array(String(opts.challenge)) as unknown as BufferSource,
@@ -47,7 +72,7 @@ export function buildPasskeyRequestOptions(opts: Record<string, any>): PublicKey
 }
 
 export function buildPasskeyCreationOptions(
-  opts: Record<string, any>,
+  opts: PasskeyCreationOptionsJSON,
   fallbackUserId: string
 ): PublicKeyCredentialCreationOptions {
   return {
@@ -101,8 +126,8 @@ export async function requestPasskeyLoginOptions(params: {
   tenantId: string;
   email?: string;
   clientId?: string;
-}): Promise<Record<string, any>> {
-  const res = await apiRequest<Record<string, any> & { message?: string; error?: string }>(
+}): Promise<PasskeyRequestOptionsJSON> {
+  const res = await apiRequest<PasskeyRequestOptionsJSON & { message?: string; error?: string }>(
     '/api/v1/auth/passkeys/login/options',
     {
       method: 'POST',
@@ -159,8 +184,8 @@ export async function listRegisteredPasskeys(
 export async function requestPasskeyRegistrationOptions(
   session: Pick<AuthSession, 'token' | 'tenantId' | 'email'>,
   clientId?: string
-): Promise<Record<string, any>> {
-  const res = await apiRequest<Record<string, any> & { message?: string; error?: string }>(
+): Promise<PasskeyCreationOptionsJSON> {
+  const res = await apiRequest<PasskeyCreationOptionsJSON & { message?: string; error?: string }>(
     '/api/v1/auth/passkeys/register/options',
     {
       method: 'POST',
