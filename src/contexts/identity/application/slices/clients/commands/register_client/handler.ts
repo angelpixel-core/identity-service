@@ -37,29 +37,24 @@ export interface RegisterClientResultDTO extends ClientSafeViewDTO {
   readonly clientSecret?: string;
 }
 
+const PROFILE_MAP: Record<string, { clientType: ClientType; clientProfile: ClientProfile }> = {
+  spa: { clientType: 'public', clientProfile: 'spa' },
+  native: { clientType: 'public', clientProfile: 'native' },
+  web: { clientType: 'confidential', clientProfile: 'web' },
+  m2m: { clientType: 'confidential', clientProfile: 'm2m' },
+};
+
 export function resolveClientTypeAndProfile(
   rawType?: ClientType | ClientProfile,
   rawProfile?: ClientProfile
 ): { clientType: ClientType; clientProfile: ClientProfile } {
   const candidate = rawProfile ?? rawType ?? 'spa';
-  switch (candidate) {
-    case 'spa':
-      return { clientType: 'public', clientProfile: 'spa' };
-    case 'native':
-      return { clientType: 'public', clientProfile: 'native' };
-    case 'web':
-      return { clientType: 'confidential', clientProfile: 'web' };
-    case 'm2m':
-      return { clientType: 'confidential', clientProfile: 'm2m' };
-    case 'public':
-      return { clientType: 'public', clientProfile: rawProfile ?? 'spa' };
-    case 'confidential':
-      return { clientType: 'confidential', clientProfile: rawProfile ?? 'm2m' };
-    default:
-      throw new DomainValidationError(
-        `Invalid clientType/clientProfile: "${String(candidate)}". Allowed: spa, web, native, m2m, public, confidential.`
-      );
-  }
+  if (PROFILE_MAP[candidate]) return PROFILE_MAP[candidate];
+  if (candidate === 'public') return { clientType: 'public', clientProfile: rawProfile ?? 'spa' };
+  if (candidate === 'confidential') return { clientType: 'confidential', clientProfile: rawProfile ?? 'm2m' };
+  throw new DomainValidationError(
+    `Invalid clientType/clientProfile: "${String(candidate)}". Allowed: spa, web, native, m2m, public, confidential.`
+  );
 }
 
 export function toClientSafeViewDTO(client: ClientApplication): ClientSafeViewDTO {
@@ -94,6 +89,39 @@ export class RegisterClientCommandHandler {
     private readonly auditLogger: SecurityAuditLoggerPort = new InMemorySecurityAuditLogger()
   ) {}
 
+  private buildClientId(command: RegisterClientCommand): ClientId {
+    const slug =
+      command.clientName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 28) || 'client';
+    const rawClientId = command.clientId?.trim() || `${slug}-${crypto.randomBytes(3).toString('hex')}`;
+    return ClientId.create(rawClientId);
+  }
+
+  private async issueClientSecretIfConfidential(
+    clientType: ClientType
+  ): Promise<{ plainSecret?: string; clientSecretHash: string | null }> {
+    if (clientType !== 'confidential') return { clientSecretHash: null };
+    const plainSecret = crypto.randomBytes(32).toString('base64url');
+    const clientSecretHash = await this.hashProvider.hash(plainSecret);
+    return { plainSecret, clientSecretHash };
+  }
+
+  private resolveGrantsAndScopes(
+    command: RegisterClientCommand,
+    clientProfile: ClientProfile
+  ): { allowedGrantTypes: string[]; scopes: string[] } {
+    const defaultGrantTypes =
+      clientProfile === 'm2m' ? ['client_credentials'] : ['authorization_code', 'refresh_token'];
+    const defaultScopes = clientProfile === 'm2m' ? ['identity:read'] : ['openid', 'profile'];
+    return {
+      allowedGrantTypes: command.allowedGrantTypes?.length ? command.allowedGrantTypes : defaultGrantTypes,
+      scopes: command.scopes?.length ? command.scopes : defaultScopes,
+    };
+  }
+
   public async execute(command: RegisterClientCommand): Promise<RegisterClientResultDTO> {
     const tenantId = command.tenantId?.trim();
     if (!tenantId) {
@@ -104,40 +132,14 @@ export class RegisterClientCommandHandler {
       command.clientType,
       command.clientProfile
     );
-
-    const rawClientId =
-      command.clientId?.trim() ||
-      `${command.clientName
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')
-        .slice(0, 28) || 'client'}-${crypto.randomBytes(3).toString('hex')}`;
-
-    const clientId = ClientId.create(rawClientId);
-
-    const existing = await this.clientRepository.findByClientId(clientId);
-    if (existing) {
-      throw new ResourceConflictError(
-        `Client application "${clientId.getValue()}" already exists`
-      );
+    const clientId = this.buildClientId(command);
+    if (await this.clientRepository.findByClientId(clientId)) {
+      throw new ResourceConflictError(`Client application "${clientId.getValue()}" already exists`);
     }
 
     const allowedOrigins = (command.allowedOrigins || []).map((o) => OriginDomain.create(o));
-    const defaultGrantTypes =
-      clientProfile === 'm2m'
-        ? ['client_credentials']
-        : clientType === 'confidential'
-          ? ['authorization_code', 'refresh_token']
-          : ['authorization_code', 'refresh_token'];
-
-    const defaultScopes = clientProfile === 'm2m' ? ['identity:read'] : ['openid', 'profile'];
-
-    let plainSecret: string | undefined;
-    let clientSecretHash: string | null = null;
-    if (clientType === 'confidential') {
-      plainSecret = crypto.randomBytes(32).toString('base64url');
-      clientSecretHash = await this.hashProvider.hash(plainSecret);
-    }
+    const { allowedGrantTypes, scopes } = this.resolveGrantsAndScopes(command, clientProfile);
+    const { plainSecret, clientSecretHash } = await this.issueClientSecretIfConfidential(clientType);
 
     const client = ClientApplication.create({
       id: crypto.randomUUID(),
@@ -149,34 +151,36 @@ export class RegisterClientCommandHandler {
       clientProfile,
       allowedOrigins,
       redirectUris: command.redirectUris ?? [],
-      allowedGrantTypes:
-        command.allowedGrantTypes && command.allowedGrantTypes.length > 0
-          ? command.allowedGrantTypes
-          : defaultGrantTypes,
-      scopes: command.scopes && command.scopes.length > 0 ? command.scopes : defaultScopes,
+      allowedGrantTypes,
+      scopes,
       status: 'active',
     });
 
     await this.clientRepository.save(client);
+    await this.emitClientCreatedAudit(client, tenantId, command.actorUserId);
 
+    const dto = toClientSafeViewDTO(client);
+    return plainSecret ? { ...dto, clientSecret: plainSecret } : dto;
+  }
+
+  private async emitClientCreatedAudit(
+    client: ClientApplication,
+    tenantId: string,
+    actorUserId?: string
+  ): Promise<void> {
     await this.auditLogger.logEvent({
       eventType: 'CLIENT_CREATED',
       severity: 'INFO',
       status: 'SUCCESS',
       tenantId,
       clientId: client.getClientId().getValue(),
-      actor: command.actorUserId
-        ? { userId: command.actorUserId, type: 'USER' }
-        : { type: 'SYSTEM' },
+      actor: actorUserId ? { userId: actorUserId, type: 'USER' } : { type: 'SYSTEM' },
       timestamp: new Date(),
       details: {
-        clientProfile,
-        clientType,
+        clientProfile: client.getClientProfile(),
+        clientType: client.getClientType(),
         scopes: client.getScopes(),
       },
     });
-
-    const dto = toClientSafeViewDTO(client);
-    return plainSecret ? { ...dto, clientSecret: plainSecret } : dto;
   }
 }

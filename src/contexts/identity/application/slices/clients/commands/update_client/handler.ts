@@ -1,5 +1,6 @@
 import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
 import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import type { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
 import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
 import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 import { ResourceNotFoundError } from '@identity/domain/exceptions/resource/error';
@@ -18,15 +19,46 @@ export class UpdateClientCommandHandler {
     private readonly auditLogger: SecurityAuditLoggerPort = new InMemorySecurityAuditLogger()
   ) {}
 
+  private applyStatusTransition(client: ClientApplication, status?: UpdateClientCommand['status']): void {
+    if (status === undefined) return;
+    if (status === 'suspended') {
+      client.suspend();
+      return;
+    }
+    if (status === 'active') {
+      client.reactivate();
+      return;
+    }
+    throw new DomainValidationError(
+      `Invalid client status "${String(status)}". Allowed: active, suspended.`
+    );
+  }
+
+  private applyConfigurationUpdates(client: ClientApplication, command: UpdateClientCommand): void {
+    const patchKeys: (keyof UpdateClientCommand)[] = [
+      'clientName',
+      'allowedOrigins',
+      'redirectUris',
+      'allowedGrantTypes',
+      'scopes',
+    ];
+    if (!patchKeys.some((k) => command[k] !== undefined)) return;
+
+    client.updateConfiguration({
+      clientName: command.clientName,
+      allowedOrigins: command.allowedOrigins?.map((o) => OriginDomain.create(o)),
+      redirectUris: command.redirectUris,
+      allowedGrantTypes: command.allowedGrantTypes,
+      scopes: command.scopes,
+    });
+  }
+
   public async execute(command: UpdateClientCommand): Promise<ClientSafeViewDTO> {
     const clientId = ClientId.create(command.clientId);
     const client = await this.clientRepository.findByClientId(clientId);
     if (!client) {
-      throw new ResourceNotFoundError(
-        `Client application "${clientId.getValue()}" was not found`
-      );
+      throw new ResourceNotFoundError(`Client application "${clientId.getValue()}" was not found`);
     }
-
     if (!command.isRootOperator && client.getTenantId() !== command.tenantId) {
       throw new OAuth2AuthenticationError(
         'access_denied',
@@ -36,35 +68,8 @@ export class UpdateClientCommandHandler {
     }
 
     const prevStatus = client.getStatus();
-
-    const hasConfigChanges =
-      command.clientName !== undefined ||
-      command.allowedOrigins !== undefined ||
-      command.redirectUris !== undefined ||
-      command.allowedGrantTypes !== undefined ||
-      command.scopes !== undefined;
-
-    if (hasConfigChanges) {
-      client.updateConfiguration({
-        clientName: command.clientName,
-        allowedOrigins: command.allowedOrigins?.map((o) => OriginDomain.create(o)),
-        redirectUris: command.redirectUris,
-        allowedGrantTypes: command.allowedGrantTypes,
-        scopes: command.scopes,
-      });
-    }
-
-    if (command.status !== undefined) {
-      if (command.status === 'suspended') {
-        client.suspend();
-      } else if (command.status === 'active') {
-        client.reactivate();
-      } else {
-        throw new DomainValidationError(
-          `Invalid client status "${String(command.status)}". Allowed: active, suspended.`
-        );
-      }
-    }
+    this.applyConfigurationUpdates(client, command);
+    this.applyStatusTransition(client, command.status);
 
     await this.clientRepository.save(client);
 

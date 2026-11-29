@@ -23,66 +23,71 @@ export class ValidateClientOriginQueryHandler {
     private readonly defaultTtlSeconds: number = 300
   ) {}
 
-  public async execute(query: ValidateClientOriginQuery): Promise<ClientValidationResultDTO> {
-    const rawClientId = query.clientId;
+  private async resolveClientSnapshot(clientId: ClientId): Promise<CachedRegisteredClientDTO | null> {
+    const cacheKey = `registered_client:${clientId.getValue()}`;
+    const cached = await this.cacheProvider.get<CachedRegisteredClientDTO>(cacheKey);
+    if (cached) return cached;
 
+    const client = await this.clientRepository.findByClientId(clientId);
+    if (!client) return null;
+
+    const snapshot: CachedRegisteredClientDTO = {
+      id: client.getId(),
+      clientId: client.getClientId().getValue(),
+      clientName: client.getClientName(),
+      clientType: client.getClientType(),
+      allowedOrigins: client.getAllowedOrigins().map((o) => o.getValue()),
+      redirectUris: client.getRedirectUris(),
+      allowedGrantTypes: client.getAllowedGrantTypes(),
+      scopes: client.getScopes(),
+      isActive: client.isActive(),
+    };
+    await this.cacheProvider.set(cacheKey, snapshot, this.defaultTtlSeconds);
+    return snapshot;
+  }
+
+  private parseClientId(rawClientId: unknown): { ok: true; clientId: ClientId } | { ok: false; result: ClientValidationResultDTO } {
     if (!rawClientId || typeof rawClientId !== 'string' || rawClientId.trim().length === 0) {
       return {
-        authorized: false,
-        clientId: '',
-        errorCode: 'missing_client_id',
-        message:
-          'Client ID is required via header "x-client-id", query parameter "client_id", or body "clientId".',
+        ok: false,
+        result: {
+          authorized: false,
+          clientId: '',
+          errorCode: 'missing_client_id',
+          message:
+            'Client ID is required via header "x-client-id", query parameter "client_id", or body "clientId".',
+        },
       };
     }
-
-    let clientId: ClientId;
     try {
-      clientId = ClientId.create(rawClientId);
+      return { ok: true, clientId: ClientId.create(rawClientId) };
     } catch (err: unknown) {
-      const errorMsg =
-        err instanceof DomainValidationError ? err.message : 'Invalid client_id format';
+      return {
+        ok: false,
+        result: {
+          authorized: false,
+          clientId: rawClientId,
+          errorCode: 'invalid_client_id',
+          message: err instanceof DomainValidationError ? err.message : 'Invalid client_id format',
+        },
+      };
+    }
+  }
+
+  public async execute(query: ValidateClientOriginQuery): Promise<ClientValidationResultDTO> {
+    const parsed = this.parseClientId(query.clientId);
+    if (!parsed.ok) return parsed.result;
+
+    const clientSnapshot = await this.resolveClientSnapshot(parsed.clientId);
+    if (!clientSnapshot) {
       return {
         authorized: false,
-        clientId: rawClientId,
-        errorCode: 'invalid_client_id',
-        message: errorMsg,
+        clientId: parsed.clientId.getValue(),
+        errorCode: 'client_not_found',
+        message: `Client application "${parsed.clientId.getValue()}" was not found in registered_clients.`,
       };
     }
 
-    const cacheKey = `registered_client:${clientId.getValue()}`;
-
-    // 1. Intento de lectura desde caché (Cache Hit)
-    let clientSnapshot = await this.cacheProvider.get<CachedRegisteredClientDTO>(cacheKey);
-
-    // 2. Cache Miss: Consulta a la persistencia y población de caché sanitizada
-    if (!clientSnapshot) {
-      const client = await this.clientRepository.findByClientId(clientId);
-      if (!client) {
-        return {
-          authorized: false,
-          clientId: clientId.getValue(),
-          errorCode: 'client_not_found',
-          message: `Client application "${clientId.getValue()}" was not found in registered_clients.`,
-        };
-      }
-
-      clientSnapshot = {
-        id: client.getId(),
-        clientId: client.getClientId().getValue(),
-        clientName: client.getClientName(),
-        clientType: client.getClientType(),
-        allowedOrigins: client.getAllowedOrigins().map((o) => o.getValue()),
-        redirectUris: client.getRedirectUris(),
-        allowedGrantTypes: client.getAllowedGrantTypes(),
-        scopes: client.getScopes(),
-        isActive: client.isActive(),
-      };
-
-      await this.cacheProvider.set(cacheKey, clientSnapshot, this.defaultTtlSeconds);
-    }
-
-    // 3. Evaluación de estado activo del cliente
     if (!clientSnapshot.isActive) {
       return {
         authorized: false,

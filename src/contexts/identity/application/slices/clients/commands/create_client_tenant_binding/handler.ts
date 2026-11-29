@@ -30,10 +30,11 @@ export class CreateClientTenantBindingCommandHandler {
     private readonly cacheProvider?: CacheProviderPort
   ) {}
 
-  public async execute(cmd: CreateClientTenantBindingCommand): Promise<ClientTenantBindingDTO> {
-    const clientId = ClientId.create(cmd.clientId);
-    const tenantId = TenantId.create(cmd.tenantId);
-
+  private async assertBindingPreconditions(
+    cmd: CreateClientTenantBindingCommand,
+    clientId: ClientId,
+    tenantId: TenantId
+  ): Promise<string | null> {
     if (!cmd.isRootOperator && tenantId.getValue() !== cmd.callerTenantId) {
       throw new OAuth2AuthenticationError(
         'access_denied',
@@ -41,30 +42,28 @@ export class CreateClientTenantBindingCommandHandler {
         403
       );
     }
-
     const client = await this.clientRepository.findByClientId(clientId);
     if (!client) {
-      throw new ResourceNotFoundError(
-        `Client application "${clientId.getValue()}" was not found`
-      );
+      throw new ResourceNotFoundError(`Client application "${clientId.getValue()}" was not found`);
     }
-
-    const existingPair = await this.bindingRepository.findByClientAndTenant(clientId, tenantId);
-    if (existingPair) {
+    if (await this.bindingRepository.findByClientAndTenant(clientId, tenantId)) {
       throw new ResourceConflictError(
         `Binding already exists for client "${clientId.getValue()}" and tenant "${tenantId.getValue()}"`
       );
     }
-
     const normalizedDomain = normalizeCustomDomain(cmd.customDomain);
-    if (normalizedDomain) {
-      const domainOwner = await this.bindingRepository.findByCustomDomain(normalizedDomain);
-      if (domainOwner) {
-        throw new ResourceConflictError(
-          `Custom domain "${normalizedDomain}" is already bound to another tenant/client`
-        );
-      }
+    if (normalizedDomain && (await this.bindingRepository.findByCustomDomain(normalizedDomain))) {
+      throw new ResourceConflictError(
+        `Custom domain "${normalizedDomain}" is already bound to another tenant/client`
+      );
     }
+    return normalizedDomain;
+  }
+
+  public async execute(cmd: CreateClientTenantBindingCommand): Promise<ClientTenantBindingDTO> {
+    const clientId = ClientId.create(cmd.clientId);
+    const tenantId = TenantId.create(cmd.tenantId);
+    const normalizedDomain = await this.assertBindingPreconditions(cmd, clientId, tenantId);
 
     const binding = ClientTenantBinding.create({
       id: crypto.randomUUID(),

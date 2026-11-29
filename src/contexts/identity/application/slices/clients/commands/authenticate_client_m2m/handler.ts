@@ -45,91 +45,98 @@ export class AuthenticateClientM2MCommandHandler {
     }
   }
 
+  private parseClientId(rawClientId?: string): ClientId {
+    if (!rawClientId || typeof rawClientId !== 'string' || rawClientId.trim().length === 0) {
+      throw new OAuth2AuthenticationError('invalid_request', 'Missing client_id parameter', 400);
+    }
+    try {
+      return ClientId.create(rawClientId);
+    } catch (err: unknown) {
+      const msg = err instanceof DomainValidationError ? err.message : 'Invalid client_id format';
+      throw new OAuth2AuthenticationError('invalid_client', `Client authentication failed: ${msg}`, 401);
+    }
+  }
+
+  private parseClientSecret(rawSecret?: string): ClientSecret | undefined {
+    if (!rawSecret || typeof rawSecret !== 'string' || rawSecret.trim().length === 0) {
+      return undefined;
+    }
+    try {
+      return ClientSecret.create(rawSecret);
+    } catch {
+      throw new OAuth2AuthenticationError('invalid_client', 'Client authentication failed: invalid client credentials', 401);
+    }
+  }
+
+  private authorizeRequestedScopes(
+    client: Awaited<ReturnType<ClientApplicationRepositoryPort['findByClientId']>> & object,
+    clientId: ClientId,
+    rawScope?: string
+  ): string | undefined {
+    const requestedScopes =
+      rawScope && typeof rawScope === 'string' && rawScope.trim().length > 0
+        ? rawScope.trim().split(/\s+/).filter(Boolean)
+        : undefined;
+    const scopeResult = client.filterAuthorizedScopes(requestedScopes);
+    if (!scopeResult.authorized) {
+      throw new OAuth2AuthenticationError(
+        'invalid_scope',
+        `Requested scope "${scopeResult.unauthorizedScope}" is not authorized for client "${clientId.getValue()}"`,
+        400
+      );
+    }
+    return scopeResult.grantedScopes.length > 0 ? scopeResult.grantedScopes.join(' ') : undefined;
+  }
+
+  private async authenticateAndAuthorizeScopes(command: AuthenticateClientM2MCommand): Promise<{
+    clientId: ClientId;
+    grantedScope?: string;
+  }> {
+    if (!command.grantType || typeof command.grantType !== 'string' || command.grantType.trim().length === 0) {
+      throw new OAuth2AuthenticationError('invalid_request', 'Missing grant_type parameter', 400);
+    }
+    if (command.grantType !== 'client_credentials') {
+      throw new OAuth2AuthenticationError(
+        'unsupported_grant_type',
+        `Unsupported grant_type: "${command.grantType}". Only "client_credentials" is supported on this endpoint.`,
+        400
+      );
+    }
+    const clientId = this.parseClientId(command.clientId);
+    const client = await this.clientRepository.findByClientId(clientId);
+    if (!client) {
+      throw new OAuth2AuthenticationError('invalid_client', `Client application "${clientId.getValue()}" was not found`, 401);
+    }
+    await client.validateClientCredentialsGrant(this.parseClientSecret(command.clientSecret), this.hashProvider);
+
+    return {
+      clientId,
+      grantedScope: this.authorizeRequestedScopes(client, clientId, command.scope),
+    };
+  }
+
+  private async recordFailureAndRethrow(err: unknown, command: AuthenticateClientM2MCommand): Promise<never> {
+    this.metricsPort?.recordAuthAttempt({ method: 'client_credentials', result: 'failure' });
+    const reason =
+      err instanceof OAuth2AuthenticationError
+        ? `${err.errorCode}: ${err.errorDescription}`
+        : err instanceof Error
+        ? err.message
+        : 'unknown_authentication_error';
+
+    await this.auditLogger.logEvent({
+      eventType: 'client_authentication_failed',
+      clientId: command.clientId || undefined,
+      timestamp: new Date(),
+      ip: command.ip,
+      reason,
+    });
+    throw err;
+  }
+
   public async execute(command: AuthenticateClientM2MCommand): Promise<OAuth2TokenResponseDTO> {
     try {
-      // 1. Validar grant_type
-      if (!command.grantType || typeof command.grantType !== 'string' || command.grantType.trim().length === 0) {
-        throw new OAuth2AuthenticationError(
-          'invalid_request',
-          'Missing grant_type parameter',
-          400
-        );
-      }
-
-      if (command.grantType !== 'client_credentials') {
-        throw new OAuth2AuthenticationError(
-          'unsupported_grant_type',
-          `Unsupported grant_type: "${command.grantType}". Only "client_credentials" is supported on this endpoint.`,
-          400
-        );
-      }
-
-      // 2. Validar client_id
-      if (!command.clientId || typeof command.clientId !== 'string' || command.clientId.trim().length === 0) {
-        throw new OAuth2AuthenticationError(
-          'invalid_request',
-          'Missing client_id parameter',
-          400
-        );
-      }
-
-      let clientId: ClientId;
-      try {
-        clientId = ClientId.create(command.clientId);
-      } catch (err: unknown) {
-        const msg = err instanceof DomainValidationError ? err.message : 'Invalid client_id format';
-        throw new OAuth2AuthenticationError(
-          'invalid_client',
-          `Client authentication failed: ${msg}`,
-          401
-        );
-      }
-
-      // 3. Recuperar agregado ClientApplication
-      const client = await this.clientRepository.findByClientId(clientId);
-      if (!client) {
-        throw new OAuth2AuthenticationError(
-          'invalid_client',
-          `Client application "${clientId.getValue()}" was not found`,
-          401
-        );
-      }
-
-      // 4. Normalizar VO ClientSecret si fue provisto
-      let clientSecret: ClientSecret | undefined;
-      if (command.clientSecret && typeof command.clientSecret === 'string' && command.clientSecret.trim().length > 0) {
-        try {
-          clientSecret = ClientSecret.create(command.clientSecret);
-        } catch {
-          throw new OAuth2AuthenticationError(
-            'invalid_client',
-            'Client authentication failed: invalid client credentials',
-            401
-          );
-        }
-      }
-
-      // 5. Validar concesión M2M y credenciales en el agregado de dominio
-      await client.validateClientCredentialsGrant(clientSecret, this.hashProvider);
-
-      // 6. Validar y normalizar scopes solicitados mediante el agregado
-      let requestedScopes: string[] | undefined;
-      if (command.scope && typeof command.scope === 'string' && command.scope.trim().length > 0) {
-        requestedScopes = command.scope.trim().split(/\s+/).filter(Boolean);
-      }
-
-      const scopeResult = client.filterAuthorizedScopes(requestedScopes);
-      if (!scopeResult.authorized) {
-        throw new OAuth2AuthenticationError(
-          'invalid_scope',
-          `Requested scope "${scopeResult.unauthorizedScope}" is not authorized for client "${clientId.getValue()}"`,
-          400
-        );
-      }
-
-      const grantedScope = scopeResult.grantedScopes.length > 0 ? scopeResult.grantedScopes.join(' ') : undefined;
-
-      // 7. Emitir token JWT con claims RFC 7519 y RFC 6749
+      const { clientId, grantedScope } = await this.authenticateAndAuthorizeScopes(command);
       const jti = crypto.randomUUID();
       const access_token = await this.tokenProvider.generateToken({
         userId: clientId.getValue(),
@@ -144,28 +151,15 @@ export class AuthenticateClientM2MCommandHandler {
         },
       });
 
-      // 8. Registrar evento de auditoría exitoso
       await this.auditLogger.logEvent({
         eventType: 'client_authenticated',
         clientId: clientId.getValue(),
         timestamp: new Date(),
         ip: command.ip,
-        metadata: {
-          scope: grantedScope,
-          token_type: 'Bearer',
-          jti,
-        },
+        metadata: { scope: grantedScope, token_type: 'Bearer', jti },
       });
-
-      this.metricsPort?.recordAuthAttempt({
-        method: 'client_credentials',
-        result: 'success',
-      });
-
-      this.metricsPort?.recordTokensIssued({
-        grantType: 'client_credentials',
-        tokenType: 'access',
-      });
+      this.metricsPort?.recordAuthAttempt({ method: 'client_credentials', result: 'success' });
+      this.metricsPort?.recordTokensIssued({ grantType: 'client_credentials', tokenType: 'access' });
 
       return {
         access_token,
@@ -174,27 +168,7 @@ export class AuthenticateClientM2MCommandHandler {
         ...(grantedScope ? { scope: grantedScope } : {}),
       };
     } catch (err: unknown) {
-      this.metricsPort?.recordAuthAttempt({
-        method: 'client_credentials',
-        result: 'failure',
-      });
-
-      const reason =
-        err instanceof OAuth2AuthenticationError
-          ? `${err.errorCode}: ${err.errorDescription}`
-          : err instanceof Error
-          ? err.message
-          : 'unknown_authentication_error';
-
-      await this.auditLogger.logEvent({
-        eventType: 'client_authentication_failed',
-        clientId: command.clientId || undefined,
-        timestamp: new Date(),
-        ip: command.ip,
-        reason,
-      });
-
-      throw err;
+      return this.recordFailureAndRethrow(err, command);
     }
   }
 }

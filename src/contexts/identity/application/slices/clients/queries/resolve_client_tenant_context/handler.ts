@@ -46,23 +46,72 @@ export class ResolveClientTenantContextQueryHandler {
     });
   }
 
-  public async execute(
-    query: ResolveClientTenantContextQuery
-  ): Promise<ResolvedClientTenantContextDTO> {
-    if (!query.clientId || !query.clientId.trim()) {
+  private parseClientIdOrThrow(rawClientId: string | undefined): ClientId {
+    if (!rawClientId || !rawClientId.trim()) {
       throw new OAuth2AuthenticationError('invalid_request', 'Missing client_id parameter', 400);
     }
-
-    let clientId: ClientId;
     try {
-      clientId = ClientId.create(query.clientId);
+      return ClientId.create(rawClientId);
     } catch {
       throw new OAuth2AuthenticationError('invalid_client', 'Invalid client_id format', 400);
     }
+  }
 
-    const hasExplicitTenant = Boolean(query.tenantId && query.tenantId.trim());
-    const hasExplicitDomain = Boolean(query.domain && query.domain.trim());
-    if (!hasExplicitTenant && !hasExplicitDomain) {
+  private async resolveBindingByTenantOrDomain(
+    query: ResolveClientTenantContextQuery,
+    clientId: ClientId
+  ): Promise<ClientTenantBinding | null> {
+    const tenantStr = query.tenantId?.trim();
+    const domainStr = query.domain?.trim();
+    if (!tenantStr) {
+      return domainStr ? this.bindingRepository.findByClientAndDomain(clientId, domainStr) : null;
+    }
+
+    let tenantId: TenantId;
+    try {
+      tenantId = TenantId.create(tenantStr);
+    } catch {
+      await this.logViolation(query, 'Invalid tenant_id format');
+      throw new OAuth2AuthenticationError('forbidden_tenant_client_binding', 'Invalid tenant_id format', 403);
+    }
+    const binding = await this.bindingRepository.findByClientAndTenant(clientId, tenantId);
+    if (binding && domainStr) {
+      const domainBinding = await this.bindingRepository.findByClientAndDomain(clientId, domainStr);
+      if (!domainBinding || domainBinding.getId() !== binding.getId()) {
+        await this.logViolation(query, 'tenant_id and domain do not match the same binding');
+        throw new OAuth2AuthenticationError('forbidden_tenant_client_binding', 'Mismatch between tenant_id and domain binding', 403);
+      }
+    }
+    return binding;
+  }
+
+  private async assertBindingAllowsNavigation(
+    query: ResolveClientTenantContextQuery,
+    binding: ClientTenantBinding
+  ): Promise<void> {
+    if (query.redirectUri?.trim() && !binding.matchesRedirectUri(query.redirectUri)) {
+      await this.logViolation(query, `redirect_uri "${query.redirectUri}" not in binding allowlist`);
+      throw new OAuth2AuthenticationError(
+        'invalid_redirect_uri',
+        `redirect_uri "${query.redirectUri}" is not authorized for this client-tenant binding`,
+        400
+      );
+    }
+    if (query.origin?.trim() && !binding.matchesCorsOrigin(query.origin)) {
+      await this.logViolation(query, `Origin "${query.origin}" not in binding CORS allowlist`);
+      throw new OAuth2AuthenticationError(
+        'forbidden_tenant_client_binding',
+        `Origin "${query.origin}" is not authorized for this client-tenant binding`,
+        403
+      );
+    }
+  }
+
+  public async execute(
+    query: ResolveClientTenantContextQuery
+  ): Promise<ResolvedClientTenantContextDTO> {
+    const clientId = this.parseClientIdOrThrow(query.clientId);
+    if (!query.tenantId?.trim() && !query.domain?.trim()) {
       await this.logViolation(query, 'Missing explicit tenant_id or domain');
       throw new OAuth2AuthenticationError(
         'forbidden_tenant_client_binding',
@@ -81,38 +130,7 @@ export class ResolveClientTenantContextQueryHandler {
       );
     }
 
-    let binding: ClientTenantBinding | null = null;
-    if (hasExplicitTenant) {
-      let tenantId: TenantId;
-      try {
-        tenantId = TenantId.create(query.tenantId!);
-      } catch {
-        await this.logViolation(query, 'Invalid tenant_id format');
-        throw new OAuth2AuthenticationError(
-          'forbidden_tenant_client_binding',
-          'Invalid tenant_id format',
-          403
-        );
-      }
-      binding = await this.bindingRepository.findByClientAndTenant(clientId, tenantId);
-      if (binding && hasExplicitDomain) {
-        const domainBinding = await this.bindingRepository.findByClientAndDomain(
-          clientId,
-          query.domain!
-        );
-        if (!domainBinding || domainBinding.getId() !== binding.getId()) {
-          await this.logViolation(query, 'tenant_id and domain do not match the same binding');
-          throw new OAuth2AuthenticationError(
-            'forbidden_tenant_client_binding',
-            'Mismatch between tenant_id and domain binding',
-            403
-          );
-        }
-      }
-    } else if (hasExplicitDomain) {
-      binding = await this.bindingRepository.findByClientAndDomain(clientId, query.domain!);
-    }
-
+    const binding = await this.resolveBindingByTenantOrDomain(query, clientId);
     if (!binding || !binding.isActive()) {
       await this.logViolation(query, 'No active client-tenant binding found');
       throw new OAuth2AuthenticationError(
@@ -122,27 +140,7 @@ export class ResolveClientTenantContextQueryHandler {
       );
     }
 
-    if (query.redirectUri && query.redirectUri.trim()) {
-      if (!binding.matchesRedirectUri(query.redirectUri)) {
-        await this.logViolation(query, `redirect_uri "${query.redirectUri}" not in binding allowlist`);
-        throw new OAuth2AuthenticationError(
-          'invalid_redirect_uri',
-          `redirect_uri "${query.redirectUri}" is not authorized for this client-tenant binding`,
-          400
-        );
-      }
-    }
-
-    if (query.origin && query.origin.trim()) {
-      if (!binding.matchesCorsOrigin(query.origin)) {
-        await this.logViolation(query, `Origin "${query.origin}" not in binding CORS allowlist`);
-        throw new OAuth2AuthenticationError(
-          'forbidden_tenant_client_binding',
-          `Origin "${query.origin}" is not authorized for this client-tenant binding`,
-          403
-        );
-      }
-    }
+    await this.assertBindingAllowsNavigation(query, binding);
 
     return {
       bindingId: binding.getId(),
@@ -154,6 +152,16 @@ export class ResolveClientTenantContextQueryHandler {
     };
   }
 
+  private async hasRegisteredBindingsForClient(rawClientId?: string): Promise<boolean> {
+    if (!rawClientId?.trim()) return false;
+    try {
+      const existingBindings = await this.bindingRepository.findByClientId(ClientId.create(rawClientId));
+      return existingBindings.length > 0;
+    } catch {
+      return false;
+    }
+  }
+
   /**
    * Resuelve el contexto solo cuando existen parámetros explícitos (tenantId/domain)
    * o bindings registrados para el clientId; en caso contrario retorna null.
@@ -161,25 +169,10 @@ export class ResolveClientTenantContextQueryHandler {
   public async resolveIfBoundOrExplicit(
     query: ResolveClientTenantContextQuery
   ): Promise<ResolvedClientTenantContextDTO | null> {
-    const hasExplicitTenant = Boolean(query.tenantId && query.tenantId.trim());
-    const hasExplicitDomain = Boolean(query.domain && query.domain.trim());
-
-    let hasBindings = false;
-    if (!hasExplicitTenant && !hasExplicitDomain && query.clientId && query.clientId.trim()) {
-      try {
-        const existingBindings = await this.bindingRepository.findByClientId(
-          ClientId.create(query.clientId)
-        );
-        hasBindings = existingBindings.length > 0;
-      } catch {
-        hasBindings = false;
-      }
-    }
-
-    if (!hasExplicitTenant && !hasExplicitDomain && !hasBindings) {
+    const hasExplicitParams = Boolean(query.tenantId?.trim() || query.domain?.trim());
+    if (!hasExplicitParams && !(await this.hasRegisteredBindingsForClient(query.clientId))) {
       return null;
     }
-
     return this.execute(query);
   }
 }

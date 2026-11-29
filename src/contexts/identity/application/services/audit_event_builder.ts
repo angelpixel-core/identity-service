@@ -137,15 +137,16 @@ export function buildCanonicalAuditEvent(
   traceContextReader?: TraceContextReaderPort
 ): CanonicalSecurityAuditEvent {
   const canonicalEventType = EVENT_TYPE_MAP[raw.eventType] ?? raw.eventType;
+  const trace = resolveTraceMetadata(raw.trace, traceContextReader);
 
   return Object.freeze({
-    timestamp: (raw.timestamp ?? new Date()).toISOString(),
+    timestamp: raw.timestamp ? raw.timestamp.toISOString() : new Date().toISOString(),
     logType: 'SECURITY_AUDIT',
     eventType: canonicalEventType,
     severity: resolveSeverity(raw.severity, canonicalEventType),
     tenantId: raw.tenantId,
     actor: buildCanonicalActor(raw),
-    trace: resolveTraceMetadata(raw.trace, traceContextReader),
+    trace,
     compliance: buildCanonicalCompliance(raw, canonicalEventType),
     action: raw.action ?? canonicalEventType.toLowerCase(),
     status: resolveStatus(raw.status, canonicalEventType),

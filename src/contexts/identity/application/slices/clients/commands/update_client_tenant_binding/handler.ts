@@ -22,6 +22,21 @@ export class UpdateClientTenantBindingCommandHandler {
     private readonly cacheProvider?: CacheProviderPort
   ) {}
 
+  private async assertCustomDomainAvailable(
+    customDomain: string | null | undefined,
+    bindingId: string
+  ): Promise<void> {
+    if (customDomain === undefined) return;
+    const normalized = normalizeCustomDomain(customDomain);
+    if (!normalized) return;
+    const owner = await this.bindingRepository.findByCustomDomain(normalized);
+    if (owner && owner.getId() !== bindingId) {
+      throw new ResourceConflictError(
+        `Custom domain "${normalized}" is already bound to another tenant/client`
+      );
+    }
+  }
+
   public async execute(cmd: UpdateClientTenantBindingCommand): Promise<ClientTenantBindingDTO> {
     const binding = await this.bindingRepository.findById(cmd.bindingId);
     if (!binding || binding.getClientId().getValue() !== cmd.clientId) {
@@ -36,17 +51,7 @@ export class UpdateClientTenantBindingCommandHandler {
       );
     }
 
-    if (cmd.customDomain !== undefined) {
-      const normalized = normalizeCustomDomain(cmd.customDomain);
-      if (normalized) {
-        const owner = await this.bindingRepository.findByCustomDomain(normalized);
-        if (owner && owner.getId() !== binding.getId()) {
-          throw new ResourceConflictError(
-            `Custom domain "${normalized}" is already bound to another tenant/client`
-          );
-        }
-      }
-    }
+    await this.assertCustomDomainAvailable(cmd.customDomain, binding.getId());
 
     binding.update({
       customDomain: cmd.customDomain,
