@@ -34,22 +34,9 @@ export class VerifyPasskeyRegistrationCommandHandler {
     private readonly auditLogger: SecurityAuditLoggerPort = new InMemorySecurityAuditLogger()
   ) {}
 
-  public async execute(cmd: VerifyPasskeyRegistrationCommand): Promise<PasskeySummaryDTO> {
-    const tenantId = TenantId.create(cmd.tenantId);
-    const persistedPolicy = await this.policyRepository.findByTenantId(tenantId);
-    const policy = persistedPolicy ?? TenantPolicy.defaultFor(tenantId);
-
-    if (!policy.getAllowedAuthMethods().passkeys) {
-      throw new OAuth2AuthenticationError(
-        'auth_method_disabled_for_tenant',
-        `Passkeys are disabled for tenant "${tenantId.getValue()}"`,
-        403
-      );
-    }
-
+  private async verifyChallengeAndAttestation(cmd: VerifyPasskeyRegistrationCommand, tenantId: TenantId) {
     const cacheKey = challengeCacheKey(tenantId.getValue(), cmd.userId);
     const stored = await this.cacheProvider.get<StoredRegistrationChallenge>(cacheKey);
-    // Single-use: eliminar inmediatamente el reto antes de verificar
     await this.cacheProvider.delete(cacheKey);
 
     if (!stored) {
@@ -101,19 +88,32 @@ export class VerifyPasskeyRegistrationCommandHandler {
         timestamp: new Date(),
         reason: 'attestation_verification_failed',
       });
+      throw new OAuth2AuthenticationError('invalid_webauthn_response', 'WebAuthn registration response could not be verified', 400);
+    }
+    return verification;
+  }
+
+  public async execute(cmd: VerifyPasskeyRegistrationCommand): Promise<PasskeySummaryDTO> {
+    const tenantId = TenantId.create(cmd.tenantId);
+    const persistedPolicy = await this.policyRepository.findByTenantId(tenantId);
+    const policy = persistedPolicy ?? TenantPolicy.defaultFor(tenantId);
+
+    if (!policy.getAllowedAuthMethods().passkeys) {
       throw new OAuth2AuthenticationError(
-        'invalid_webauthn_response',
-        'WebAuthn registration response could not be verified',
-        400
+        'auth_method_disabled_for_tenant',
+        `Passkeys are disabled for tenant "${tenantId.getValue()}"`,
+        403
       );
     }
+
+    const verification = await this.verifyChallengeAndAttestation(cmd, tenantId);
 
     const credential = WebAuthnCredential.create({
       id: randomUUID(),
       userId: cmd.userId,
       tenantId,
-      credentialId: verification.credentialId,
-      publicKeyCose: verification.publicKeyCose,
+      credentialId: verification.credentialId!,
+      publicKeyCose: verification.publicKeyCose!,
       counter: verification.counter ?? 0,
       transports: verification.transports ?? [],
       deviceType: verification.deviceType ?? 'singleDevice',

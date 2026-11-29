@@ -26,19 +26,9 @@ export class ProcessFederatedCallbackCommandHandler {
     this.providerResolver = providerResolver;
   }
 
-  public async execute(
-    command: ProcessFederatedCallbackCommand
-  ): Promise<ProcessFederatedCallbackResult> {
-    if (!command.code || command.code.trim() === '') {
-      throw new Error('Authorization code is required');
-    }
-    if (!command.state || command.state.trim() === '') {
-      throw new Error('State parameter is required');
-    }
-
-    let statePayload;
+  private async verifyCallbackState(state: string) {
     try {
-      statePayload = this.stateManager.verifyState(command.state);
+      return this.stateManager.verifyState(state);
     } catch (err: unknown) {
       const reasonMessage = err instanceof Error ? err.message : String(err);
       await this.auditLogger?.logEvent({
@@ -48,7 +38,12 @@ export class ProcessFederatedCallbackCommandHandler {
       });
       throw err;
     }
+  }
 
+  private async resolveProviderAdapter(
+    command: ProcessFederatedCallbackCommand,
+    statePayload: ReturnType<FederationStateManager['verifyState']>
+  ) {
     const providerId = command.provider || statePayload.provider;
     if (command.provider && command.provider !== statePayload.provider) {
       await this.auditLogger?.logEvent({
@@ -65,6 +60,17 @@ export class ProcessFederatedCallbackCommandHandler {
     if (!adapter) {
       throw new Error(`Unsupported identity provider: "${providerId}"`);
     }
+    return { providerId, adapter };
+  }
+
+  public async execute(
+    command: ProcessFederatedCallbackCommand
+  ): Promise<ProcessFederatedCallbackResult> {
+    if (!command.code?.trim()) throw new Error('Authorization code is required');
+    if (!command.state?.trim()) throw new Error('State parameter is required');
+
+    const statePayload = await this.verifyCallbackState(command.state);
+    const { providerId, adapter } = await this.resolveProviderAdapter(command, statePayload);
 
     try {
       const userProfile = await adapter.exchangeCodeAndVerifyToken({
@@ -85,20 +91,14 @@ export class ProcessFederatedCallbackCommandHandler {
         },
       });
 
-      return {
-        userProfile,
-        statePayload,
-      };
+      return { userProfile, statePayload };
     } catch (err: unknown) {
       const reasonMessage = err instanceof Error ? err.message : String(err);
       await this.auditLogger?.logEvent({
         eventType: 'federation_callback_failed',
         timestamp: new Date(),
         reason: `External IdP token exchange failed: ${reasonMessage}`,
-        metadata: {
-          provider: providerId,
-          tenantId: statePayload.tenantId,
-        },
+        metadata: { provider: providerId, tenantId: statePayload.tenantId },
       });
       throw err;
     }

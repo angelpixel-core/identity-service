@@ -18,7 +18,7 @@ export class IssueAuthorizationCodeCommandHandler {
     private readonly auditLogger?: SecurityAuditLoggerPort
   ) {}
 
-  public async execute(command: IssueAuthorizationCodeCommand): Promise<IssueAuthorizationCodeResultDto> {
+  private async validateAuthorizationClient(command: IssueAuthorizationCodeCommand) {
     if (command.responseType !== 'code') {
       throw new OAuth2AuthenticationError(
         'unsupported_response_type',
@@ -35,22 +35,11 @@ export class IssueAuthorizationCodeCommandHandler {
     }
 
     const client = await this.clientRepository.findByClientId(clientId);
-    if (!client) {
-      throw new OAuth2AuthenticationError('invalid_client', 'Client application not found', 401);
-    }
-
-    if (!client.isActive()) {
-      throw new OAuth2AuthenticationError('invalid_client', 'Client application is deactivated', 401);
-    }
-
+    if (!client) throw new OAuth2AuthenticationError('invalid_client', 'Client application not found', 401);
+    if (!client.isActive()) throw new OAuth2AuthenticationError('invalid_client', 'Client application is deactivated', 401);
     if (!client.hasGrantType('authorization_code')) {
-      throw new OAuth2AuthenticationError(
-        'unauthorized_client',
-        'Client is not authorized to use authorization_code grant type',
-        400
-      );
+      throw new OAuth2AuthenticationError('unauthorized_client', 'Client is not authorized to use authorization_code grant type', 400);
     }
-
     if (!client.isRedirectUriAllowed(command.redirectUri)) {
       throw new OAuth2AuthenticationError(
         'invalid_request',
@@ -58,25 +47,30 @@ export class IssueAuthorizationCodeCommandHandler {
         400
       );
     }
+    return client;
+  }
 
-    // Obligatoriedad de PKCE para clientes públicos (RFC 7636 y ADR-0006)
-    if (client.getClientType() === 'public') {
-      if (!command.codeChallenge || command.codeChallenge.trim().length === 0) {
-        throw new OAuth2AuthenticationError(
-          'invalid_request',
-          'code_challenge is required for public clients (RFC 7636 PKCE)',
-          400
-        );
-      }
-
-      if (command.codeChallengeMethod !== 'S256') {
-        throw new OAuth2AuthenticationError(
-          'invalid_request',
-          'Transform algorithm not supported: code_challenge_method must be S256',
-          400
-        );
-      }
+  private assertPkceForPublicClient(clientType: string, command: IssueAuthorizationCodeCommand): void {
+    if (clientType !== 'public') return;
+    if (!command.codeChallenge || command.codeChallenge.trim().length === 0) {
+      throw new OAuth2AuthenticationError(
+        'invalid_request',
+        'code_challenge is required for public clients (RFC 7636 PKCE)',
+        400
+      );
     }
+    if (command.codeChallengeMethod !== 'S256') {
+      throw new OAuth2AuthenticationError(
+        'invalid_request',
+        'Transform algorithm not supported: code_challenge_method must be S256',
+        400
+      );
+    }
+  }
+
+  public async execute(command: IssueAuthorizationCodeCommand): Promise<IssueAuthorizationCodeResultDto> {
+    const client = await this.validateAuthorizationClient(command);
+    this.assertPkceForPublicClient(client.getClientType(), command);
 
     const authCode = AuthorizationCode.create({
       clientId: client.getClientId(),

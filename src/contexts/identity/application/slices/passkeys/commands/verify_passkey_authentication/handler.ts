@@ -33,25 +33,24 @@ function authChallengeKey(tenantId: string, challenge: string): string {
   return `webauthn_auth:${tenantId}:${challenge}`;
 }
 
+function decodeChallengeFromClientData(clientDataJSON: unknown): string | null {
+  if (typeof clientDataJSON !== 'string' || !clientDataJSON.trim()) return null;
+  try {
+    const padded = clientDataJSON.replace(/-/g, '+').replace(/_/g, '/');
+    const parsed = JSON.parse(Buffer.from(padded, 'base64').toString('utf8'));
+    return typeof parsed?.challenge === 'string' ? parsed.challenge : null;
+  } catch {
+    return null;
+  }
+}
+
 function extractChallengeFromResponse(response: unknown): string | null {
   if (!response || typeof response !== 'object') return null;
   const r = response as { challenge?: unknown; response?: { clientDataJSON?: unknown } };
   if (typeof r.challenge === 'string' && r.challenge.trim()) {
     return r.challenge.trim();
   }
-  const clientDataJSON = r.response?.clientDataJSON;
-  if (typeof clientDataJSON === 'string' && clientDataJSON.trim()) {
-    try {
-      const padded = clientDataJSON.replace(/-/g, '+').replace(/_/g, '/');
-      const parsed = JSON.parse(Buffer.from(padded, 'base64').toString('utf8'));
-      if (typeof parsed?.challenge === 'string') {
-        return parsed.challenge;
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
+  return decodeChallengeFromClientData(r.response?.clientDataJSON);
 }
 
 
@@ -68,52 +67,36 @@ export class VerifyPasskeyAuthenticationCommandHandler {
     private readonly kycClaimsResolver?: KycClaimsResolver
   ) {}
 
-  public async execute(cmd: VerifyPasskeyAuthenticationCommand): Promise<PasskeyAuthSuccessDTO> {
-    const tenantId = TenantId.create(cmd.tenantId);
-    const persistedPolicy = await this.policyRepository.findByTenantId(tenantId);
-    const policy = persistedPolicy ?? TenantPolicy.defaultFor(tenantId);
+  private async logPasskeyAuthFailure(
+    tenantId: TenantId,
+    reason: string,
+    ip?: string,
+    userId?: string
+  ): Promise<void> {
+    await this.auditLogger.logEvent({
+      eventType: 'PASSKEY_AUTH_FAILED',
+      severity: 'WARN',
+      status: 'FAILURE',
+      tenantId: tenantId.getValue(),
+      ...(userId ? { actor: { userId, type: 'USER', ip } } : { ip }),
+      timestamp: new Date(),
+      reason,
+    });
+  }
 
-    if (!policy.getAllowedAuthMethods().passkeys) {
-      throw new OAuth2AuthenticationError(
-        'auth_method_disabled_for_tenant',
-        `Passkeys are disabled for tenant "${tenantId.getValue()}"`,
-        403
-      );
-    }
-
+  private async resolveChallengeAndCredential(cmd: VerifyPasskeyAuthenticationCommand, tenantId: TenantId) {
     const challenge = cmd.challenge?.trim() || extractChallengeFromResponse(cmd.response);
     if (!challenge) {
-      await this.auditLogger.logEvent({
-        eventType: 'PASSKEY_AUTH_FAILED',
-        severity: 'WARN',
-        status: 'FAILURE',
-        tenantId: tenantId.getValue(),
-        ip: cmd.ip,
-        timestamp: new Date(),
-        reason: 'missing_challenge',
-      });
+      await this.logPasskeyAuthFailure(tenantId, 'missing_challenge', cmd.ip);
       throw new OAuth2AuthenticationError('invalid_grant', 'Missing WebAuthn challenge', 401);
     }
 
     const key = authChallengeKey(tenantId.getValue(), challenge);
     const stored = await this.cacheProvider.get<StoredAuthChallenge>(key);
     await this.cacheProvider.delete(key);
-
     if (!stored) {
-      await this.auditLogger.logEvent({
-        eventType: 'PASSKEY_AUTH_FAILED',
-        severity: 'WARN',
-        status: 'FAILURE',
-        tenantId: tenantId.getValue(),
-        ip: cmd.ip,
-        timestamp: new Date(),
-        reason: 'expired_or_consumed_challenge',
-      });
-      throw new OAuth2AuthenticationError(
-        'invalid_grant',
-        'WebAuthn authentication challenge expired or already consumed',
-        401
-      );
+      await this.logPasskeyAuthFailure(tenantId, 'expired_or_consumed_challenge', cmd.ip);
+      throw new OAuth2AuthenticationError('invalid_grant', 'WebAuthn authentication challenge expired or already consumed', 401);
     }
 
     const rawResponse = (cmd.response ?? {}) as Record<string, unknown>;
@@ -121,24 +104,22 @@ export class VerifyPasskeyAuthenticationCommandHandler {
     const credential = credentialId
       ? await this.credentialRepository.findByCredentialId(credentialId, tenantId)
       : null;
-
     if (!credential) {
-      await this.auditLogger.logEvent({
-        eventType: 'PASSKEY_AUTH_FAILED',
-        severity: 'WARN',
-        status: 'FAILURE',
-        tenantId: tenantId.getValue(),
-        ip: cmd.ip,
-        timestamp: new Date(),
-        reason: 'credential_not_found',
-      });
+      await this.logPasskeyAuthFailure(tenantId, 'credential_not_found', cmd.ip);
       throw new OAuth2AuthenticationError('invalid_grant', 'Unknown Passkey credential', 401);
     }
+    return { stored, credential };
+  }
 
+  private async verifyAssertionResponse(
+    cmd: VerifyPasskeyAuthenticationCommand,
+    tenantId: TenantId,
+    stored: StoredAuthChallenge,
+    credential: NonNullable<Awaited<ReturnType<WebAuthnCredentialRepositoryPort['findByCredentialId']>>>
+  ) {
     if (!this.verifier.verifyAuthenticationResponse) {
       throw new Error('WebAuthnVerifierPort.verifyAuthenticationResponse is not configured');
     }
-
     let verification;
     try {
       verification = await this.verifier.verifyAuthenticationResponse({
@@ -154,54 +135,60 @@ export class VerifyPasskeyAuthenticationCommandHandler {
         },
       });
     } catch (err) {
-      await this.auditLogger.logEvent({
-        eventType: 'PASSKEY_AUTH_FAILED',
-        severity: 'WARN',
-        status: 'FAILURE',
-        tenantId: tenantId.getValue(),
-        actor: { userId: credential.getUserId(), type: 'USER', ip: cmd.ip },
-        timestamp: new Date(),
-        reason: err instanceof Error ? err.message : 'assertion_verification_failed',
-      });
+      const reason = err instanceof Error ? err.message : 'assertion_verification_failed';
+      await this.logPasskeyAuthFailure(tenantId, reason, cmd.ip, credential.getUserId());
       throw new OAuth2AuthenticationError('invalid_grant', 'Passkey verification failed', 401);
     }
-
     if (!verification.verified) {
-      await this.auditLogger.logEvent({
-        eventType: 'PASSKEY_AUTH_FAILED',
-        severity: 'WARN',
-        status: 'FAILURE',
-        tenantId: tenantId.getValue(),
-        actor: { userId: credential.getUserId(), type: 'USER', ip: cmd.ip },
-        timestamp: new Date(),
-        reason: 'assertion_not_verified',
-      });
+      await this.logPasskeyAuthFailure(tenantId, 'assertion_not_verified', cmd.ip, credential.getUserId());
       throw new OAuth2AuthenticationError('invalid_grant', 'Passkey verification failed', 401);
     }
+    return verification;
+  }
 
+  private async recordAssertionCounterOrThrow(
+    credential: NonNullable<Awaited<ReturnType<WebAuthnCredentialRepositoryPort['findByCredentialId']>>>,
+    newCounter: number,
+    tenantId: TenantId,
+    ip?: string
+  ): Promise<void> {
     try {
-      credential.recordAssertionCounter(verification.newCounter);
+      credential.recordAssertionCounter(newCounter);
     } catch {
       await this.auditLogger.logEvent({
         eventType: 'PASSKEY_CLONE_DETECTED',
         severity: 'CRITICAL',
         status: 'DENIED',
         tenantId: tenantId.getValue(),
-        actor: { userId: credential.getUserId(), type: 'USER', ip: cmd.ip },
+        actor: { userId: credential.getUserId(), type: 'USER', ip },
         timestamp: new Date(),
         reason: 'sign_count_regression',
         details: {
           credentialId: credential.getCredentialId(),
           storedCounter: credential.getCounter(),
-          receivedCounter: verification.newCounter,
+          receivedCounter: newCounter,
         },
       });
+      throw new OAuth2AuthenticationError('invalid_grant', 'Passkey clone detected (signCount regression)', 401);
+    }
+  }
+
+  public async execute(cmd: VerifyPasskeyAuthenticationCommand): Promise<PasskeyAuthSuccessDTO> {
+    const tenantId = TenantId.create(cmd.tenantId);
+    const persistedPolicy = await this.policyRepository.findByTenantId(tenantId);
+    const policy = persistedPolicy ?? TenantPolicy.defaultFor(tenantId);
+
+    if (!policy.getAllowedAuthMethods().passkeys) {
       throw new OAuth2AuthenticationError(
-        'invalid_grant',
-        'Passkey clone detected (signCount regression)',
-        401
+        'auth_method_disabled_for_tenant',
+        `Passkeys are disabled for tenant "${tenantId.getValue()}"`,
+        403
       );
     }
+
+    const { stored, credential } = await this.resolveChallengeAndCredential(cmd, tenantId);
+    const verification = await this.verifyAssertionResponse(cmd, tenantId, stored, credential);
+    await this.recordAssertionCounterOrThrow(credential, verification.newCounter, tenantId, cmd.ip);
 
     await this.credentialRepository.save(credential);
 
@@ -212,33 +199,11 @@ export class VerifyPasskeyAuthenticationCommandHandler {
 
     const amr = ['hwk', 'user'] as const;
     const effectiveClientId = cmd.clientId ?? stored.clientId;
-    const kycClaims = this.kycClaimsResolver
-      ? await this.kycClaimsResolver.resolveClaims(user.getId(), user.getTenantId().getValue())
-      : null;
-
-    const accessToken = await this.tokenProvider.generateToken({
-      userId: user.getId(),
-      email: user.getEmail().getValue(),
-      tenantId: user.getTenantId().getValue(),
-      roles: user.getRoles(),
-      actorType: user.isSuperadmin() ? 'platform_operator' : 'user',
-      claims: {
-        amr: [...amr],
-        ...(effectiveClientId ? { client_id: effectiveClientId } : {}),
-        ...(kycClaims ?? {}),
-      },
-    });
-
-    let refreshToken: string | undefined;
-    if (this.refreshSessionRepository) {
-      const created = RefreshSession.create({
-        userId: user.getId(),
-        tenantId: user.getTenantId(),
-        clientId: effectiveClientId || 'portal-web',
-      });
-      await this.refreshSessionRepository.save(created.session);
-      refreshToken = created.plainToken;
-    }
+    const { accessToken, refreshToken } = await this.issueSessionTokens(
+      user,
+      effectiveClientId,
+      amr
+    );
 
     await this.auditLogger.logEvent({
       eventType: 'PASSKEY_AUTH_SUCCESS',
@@ -262,5 +227,38 @@ export class VerifyPasskeyAuthenticationCommandHandler {
       roles: user.getRoles(),
       amr: [...amr],
     };
+  }
+
+  private async issueSessionTokens(
+    user: NonNullable<Awaited<ReturnType<UserRepositoryPort['findById']>>>,
+    effectiveClientId: string | undefined,
+    amr: readonly string[]
+  ): Promise<{ accessToken: string; refreshToken?: string }> {
+    const kycClaims = this.kycClaimsResolver
+      ? await this.kycClaimsResolver.resolveClaims(user.getId(), user.getTenantId().getValue())
+      : null;
+
+    const accessToken = await this.tokenProvider.generateToken({
+      userId: user.getId(),
+      email: user.getEmail().getValue(),
+      tenantId: user.getTenantId().getValue(),
+      roles: user.getRoles(),
+      actorType: user.isSuperadmin() ? 'platform_operator' : 'user',
+      claims: {
+        amr: [...amr],
+        ...(effectiveClientId ? { client_id: effectiveClientId } : {}),
+        ...(kycClaims ?? {}),
+      },
+    });
+
+    if (!this.refreshSessionRepository) return { accessToken };
+
+    const created = RefreshSession.create({
+      userId: user.getId(),
+      tenantId: user.getTenantId(),
+      clientId: effectiveClientId || 'portal-web',
+    });
+    await this.refreshSessionRepository.save(created.session);
+    return { accessToken, refreshToken: created.plainToken };
   }
 }

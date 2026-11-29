@@ -13,8 +13,22 @@ export type { GetPlatformPostureResult, PlatformPostureDTO } from './dto';
 export class GetPlatformPostureQueryHandler {
   constructor(private readonly deps: GetPlatformPostureDeps) {}
 
+  private buildDatabaseTlsPosture(): Record<string, unknown> {
+    const poolManager = this.deps.getPool();
+    const dbStats = poolManager ? poolManager.getStats() : null;
+    const sslOpts = (poolManager?.getSslOptions?.()) ?? {};
+    return {
+      story: 'US-17',
+      mode: dbStats ? 'DYNAMIC_POSTGRES_POOL' : 'IN_MEMORY_FALLBACK',
+      activeGeneration: dbStats ? dbStats.generation : 0,
+      sslEnabled: Boolean(sslOpts.enabled),
+      minVersion: sslOpts.minVersion ?? 'TLSv1.2',
+      rejectUnauthorized: sslOpts.rejectUnauthorized ?? true,
+    };
+  }
+
   public async execute(query: GetPlatformPostureQuery): Promise<Record<string, unknown>> {
-    const { asymmetricKeyProvider, getPool, auditLogger } = this.deps;
+    const { asymmetricKeyProvider, auditLogger } = this.deps;
 
     const jwks = asymmetricKeyProvider.getPublicKeyJwks();
     const exposedKids = jwks.keys.map((k) => k.kid);
@@ -23,13 +37,6 @@ export class GetPlatformPostureQueryHandler {
       asymmetricKeyProvider,
       Math.max(0, jwks.keys.length - 1)
     );
-
-    const poolManager = getPool();
-    const dbStats = poolManager ? poolManager.getStats() : null;
-    const sslOpts =
-      poolManager && typeof poolManager.getSslOptions === 'function'
-        ? poolManager.getSslOptions()
-        : undefined;
 
     const recentEvents =
       typeof auditLogger.getRecentEvents === 'function'
@@ -93,14 +100,7 @@ export class GetPlatformPostureQueryHandler {
           corsStrict: true,
           hstsEnabled: process.env.NODE_ENV === 'production',
         },
-        databaseTls: {
-          story: 'US-17',
-          mode: dbStats ? 'DYNAMIC_POSTGRES_POOL' : 'IN_MEMORY_FALLBACK',
-          activeGeneration: dbStats?.generation ?? 0,
-          sslEnabled: Boolean(sslOpts?.enabled),
-          minVersion: sslOpts?.minVersion ?? 'TLSv1.2',
-          rejectUnauthorized: sslOpts?.rejectUnauthorized ?? true,
-        },
+        databaseTls: this.buildDatabaseTlsPosture(),
       },
       vaultMetadata: {
         story: 'US-16',

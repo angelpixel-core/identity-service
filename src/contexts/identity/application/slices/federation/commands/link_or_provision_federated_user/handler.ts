@@ -22,16 +22,105 @@ export class LinkOrProvisionFederatedUserCommandHandler {
     private readonly kycClaimsResolver?: KycClaimsResolver
   ) { }
 
+  private async emitFederatedAuthAudit(
+    method: 'federation_existing_link' | 'federation_account_linked' | 'federation_jit_provisioned',
+    userId: string,
+    tenantId: TenantId,
+    command: LinkOrProvisionFederatedUserCommand
+  ): Promise<void> {
+    const { userProfile, clientId, ip } = command;
+    await this.auditLogger?.logEvent({
+      eventType: 'client_authenticated',
+      clientId: clientId || userProfile.provider,
+      timestamp: new Date(),
+      ip,
+      metadata: {
+        userId,
+        tenantId: tenantId.getValue(),
+        provider: userProfile.provider,
+        subject: userProfile.externalSubjectId,
+        method,
+      },
+    });
+  }
+
+  private async resolveExistingIdentityUser(
+    existingIdentity: FederatedIdentity,
+    tenantId: TenantId,
+    command: LinkOrProvisionFederatedUserCommand
+  ): Promise<User> {
+    if (!existingIdentity.belongsToTenant(tenantId)) {
+      await this.auditLogger?.logEvent({
+        eventType: 'cross_tenant_violation',
+        timestamp: new Date(),
+        ip: command.ip,
+        reason: 'CROSS_TENANT_VIOLATION: Federated identity belongs to a different tenant',
+        metadata: {
+          identityTenantId: existingIdentity.getTenantId().getValue(),
+          attemptedTenantId: tenantId.getValue(),
+          provider: command.userProfile.provider,
+          subject: command.userProfile.externalSubjectId,
+        },
+      });
+      throw new Error('Federated identity belongs to another tenant organization');
+    }
+
+    const user = await this.userRepository.findById(existingIdentity.getUserId(), tenantId);
+    if (!user) {
+      throw new Error(`Inconsistent federated state: linked user "${existingIdentity.getUserId()}" not found`);
+    }
+    await this.emitFederatedAuthAudit('federation_existing_link', user.getId(), tenantId, command);
+    return user;
+  }
+
+  private async linkOrProvisionUser(
+    tenantId: TenantId,
+    email: Email,
+    command: LinkOrProvisionFederatedUserCommand
+  ): Promise<{ user: User; isNewUser: boolean; linked: boolean }> {
+    const existingIdentity = await this.federatedIdentityRepository.findByProviderAndSubject(
+      command.userProfile.provider,
+      command.userProfile.externalSubjectId
+    );
+    if (existingIdentity) {
+      const user = await this.resolveExistingIdentityUser(existingIdentity, tenantId, command);
+      return { user, isNewUser: false, linked: false };
+    }
+
+    const existingUserByEmail = await this.userRepository.findByEmail(email, tenantId);
+    const isNewUser = !existingUserByEmail;
+    const user = existingUserByEmail ?? User.createFederatedUser({ email, tenantId });
+    if (isNewUser) {
+      await this.userRepository.save(user);
+    }
+
+    const newIdentity = FederatedIdentity.create({
+      userId: user.getId(),
+      tenantId,
+      provider: command.userProfile.provider,
+      externalSubjectId: command.userProfile.externalSubjectId,
+      externalEmail: email,
+    });
+    await this.federatedIdentityRepository.save(newIdentity);
+    await this.emitFederatedAuthAudit(
+      isNewUser ? 'federation_jit_provisioned' : 'federation_account_linked',
+      user.getId(),
+      tenantId,
+      command
+    );
+    return { user, isNewUser, linked: true };
+  }
+
   public async execute(
     command: LinkOrProvisionFederatedUserCommand
   ): Promise<FederatedUserSessionResultDTO> {
-    const { userProfile, clientId, ip } = command;
+    const { userProfile } = command;
 
     if (!userProfile.emailVerified) {
       await this.auditLogger?.logEvent({
         eventType: 'federation_callback_failed',
         timestamp: new Date(),
-        ip,
+        ip: command.ip,
         reason: 'Unverified external email: email_verified must be true',
         metadata: {
           provider: userProfile.provider,
@@ -44,129 +133,10 @@ export class LinkOrProvisionFederatedUserCommandHandler {
 
     const tenantId = TenantId.create(command.tenantId);
     const email = Email.create(userProfile.email);
-
-    let user: User | null = null;
-    let isNewUser = false;
-    let linked = false;
-
-    // 1. Verificar si ya existe una identidad federada para este par (provider, externalSubjectId)
-    const existingIdentity = await this.federatedIdentityRepository.findByProviderAndSubject(
-      userProfile.provider,
-      userProfile.externalSubjectId
-    );
-
-    if (existingIdentity) {
-      // Verificar que el tenant coincide
-      if (!existingIdentity.belongsToTenant(tenantId)) {
-        await this.auditLogger?.logEvent({
-          eventType: 'cross_tenant_violation',
-          timestamp: new Date(),
-          ip,
-          reason: 'CROSS_TENANT_VIOLATION: Federated identity belongs to a different tenant',
-          metadata: {
-            identityTenantId: existingIdentity.getTenantId().getValue(),
-            attemptedTenantId: tenantId.getValue(),
-            provider: userProfile.provider,
-            subject: userProfile.externalSubjectId,
-          },
-        });
-        throw new Error('Federated identity belongs to another tenant organization');
-      }
-
-      user = await this.userRepository.findById(existingIdentity.getUserId(), tenantId);
-      if (!user) {
-        throw new Error(`Inconsistent federated state: linked user "${existingIdentity.getUserId()}" not found`);
-      }
-
-      isNewUser = false;
-      linked = false;
-
-      await this.auditLogger?.logEvent({
-        eventType: 'client_authenticated',
-        clientId: clientId || userProfile.provider,
-        timestamp: new Date(),
-        ip,
-        metadata: {
-          userId: user.getId(),
-          tenantId: tenantId.getValue(),
-          provider: userProfile.provider,
-          subject: userProfile.externalSubjectId,
-          method: 'federation_existing_link',
-        },
-      });
-    } else {
-      // 2. No existe vínculo previo. Verificar si ya existe un usuario local con el mismo correo verificado
-      const existingUserByEmail = await this.userRepository.findByEmail(email, tenantId);
-
-      if (existingUserByEmail) {
-        // Vinculación a cuenta local preexistente (Account Linking)
-        user = existingUserByEmail;
-        isNewUser = false;
-        linked = true;
-
-        const newIdentity = FederatedIdentity.create({
-          userId: user.getId(),
-          tenantId,
-          provider: userProfile.provider,
-          externalSubjectId: userProfile.externalSubjectId,
-          externalEmail: email,
-        });
-
-        await this.federatedIdentityRepository.save(newIdentity);
-
-        await this.auditLogger?.logEvent({
-          eventType: 'client_authenticated',
-          clientId: clientId || userProfile.provider,
-          timestamp: new Date(),
-          ip,
-          metadata: {
-            userId: user.getId(),
-            tenantId: tenantId.getValue(),
-            provider: userProfile.provider,
-            subject: userProfile.externalSubjectId,
-            method: 'federation_account_linked',
-          },
-        });
-      } else {
-        // 3. Creación Just-In-Time (JIT Provisioning)
-        isNewUser = true;
-        linked = true;
-
-        user = User.createFederatedUser({
-          email,
-          tenantId,
-        });
-
-        await this.userRepository.save(user);
-
-        const newIdentity = FederatedIdentity.create({
-          userId: user.getId(),
-          tenantId,
-          provider: userProfile.provider,
-          externalSubjectId: userProfile.externalSubjectId,
-          externalEmail: email,
-        });
-
-        await this.federatedIdentityRepository.save(newIdentity);
-
-        await this.auditLogger?.logEvent({
-          eventType: 'client_authenticated',
-          clientId: clientId || userProfile.provider,
-          timestamp: new Date(),
-          ip,
-          metadata: {
-            userId: user.getId(),
-            tenantId: tenantId.getValue(),
-            provider: userProfile.provider,
-            subject: userProfile.externalSubjectId,
-            method: 'federation_jit_provisioned',
-          },
-        });
-      }
-    }
+    const { user, isNewUser, linked } = await this.linkOrProvisionUser(tenantId, email, command);
 
     // 4. Emitir sesión nativa: Access Token RS256 & RefreshSession (Sliding Session)
-    const effectiveClientId = clientId || `${userProfile.provider}-federated-client`;
+    const effectiveClientId = command.clientId || `${userProfile.provider}-federated-client`;
     const nowEpoch = Math.floor(Date.now() / 1000);
 
     const kycClaims = this.kycClaimsResolver

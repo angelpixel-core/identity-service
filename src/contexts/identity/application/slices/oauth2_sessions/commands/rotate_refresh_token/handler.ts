@@ -31,9 +31,8 @@ export class RotateRefreshTokenCommandHandler {
     this.tokenLifetimeSeconds = options.tokenLifetimeSeconds || 3600;
   }
 
-  public async execute(command: RotateRefreshTokenCommand): Promise<RotateRefreshTokenResultDto> {
-    try {
-      if (!command.refreshToken || typeof command.refreshToken !== 'string' || command.refreshToken.trim().length === 0) {
+  private async validateActiveRefreshSession(command: RotateRefreshTokenCommand): Promise<RefreshSession> {
+    if (!command.refreshToken || typeof command.refreshToken !== 'string' || command.refreshToken.trim().length === 0) {
       throw new OAuth2AuthenticationError('invalid_request', 'Missing or empty refresh_token', 400);
     }
 
@@ -45,15 +44,12 @@ export class RotateRefreshTokenCommandHandler {
     }
 
     const session = await this.sessionRepository.findByTokenHash(tokenHash);
-
     if (!session) {
       throw new OAuth2AuthenticationError('invalid_grant', 'Invalid or unknown refresh token', 401);
     }
 
-    // Comprobar si fue consumido previamente (¡Detección de Reuso / Token Reuse Attack!)
     if (session.isConsumed()) {
       await this.sessionRepository.revokeFamily(session.getFamilyId(), 'reuse_detected');
-
       await this.auditLogger.logEvent({
         eventType: 'refresh_token_reuse_detected',
         clientId: session.getClientId().getValue(),
@@ -66,23 +62,20 @@ export class RotateRefreshTokenCommandHandler {
           tenantId: session.getTenantId().getValue(),
         },
       });
-
-      throw new OAuth2AuthenticationError(
-        'invalid_grant',
-        'Refresh token has already been consumed. Session compromised and revoked.',
-        401
-      );
+      throw new OAuth2AuthenticationError('invalid_grant', 'Refresh token has already been consumed. Session compromised and revoked.', 401);
     }
-
-    // Comprobar si la sesión fue revocada explícitamente
     if (session.isRevoked()) {
       throw new OAuth2AuthenticationError('invalid_grant', 'Refresh session has been revoked', 401);
     }
-
-    // Comprobar expiración
     if (session.isExpired()) {
       throw new OAuth2AuthenticationError('invalid_grant', 'Refresh token has expired', 401);
     }
+    return session;
+  }
+
+  public async execute(command: RotateRefreshTokenCommand): Promise<RotateRefreshTokenResultDto> {
+    try {
+      const session = await this.validateActiveRefreshSession(command);
 
     // Generar nuevo token hijo en la misma familia
     const newPlainToken = RefreshSession.generatePlainToken();
