@@ -39,11 +39,12 @@ export class ProcessFederatedCallbackCommandHandler {
     let statePayload;
     try {
       statePayload = this.stateManager.verifyState(command.state);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const reasonMessage = err instanceof Error ? err.message : String(err);
       await this.auditLogger?.logEvent({
         eventType: 'federation_callback_failed',
         timestamp: new Date(),
-        reason: `Anti-CSRF state verification failed: ${err.message}`,
+        reason: `Anti-CSRF state verification failed: ${reasonMessage}`,
       });
       throw err;
     }
@@ -88,11 +89,12 @@ export class ProcessFederatedCallbackCommandHandler {
         userProfile,
         statePayload,
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const reasonMessage = err instanceof Error ? err.message : String(err);
       await this.auditLogger?.logEvent({
         eventType: 'federation_callback_failed',
         timestamp: new Date(),
-        reason: `External IdP token exchange failed: ${err.message}`,
+        reason: `External IdP token exchange failed: ${reasonMessage}`,
         metadata: {
           provider: providerId,
           tenantId: statePayload.tenantId,

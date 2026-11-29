@@ -64,7 +64,7 @@ export interface AsymmetricKeyProviderPort {
   /**
    * Verifica la firma y vigencia de un token RS256 utilizando la clave pública correspondiente.
    */
-  verifyToken<T = any>(token: string): Promise<T>;
+  verifyToken<T = Record<string, unknown>>(token: string): Promise<T>;
 
   /**
    * Rota en caliente el par de claves asimétricas reteniendo las claves previas durante una ventana de gracia.

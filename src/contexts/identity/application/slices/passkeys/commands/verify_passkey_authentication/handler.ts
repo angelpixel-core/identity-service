@@ -35,7 +35,7 @@ function authChallengeKey(tenantId: string, challenge: string): string {
 
 function extractChallengeFromResponse(response: unknown): string | null {
   if (!response || typeof response !== 'object') return null;
-  const r = response as Record<string, any>;
+  const r = response as { challenge?: unknown; response?: { clientDataJSON?: unknown } };
   if (typeof r.challenge === 'string' && r.challenge.trim()) {
     return r.challenge.trim();
   }
@@ -116,7 +116,7 @@ export class VerifyPasskeyAuthenticationCommandHandler {
       );
     }
 
-    const rawResponse = (cmd.response ?? {}) as Record<string, any>;
+    const rawResponse = (cmd.response ?? {}) as Record<string, unknown>;
     const credentialId = typeof rawResponse.id === 'string' ? rawResponse.id : '';
     const credential = credentialId
       ? await this.credentialRepository.findByCredentialId(credentialId, tenantId)
