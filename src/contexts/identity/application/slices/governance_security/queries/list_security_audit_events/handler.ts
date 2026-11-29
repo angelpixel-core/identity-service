@@ -4,6 +4,7 @@ import {
   SecurityAuditQueryFilters,
   matchesAuditFilters,
 } from '../../../../ports/security/audit_logger_port';
+import { resolveBufferCapacity } from '../../services/capabilities';
 import type { ListSecurityAuditEventsResult } from './dto';
 
 export type { ListSecurityAuditEventsQuery } from './query';
@@ -22,10 +23,7 @@ export class ListSecurityAuditEventsQueryHandler {
         ? this.auditLogger.getRecentEvents(filters)
         : [];
 
-    const bufferCapacity =
-      typeof (this.auditLogger as any).getBufferCapacity === 'function'
-        ? (this.auditLogger as any).getBufferCapacity()
-        : 500;
+    const bufferCapacity = resolveBufferCapacity(this.auditLogger, 500);
 
     return {
       events,

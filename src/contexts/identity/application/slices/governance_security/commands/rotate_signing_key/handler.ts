@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { resolveRetainedKeysCount } from '../../services/capabilities';
 import type { RotateSigningKeyCommand, RotateSigningKeyDeps } from './command';
 import type { RotateSigningKeyResult } from './dto';
 
@@ -51,10 +52,10 @@ export class RotateSigningKeyCommandHandler {
     const activeKeyId = asymmetricKeyProvider.getActiveKeyId();
     const jwks = asymmetricKeyProvider.getPublicKeyJwks();
     const exposedKids = jwks.keys.map((k) => k.kid);
-    const retainedKeysCount =
-      typeof (asymmetricKeyProvider as any).getRetainedKeysCount === 'function'
-        ? (asymmetricKeyProvider as any).getRetainedKeysCount()
-        : Math.max(0, jwks.keys.length - 1);
+    const retainedKeysCount = resolveRetainedKeysCount(
+      asymmetricKeyProvider,
+      Math.max(0, jwks.keys.length - 1)
+    );
 
     if (auditLogger) {
       await auditLogger.logEvent({

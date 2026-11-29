@@ -1,4 +1,5 @@
 import type { GetSecretsStatusDeps } from './query';
+import { resolveRetainedKeysCount } from '../../services/capabilities';
 
 export type { GetSecretsStatusDeps, GetSecretsStatusQuery } from './query';
 export type { GetSecretsStatusResult, SecretsStatusDTO } from './dto';
@@ -15,10 +16,10 @@ export class GetSecretsStatusQueryHandler {
     const jwks = asymmetricKeyProvider.getPublicKeyJwks();
     const exposedKids = jwks.keys.map((k) => k.kid);
     const activeKeyId = asymmetricKeyProvider.getActiveKeyId();
-    const retainedKeysCount =
-      typeof (asymmetricKeyProvider as any).getRetainedKeysCount === 'function'
-        ? (asymmetricKeyProvider as any).getRetainedKeysCount()
-        : Math.max(0, jwks.keys.length - 1);
+    const retainedKeysCount = resolveRetainedKeysCount(
+      asymmetricKeyProvider,
+      Math.max(0, jwks.keys.length - 1)
+    );
 
     const poolManager = getPool();
     const dbStats = poolManager ? poolManager.getStats() : null;

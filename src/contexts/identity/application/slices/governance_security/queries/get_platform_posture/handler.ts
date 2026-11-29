@@ -1,4 +1,5 @@
 import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { resolveRetainedKeysCount, resolveBufferCapacity } from '../../services/capabilities';
 import type { GetPlatformPostureDeps, GetPlatformPostureQuery } from './query';
 
 export type { GetPlatformPostureDeps, GetPlatformPostureQuery } from './query';
@@ -18,10 +19,10 @@ export class GetPlatformPostureQueryHandler {
     const jwks = asymmetricKeyProvider.getPublicKeyJwks();
     const exposedKids = jwks.keys.map((k) => k.kid);
     const activeKeyId = asymmetricKeyProvider.getActiveKeyId();
-    const retainedKeysCount =
-      typeof (asymmetricKeyProvider as any).getRetainedKeysCount === 'function'
-        ? (asymmetricKeyProvider as any).getRetainedKeysCount()
-        : Math.max(0, jwks.keys.length - 1);
+    const retainedKeysCount = resolveRetainedKeysCount(
+      asymmetricKeyProvider,
+      Math.max(0, jwks.keys.length - 1)
+    );
 
     const poolManager = getPool();
     const dbStats = poolManager ? poolManager.getStats() : null;
@@ -35,10 +36,7 @@ export class GetPlatformPostureQueryHandler {
         ? auditLogger.getRecentEvents({ limit: 500 })
         : [];
 
-    const bufferCapacity =
-      typeof (auditLogger as any).getBufferCapacity === 'function'
-        ? (auditLogger as any).getBufferCapacity()
-        : 500;
+    const bufferCapacity = resolveBufferCapacity(auditLogger, 500);
 
     return {
       status: 'ACTIVE',
