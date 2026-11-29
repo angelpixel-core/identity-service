@@ -7,7 +7,7 @@ import {
 import {
   fetchOidcDiscoverySnapshot,
   OidcDiscoverySnapshot,
-} from '../../../data/auth_portal_api';
+} from '../../../data/auth_portal.api';
 
 /**
  * Inspector en vivo de OIDC Discovery & JWKS (US-07).

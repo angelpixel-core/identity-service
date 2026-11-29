@@ -15,7 +15,7 @@ import {
   SafeOAuthClient,
   updateTenantOAuthClientStatus,
   validateClientOriginProbe,
-} from '../../../data/tenant_api';
+} from '../../../data/tenant.api';
 import { AuthSession } from '../../../../identity/domain/types';
 
 export type { SafeOAuthClient };

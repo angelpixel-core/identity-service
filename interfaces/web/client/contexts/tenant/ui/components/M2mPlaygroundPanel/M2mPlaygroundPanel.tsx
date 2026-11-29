@@ -5,7 +5,7 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { requestM2mClientCredentialsToken } from '../../../data/tenant_api';
+import { requestM2mClientCredentialsToken } from '../../../data/tenant.api';
 
 /**
  * M2M Client Credentials Playground (US-04).

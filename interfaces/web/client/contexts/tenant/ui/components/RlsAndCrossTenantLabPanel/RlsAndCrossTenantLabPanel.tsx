@@ -5,7 +5,7 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
-import { probeTenantUserReadAccess } from '../../../data/tenant_api';
+import { probeTenantUserReadAccess } from '../../../data/tenant.api';
 import { AuthSession } from '../../../../identity/domain/types';
 
 export interface RlsAndCrossTenantLabPanelProps {

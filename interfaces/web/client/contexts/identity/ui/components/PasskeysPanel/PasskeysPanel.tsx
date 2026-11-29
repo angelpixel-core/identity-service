@@ -12,7 +12,7 @@ import {
   revokeRegisteredPasskey,
   serializeAttestationCredential,
   verifyPasskeyRegistration,
-} from '../../../data/passkeys_api';
+} from '../../../data/passkeys.api';
 import { AuthSession } from '../../../domain/types';
 
 export type { PasskeySummaryItem };

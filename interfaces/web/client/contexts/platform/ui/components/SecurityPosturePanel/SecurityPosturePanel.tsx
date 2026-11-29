@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AuthSession } from '../../../../identity/domain/types';
-import { fetchPlatformPosture, PlatformPosturePayload } from '../../../data/platform_api';
+import { fetchPlatformPosture, PlatformPosturePayload } from '../../../data/platform.api';
 import {
   M3AlertBanner,
   M3Button,

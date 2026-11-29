@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchSreProbeSnapshot, ProbeSnapshot } from '../../../data/platform_api';
+import { fetchSreProbeSnapshot, ProbeSnapshot } from '../../../data/platform.api';
 import {
   M3AlertBanner,
   M3Button,

@@ -1,11 +1,11 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
-import { AuthApiClient, DefaultAuthApiClient } from '../../../data/api';
+import { AuthApiClient, DefaultAuthApiClient } from '../../../data/identity.api';
 import {
   buildPasskeyRequestOptions,
   requestPasskeyLoginOptions,
   serializeAssertionCredential,
   verifyPasskeyLogin,
-} from '../../../data/passkeys_api';
+} from '../../../data/passkeys.api';
 import { AuthSession } from '../../../domain/types';
 
 export interface LoginFormProps {

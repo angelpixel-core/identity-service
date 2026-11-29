@@ -13,7 +13,7 @@ import {
   processFederatedCallback,
   ProviderStatusEntry,
   startFederatedLogin,
-} from '../../../data/auth_portal_api';
+} from '../../../data/auth_portal.api';
 import { AuthSession } from '../../../../identity/domain/types';
 
 export interface DynamicFederatedProviderSummary {

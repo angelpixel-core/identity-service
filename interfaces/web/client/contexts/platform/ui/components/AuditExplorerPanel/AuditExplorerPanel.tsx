@@ -6,7 +6,7 @@ import {
   AuditFilterQuery,
   fetchAuditEvents,
   streamAuditEvents,
-} from '../../../data/platform_api';
+} from '../../../data/platform.api';
 import {
   M3AlertBanner,
   M3Card,

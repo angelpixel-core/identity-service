@@ -8,7 +8,7 @@ import {
   fetchKycStatus,
   KycStatusSnapshot,
   startKycVerificationSession,
-} from '../../../data/kyc_api';
+} from '../../../data/kyc.api';
 import { AuthSession } from '../../../domain/types';
 import { KycBadgeStatus } from '../UserProfileCard';
 

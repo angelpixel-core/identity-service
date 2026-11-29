@@ -11,7 +11,7 @@ import {
   listClientTenantBindings,
   revokeClientTenantBinding,
   toggleClientTenantBinding,
-} from '../../../data/platform_api';
+} from '../../../data/platform.api';
 import { AuthSession } from '../../../../identity/domain/types';
 
 export type { ClientTenantBindingItem };

@@ -4,7 +4,7 @@ import {
   ClientValidationError,
   ClientValidationResponse,
   defaultClientValidationApi,
-} from '../../../data/client_validation_api';
+} from '../../../data/client_validation.api';
 
 export type { ClientApiClient, ClientValidationError, ClientValidationResponse };
 

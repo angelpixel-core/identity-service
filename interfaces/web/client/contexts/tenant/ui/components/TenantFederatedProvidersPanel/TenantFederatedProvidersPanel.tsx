@@ -10,7 +10,7 @@ import {
   listTenantFederatedProviders,
   registerTenantFederatedProvider,
   SafeTenantFederatedProviderItem,
-} from '../../../data/tenant_api';
+} from '../../../data/tenant.api';
 import { AuthSession } from '../../../../identity/domain/types';
 
 export type { SafeTenantFederatedProviderItem };

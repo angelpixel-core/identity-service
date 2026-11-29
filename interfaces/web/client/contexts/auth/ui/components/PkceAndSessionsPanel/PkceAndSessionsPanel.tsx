@@ -10,7 +10,7 @@ import {
   reseedDevRefreshSession,
   revokeRefreshSession,
   rotateRefreshToken,
-} from '../../../data/auth_portal_api';
+} from '../../../data/auth_portal.api';
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DefaultAuthApiClient } from './contexts/identity/data/api';
+import { DefaultAuthApiClient } from './contexts/identity/data/identity.api';
 import { AuthSession, UserProfile } from './contexts/identity/domain/types';
 import { BoundedShell, PlatformNavTab, resolveSurfaceFromPath } from './shell/BoundedShell';
 import { AuthPortalView } from './contexts/auth/ui/views/AuthPortalView';
