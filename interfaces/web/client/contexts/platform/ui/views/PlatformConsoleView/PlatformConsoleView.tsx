@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { AuthSession } from '../../../identity/domain/types';
-import { SecurityPosturePanel } from '../components/SecurityPosturePanel';
-import { VaultAndRotationPanel } from '../components/VaultAndRotationPanel';
-import { AuditExplorerPanel } from '../components/AuditExplorerPanel';
-import { SreObservabilityPanel } from '../components/SreObservabilityPanel';
-import { ClientBindingsPanel } from '../components/ClientBindingsPanel';
-import { TenantPoliciesPanel } from '../components/TenantPoliciesPanel';
-import { TenantFederatedProvidersPanel } from '../../../tenant/ui/components/TenantFederatedProvidersPanel';
+import { AuthSession } from '../../../../identity/domain/types';
+import { SecurityPosturePanel } from '../../components/SecurityPosturePanel';
+import { VaultAndRotationPanel } from '../../components/VaultAndRotationPanel';
+import { AuditExplorerPanel } from '../../components/AuditExplorerPanel';
+import { SreObservabilityPanel } from '../../components/SreObservabilityPanel';
+import { ClientBindingsPanel } from '../../components/ClientBindingsPanel';
+import { TenantPoliciesPanel } from '../../components/TenantPoliciesPanel';
+import { TenantFederatedProvidersPanel } from '../../../../tenant/ui/components/TenantFederatedProvidersPanel';
 
 export type PlatformTab =
   | 'posture'

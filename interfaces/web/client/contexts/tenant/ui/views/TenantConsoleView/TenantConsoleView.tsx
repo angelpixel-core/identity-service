@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { AuthSession } from '../../../identity/domain/types';
-import { ClientRegistryPanel } from '../components/ClientRegistryPanel';
-import { M2mPlaygroundPanel } from '../components/M2mPlaygroundPanel';
-import { RlsAndCrossTenantLabPanel } from '../components/RlsAndCrossTenantLabPanel';
-import { TenantPolicyPanel } from '../components/TenantPolicyPanel';
-import { TenantFederatedProvidersPanel } from '../components/TenantFederatedProvidersPanel';
+import { AuthSession } from '../../../../identity/domain/types';
+import { ClientRegistryPanel } from '../../components/ClientRegistryPanel';
+import { M2mPlaygroundPanel } from '../../components/M2mPlaygroundPanel';
+import { RlsAndCrossTenantLabPanel } from '../../components/RlsAndCrossTenantLabPanel';
+import { TenantPolicyPanel } from '../../components/TenantPolicyPanel';
+import { TenantFederatedProvidersPanel } from '../../components/TenantFederatedProvidersPanel';
 
 export type TenantTab = 'clients' | 'policy' | 'federation' | 'm2m' | 'rls';
 

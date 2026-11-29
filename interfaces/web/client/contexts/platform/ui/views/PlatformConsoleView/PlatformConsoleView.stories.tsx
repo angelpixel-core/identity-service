@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PlatformConsoleView } from './PlatformConsoleView';
-import { M3Card } from '../../../../design-system/components/M3Primitives';
+import { M3Card } from '../../../../../design-system/components/M3Primitives';
 
 const meta: Meta<typeof PlatformConsoleView> = {
   title: 'Surfaces/Platform Console (US-26)',

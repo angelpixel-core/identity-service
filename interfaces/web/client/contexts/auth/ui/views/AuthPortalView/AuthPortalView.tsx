@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { AuthSession, UserProfile } from '../../../identity/domain/types';
-import { RegisterForm } from '../../../identity/ui/components/RegisterForm';
-import { LoginForm } from '../../../identity/ui/components/LoginForm';
-import { KycBadgeStatus, UserProfileCard } from '../../../identity/ui/components/UserProfileCard';
-import { PasskeysPanel } from '../../../identity/ui/components/PasskeysPanel';
-import { KycVerificationPanel } from '../../../identity/ui/components/KycVerificationPanel';
-import { OidcDiscoveryPanel } from '../components/OidcDiscoveryPanel';
-import { PkceAndSessionsPanel } from '../components/PkceAndSessionsPanel';
-import { FederationPanel } from '../components/FederationPanel';
-import { M3AlertBanner } from '../../../../design-system/components/M3Primitives';
+import { AuthSession, UserProfile } from '../../../../identity/domain/types';
+import { RegisterForm } from '../../../../identity/ui/components/RegisterForm';
+import { LoginForm } from '../../../../identity/ui/components/LoginForm';
+import { KycBadgeStatus, UserProfileCard } from '../../../../identity/ui/components/UserProfileCard';
+import { PasskeysPanel } from '../../../../identity/ui/components/PasskeysPanel';
+import { KycVerificationPanel } from '../../../../identity/ui/components/KycVerificationPanel';
+import { OidcDiscoveryPanel } from '../../components/OidcDiscoveryPanel';
+import { PkceAndSessionsPanel } from '../../components/PkceAndSessionsPanel';
+import { FederationPanel } from '../../components/FederationPanel';
+import { M3AlertBanner } from '../../../../../design-system/components/M3Primitives';
 import {
   AuthConfigQuery,
   DynamicAuthConfig,
   fetchPublicAuthConfig,
-} from '../../data/auth_portal.api';
+} from '../../../data/auth_portal.api';
 
 export type AuthTab = 'account' | 'oidc' | 'pkce' | 'federation';
 

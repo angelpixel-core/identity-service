@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TenantConsoleView } from './TenantConsoleView';
-import { M3Card } from '../../../../design-system/components/M3Primitives';
+import { M3Card } from '../../../../../design-system/components/M3Primitives';
 
 const meta: Meta<typeof TenantConsoleView> = {
   title: 'Surfaces/Tenant Console (US-25)',

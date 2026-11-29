@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AuthPortalView } from './AuthPortalView';
-import { M3Card } from '../../../../design-system/components/M3Primitives';
+import { M3Card } from '../../../../../design-system/components/M3Primitives';
 
 const meta: Meta<typeof AuthPortalView> = {
   title: 'Surfaces/Auth Portal (US-24)',
