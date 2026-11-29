@@ -1,5 +1,5 @@
 import { AuthSession, LoginCredentials, RegisterCredentials, UserProfile } from '../domain/types';
-import { apiRequest } from '../../../shared/api_client';
+import { apiRequest } from '../../../shared/api.client';
 
 /**
  * Puerto secundario en frontend: AuthApiClient

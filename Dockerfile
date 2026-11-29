@@ -50,6 +50,7 @@ FROM base AS production
 ENV NODE_ENV=production
 USER node
 COPY --chown=node:node package.json ./
+COPY --chown=node:node docs ./docs
 COPY --chown=node:node --from=production-dependencies /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/dist ./dist
 EXPOSE 4000

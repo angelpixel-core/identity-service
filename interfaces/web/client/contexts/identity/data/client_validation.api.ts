@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../shared/api_client';
+import { apiRequest } from '../../../shared/api.client';
 
 export interface ClientValidationResponse {
   authorized: boolean;

@@ -195,5 +195,36 @@ describe('Unit: MicrosoftEntraAdapter (Microsoft Entra ID Connector)', () => {
         })
       ).rejects.toThrow('Microsoft Entra account profile did not include an oid or sub');
     });
+
+    it('should throw when ID token nonce does not match original request', async () => {
+      const mockFetch = jest.fn().mockImplementation(async () => {
+        const idToken = jwt.sign(
+          {
+            aud: 'msft-app-id-123',
+            oid: 'msft-oid-777',
+            preferred_username: 'engineer@corp.microsoft.com',
+            nonce: 'other-nonce',
+          },
+          testPrivateKeyPem,
+          { algorithm: 'RS256', keyid: testKid, expiresIn: '1h' }
+        );
+        return { id_token: idToken };
+      });
+
+      const adapter = new MicrosoftEntraAdapter({
+        clientId: 'msft-app-id-123',
+        clientSecret: 'msft-secret-123',
+        httpClient: mockFetch,
+      });
+      adapter.getTokenVerifier().setKeys([testJwk]);
+
+      await expect(
+        adapter.exchangeCodeAndVerifyToken({
+          code: 'code-msft-5',
+          redirectUri: 'https://app.io/cb',
+          nonce: 'msft-nonce-xyz',
+        })
+      ).rejects.toThrow('ID Token nonce does not match original request nonce');
+    });
   });
 });

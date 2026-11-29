@@ -225,5 +225,42 @@ describe('Unit: GoogleOidcAdapter (Google IdP Connector)', () => {
         })
       ).rejects.toThrow('Google account profile did not include an email');
     });
+
+    it('should throw when token is signed by an unrecognized key', async () => {
+      const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+      const foreignKeyPem = privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
+
+      const mockFetch = jest.fn().mockImplementation(async (url: string) => {
+        if (url.includes('token')) {
+          const idToken = jwt.sign(
+            {
+              iss: 'https://accounts.google.com',
+              aud: 'google-client-123',
+              sub: 'sub-unknown',
+              email: 'fake@acme.com',
+              email_verified: true,
+            },
+            foreignKeyPem,
+            { algorithm: 'RS256', keyid: 'unknown-kid-999', expiresIn: '1h' }
+          );
+          return { id_token: idToken };
+        }
+        return { keys: [testJwk] };
+      });
+
+      const adapter = new GoogleOidcAdapter({
+        clientId: 'google-client-123',
+        clientSecret: 'google-secret-123',
+        httpClient: mockFetch,
+      });
+      adapter.getTokenVerifier().setKeys([testJwk]);
+
+      await expect(
+        adapter.exchangeCodeAndVerifyToken({
+          code: 'code-123',
+          redirectUri: 'https://app.io/cb',
+        })
+      ).rejects.toThrow('key ID "unknown-kid-999" not found in JWKS');
+    });
   });
 });

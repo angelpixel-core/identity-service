@@ -4,7 +4,7 @@ import {
   ProviderStatusEntry,
 } from '../../../data/auth_portal.api';
 import { AuthSession } from '../../../../identity/domain/types';
-import { requireWebEnv } from '../../../../../shared/config/web_runtime_config';
+import { requireWebEnv } from '../../../../../shared/config/web_runtime.config';
 
 export function requireDevRedirectUri(override?: string): string {
   return requireWebEnv('VITE_FEDERATION_DEV_REDIRECT_URI', override);

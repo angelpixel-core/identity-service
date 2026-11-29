@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../shared/api_client';
+import { apiRequest } from '../../../shared/api.client';
 import { AuthSession } from '../domain/types';
 
 export type KycBadgeStatus = 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';

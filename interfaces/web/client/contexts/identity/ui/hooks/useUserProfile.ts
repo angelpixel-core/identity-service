@@ -3,7 +3,7 @@ import {
   DEFAULT_PROFILE_CACHE_TTL_MS,
   getCachedUserProfile,
   setCachedUserProfile,
-} from '../../data/profile_cache';
+} from '../../data/profile.cache';
 import { UserProfile } from '../../domain/types';
 
 export interface UseUserProfileResult {

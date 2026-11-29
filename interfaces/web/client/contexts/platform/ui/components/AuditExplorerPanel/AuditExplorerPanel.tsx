@@ -15,6 +15,11 @@ import {
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
 import {
+  M3ClearCrossIcon,
+  M3LiveRecIcon,
+  M3SyncRefreshIcon,
+} from '../../../../../design-system/components/M3Icons';
+import {
   appendStreamedEvent,
   AuditExplorerTable,
   AuditPaginationFooter,
@@ -204,9 +209,7 @@ export function AuditExplorerPanel({ session }: AuditExplorerPanelProps) {
                 data-tooltip={liveStream ? 'REC activo · Pausar SSE' : 'REC · Escuchar en vivo (SSE)'}
                 data-testid="audit-live-toggle"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <circle cx="12" cy="12" r="6" />
-                </svg>
+                <M3LiveRecIcon />
               </button>
               <button
                 type="button"
@@ -216,12 +219,7 @@ export function AuditExplorerPanel({ session }: AuditExplorerPanelProps) {
                 aria-label="Buscar Eventos"
                 data-tooltip={loading ? 'Sincronizando...' : 'Buscar / Sincronizar eventos'}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                  <path d="M16 16h5v5" />
-                </svg>
+                <M3SyncRefreshIcon />
               </button>
               <button
                 type="button"
@@ -231,10 +229,7 @@ export function AuditExplorerPanel({ session }: AuditExplorerPanelProps) {
                 aria-label="Limpiar"
                 data-tooltip="Limpiar filtros"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M18 6L6 18" />
-                  <path d="M6 6l12 12" />
-                </svg>
+                <M3ClearCrossIcon />
               </button>
             </div>
           </div>

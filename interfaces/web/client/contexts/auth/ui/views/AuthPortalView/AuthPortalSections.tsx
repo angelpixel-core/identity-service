@@ -6,6 +6,7 @@ import { KycBadgeStatus, UserProfileCard } from '../../../../identity/ui/compone
 import { PasskeysPanel } from '../../../../identity/ui/components/PasskeysPanel';
 import { KycVerificationPanel } from '../../../../identity/ui/components/KycVerificationPanel';
 import { M3AlertBanner } from '../../../../../design-system/components/M3Primitives';
+import { M3ChevronDownIcon } from '../../../../../design-system/components/M3Icons';
 import { DynamicAuthConfig } from '../../../data/auth_portal.api';
 import type { AuthTab } from './AuthPortalView';
 
@@ -40,15 +41,9 @@ export function AuthPortalSelector({
           onClick={onToggleMenu}
         >
           <span>{activeLabel}</span>
-          <svg
+          <M3ChevronDownIcon
             className={`m3-dropdown__chevron ${menuOpen ? 'm3-dropdown__chevron--open' : ''}`.trim()}
-            width="12"
-            height="12"
-            viewBox="0 0 12 12"
-            aria-hidden="true"
-          >
-            <path fill="currentColor" d="M2.5 4.5 6 8l3.5-3.5z" />
-          </svg>
+          />
         </button>
 
         {menuOpen && (

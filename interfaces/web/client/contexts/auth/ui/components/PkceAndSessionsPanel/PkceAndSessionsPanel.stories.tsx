@@ -19,4 +19,8 @@ const meta: Meta<typeof PkceAndSessionsPanel> = {
 export default meta;
 type Story = StoryObj<typeof PkceAndSessionsPanel>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  args: {
+    defaultRedirectUri: 'https://portal.angelpixel.io/callback',
+  },
+};

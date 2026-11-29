@@ -1,5 +1,5 @@
 import React from 'react';
-import { AuthSession } from '../contexts/identity/domain/types';
+import { AuthSession } from '../../contexts/identity/domain/types';
 import {
   M3AlertBanner,
   M3Button,
@@ -7,7 +7,8 @@ import {
   M3Chip,
   M3NavItem,
   M3NavigationRail,
-} from '../design-system/components/M3Primitives';
+} from '../../design-system/components/M3Primitives';
+import { M3_RAIL_ICONS } from '../../design-system/components/M3Icons';
 
 export type BoundedSurface = 'auth' | 'tenant' | 'platform';
 
@@ -59,47 +60,7 @@ export interface BoundedShellProps {
   children: React.ReactNode;
 }
 
-const RAIL_ICONS = {
-  posture: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3l7 3v5c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-3z" />
-      <path d="M9.5 12l1.8 1.8 3.5-3.8" />
-    </svg>
-  ),
-  vault: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="8" cy="15" r="4" />
-      <path d="M11 12l8-8" />
-      <path d="M16 7l2 2" />
-      <path d="M18.5 4.5l2 2" />
-    </svg>
-  ),
-  audit: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-      <path d="M9 13h6" />
-      <path d="M9 17h4" />
-    </svg>
-  ),
-  sre: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />
-    </svg>
-  ),
-  bindings: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-    </svg>
-  ),
-  policies: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <path d="M9 12l2 2 4-4" />
-    </svg>
-  ),
-};
+const RAIL_ICONS = M3_RAIL_ICONS;
 
 /**
  * BoundedShell (US-23):

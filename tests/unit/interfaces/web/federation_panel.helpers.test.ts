@@ -4,7 +4,7 @@ import {
   requireDevRedirectUri,
   resolveEffectiveRedirectUri,
 } from '@interfaces/web/client/contexts/auth/ui/components/FederationPanel/federation_panel.helpers';
-import { requireWebEnv } from '@interfaces/web/client/shared/config/web_runtime_config';
+import { requireWebEnv } from '@interfaces/web/client/shared/config/web_runtime.config';
 
 describe('federation_panel.helpers (fail-closed defaults)', () => {
   const originalEnv = { ...process.env };

@@ -1,4 +1,4 @@
-import { apiRequest, ApiRequestOptions } from '../../../shared/api_client';
+import { apiRequest, ApiRequestOptions } from '../../../shared/api.client';
 import { AuthSession } from '../../identity/domain/types';
 
 export interface SafeOAuthClient {
