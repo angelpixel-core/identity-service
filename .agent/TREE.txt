@@ -608,29 +608,49 @@
 │       │   ├── resources
 │       │   │   ├── README.md
 │       │   │   ├── auth_resource.ts
+│       │   │   ├── bindings_resource.ts
+│       │   │   ├── clients_resource.ts
 │       │   │   ├── discovery_resource.ts
 │       │   │   ├── federation_resource.ts
+│       │   │   ├── governance_resource.ts
 │       │   │   ├── index.ts
+│       │   │   ├── kyc_resource.ts
 │       │   │   ├── oauth2_resource.ts
+│       │   │   ├── passkeys_resource.ts
+│       │   │   ├── request_helpers.ts
+│       │   │   ├── tenants_resource.ts
 │       │   │   └── users_resource.ts
 │       │   └── types
 │       │       ├── README.md
 │       │       ├── auth.ts
+│       │       ├── bindings.ts
+│       │       ├── clients.ts
 │       │       ├── common.ts
 │       │       ├── discovery.ts
 │       │       ├── federation.ts
+│       │       ├── governance.ts
 │       │       ├── index.ts
+│       │       ├── kyc.ts
 │       │       ├── oauth2.ts
+│       │       ├── passkeys.ts
+│       │       ├── tenants.ts
 │       │       └── users.ts
 │       ├── tests
 │       │   ├── README.md
 │       │   ├── auth.test.ts
+│       │   ├── bindings.test.ts
 │       │   ├── client.test.ts
+│       │   ├── clients.test.ts
 │       │   ├── discovery.test.ts
 │       │   ├── errors.test.ts
 │       │   ├── federation.test.ts
+│       │   ├── governance.test.ts
+│       │   ├── kyc.test.ts
+│       │   ├── mock_transport.ts
 │       │   ├── oauth2_auth_code.test.ts
-│       │   └── refresh_token.test.ts
+│       │   ├── passkeys.test.ts
+│       │   ├── refresh_token.test.ts
+│       │   └── tenants.test.ts
 │       └── tsconfig.json
 ├── src
 │   └── contexts
@@ -762,19 +782,21 @@
 │       │   │       │   │       ├── command.ts
 │       │   │       │   │       ├── dto.ts
 │       │   │       │   │       └── handler.ts
-│       │   │       │   └── queries
-│       │   │       │       ├── get_platform_posture
-│       │   │       │       │   ├── dto.ts
-│       │   │       │       │   ├── handler.ts
-│       │   │       │       │   └── query.ts
-│       │   │       │       ├── get_secrets_status
-│       │   │       │       │   ├── dto.ts
-│       │   │       │       │   ├── handler.ts
-│       │   │       │       │   └── query.ts
-│       │   │       │       └── list_security_audit_events
-│       │   │       │           ├── dto.ts
-│       │   │       │           ├── handler.ts
-│       │   │       │           └── query.ts
+│       │   │       │   ├── queries
+│       │   │       │   │   ├── get_platform_posture
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   ├── handler.ts
+│       │   │       │   │   │   └── query.ts
+│       │   │       │   │   ├── get_secrets_status
+│       │   │       │   │   │   ├── dto.ts
+│       │   │       │   │   │   ├── handler.ts
+│       │   │       │   │   │   └── query.ts
+│       │   │       │   │   └── list_security_audit_events
+│       │   │       │   │       ├── dto.ts
+│       │   │       │   │       ├── handler.ts
+│       │   │       │   │       └── query.ts
+│       │   │       │   └── services
+│       │   │       │       └── capabilities.ts
 │       │   │       ├── kyc
 │       │   │       │   ├── commands
 │       │   │       │   │   ├── process_kyc_webhook
@@ -876,6 +898,8 @@
 │       │   │   │       └── entity.ts
 │       │   │   ├── exceptions
 │       │   │   │   ├── oauth2
+│       │   │   │   │   └── error.ts
+│       │   │   │   ├── resource
 │       │   │   │   │   └── error.ts
 │       │   │   │   ├── security
 │       │   │   │   │   └── error.ts
@@ -1020,56 +1044,65 @@
 │                   └── correlation_context_storage.ts
 ├── tests
 │   ├── acceptance
-│   │   ├── features
-│   │   │   ├── client_credentials_grant.feature
+│   │   ├── README.md
+│   │   ├── auth_users
+│   │   │   ├── tenant_profile_read.feature
+│   │   │   ├── test_tenant_profile_read_steps.ts
+│   │   │   ├── test_user_registration_steps.ts
+│   │   │   └── user_registration.feature
+│   │   ├── clients
 │   │   │   ├── client_lifecycle_and_rotation.feature
 │   │   │   ├── client_registry_validation.feature
 │   │   │   ├── client_tenant_bindings.feature
-│   │   │   ├── cross_tenant_zero_trust.feature
-│   │   │   ├── distributed_request_tracing.feature
-│   │   │   ├── dynamic_onboarding_validation.feature
+│   │   │   ├── test_client_lifecycle_and_rotation_steps.ts
+│   │   │   ├── test_client_registry_validation_steps.ts
+│   │   │   └── test_client_tenant_bindings_steps.ts
+│   │   ├── federation
 │   │   │   ├── external_oidc_connectors.feature
 │   │   │   ├── federated_account_linking.feature
 │   │   │   ├── generic_tenant_oidc_federation.feature
-│   │   │   ├── health_readiness_probes.feature
-│   │   │   ├── kyc_verification_and_jwt_claims.feature
-│   │   │   ├── oauth2_pkce_flow.feature
-│   │   │   ├── oidc_discovery.feature
-│   │   │   ├── opentelemetry_metrics.feature
 │   │   │   ├── per_tenant_federated_providers.feature
-│   │   │   ├── public_auth_config_contract.feature
+│   │   │   ├── test_external_oidc_connectors_steps.ts
+│   │   │   ├── test_federated_account_linking_steps.ts
+│   │   │   ├── test_generic_tenant_oidc_federation_steps.ts
+│   │   │   └── test_per_tenant_federated_providers_steps.ts
+│   │   ├── kyc
+│   │   │   ├── kyc_verification_and_jwt_claims.feature
+│   │   │   └── test_kyc_verification_and_jwt_claims_steps.ts
+│   │   ├── oauth2_sessions
+│   │   │   ├── client_credentials_grant.feature
+│   │   │   ├── oauth2_pkce_flow.feature
 │   │   │   ├── refresh_token_rotation.feature
-│   │   │   ├── tenant_policy_management.feature
-│   │   │   ├── tenant_profile_read.feature
-│   │   │   ├── tenant_rls_isolation.feature
-│   │   │   ├── user_registration.feature
+│   │   │   ├── test_client_credentials_grant_steps.ts
+│   │   │   ├── test_oauth2_pkce_flow_steps.ts
+│   │   │   └── test_refresh_token_rotation_steps.ts
+│   │   ├── observability
+│   │   │   ├── distributed_request_tracing.feature
+│   │   │   ├── health_readiness_probes.feature
+│   │   │   ├── opentelemetry_metrics.feature
+│   │   │   ├── test_distributed_request_tracing_steps.ts
+│   │   │   ├── test_health_readiness_probes_steps.ts
+│   │   │   └── test_opentelemetry_metrics_steps.ts
+│   │   ├── oidc_discovery
+│   │   │   ├── oidc_discovery.feature
+│   │   │   └── test_oidc_discovery_steps.ts
+│   │   ├── passkeys
+│   │   │   ├── test_webauthn_passkey_authentication_steps.ts
+│   │   │   ├── test_webauthn_passkey_registration_steps.ts
 │   │   │   ├── webauthn_passkey_authentication.feature
 │   │   │   └── webauthn_passkey_registration.feature
-│   │   └── step_defs
-│   │       ├── test_client_credentials_grant_steps.ts
-│   │       ├── test_client_lifecycle_and_rotation_steps.ts
-│   │       ├── test_client_registry_validation_steps.ts
-│   │       ├── test_client_tenant_bindings_steps.ts
-│   │       ├── test_cross_tenant_zero_trust_steps.ts
-│   │       ├── test_distributed_request_tracing_steps.ts
+│   │   ├── tenant_isolation
+│   │   │   ├── cross_tenant_zero_trust.feature
+│   │   │   ├── tenant_rls_isolation.feature
+│   │   │   ├── test_cross_tenant_zero_trust_steps.ts
+│   │   │   └── test_tenant_rls_isolation_steps.ts
+│   │   └── tenants
+│   │       ├── dynamic_onboarding_validation.feature
+│   │       ├── public_auth_config_contract.feature
+│   │       ├── tenant_policy_management.feature
 │   │       ├── test_dynamic_onboarding_validation_steps.ts
-│   │       ├── test_external_oidc_connectors_steps.ts
-│   │       ├── test_federated_account_linking_steps.ts
-│   │       ├── test_generic_tenant_oidc_federation_steps.ts
-│   │       ├── test_health_readiness_probes_steps.ts
-│   │       ├── test_kyc_verification_and_jwt_claims_steps.ts
-│   │       ├── test_oauth2_pkce_flow_steps.ts
-│   │       ├── test_oidc_discovery_steps.ts
-│   │       ├── test_opentelemetry_metrics_steps.ts
-│   │       ├── test_per_tenant_federated_providers_steps.ts
 │   │       ├── test_public_auth_config_contract_steps.ts
-│   │       ├── test_refresh_token_rotation_steps.ts
-│   │       ├── test_tenant_policy_management_steps.ts
-│   │       ├── test_tenant_profile_read_steps.ts
-│   │       ├── test_tenant_rls_isolation_steps.ts
-│   │       ├── test_user_registration_steps.ts
-│   │       ├── test_webauthn_passkey_authentication_steps.ts
-│   │       └── test_webauthn_passkey_registration_steps.ts
+│   │       └── test_tenant_policy_management_steps.ts
 │   ├── e2e
 │   │   ├── m2m
 │   │   │   └── client_credentials_flow.spec.ts
@@ -1139,10 +1172,13 @@
 │       ├── identity
 │       │   ├── application
 │       │   │   ├── client_registry
+│       │   │   │   ├── test_list_clients_handler.ts
 │       │   │   │   └── test_validate_client_origin_handler.ts
 │       │   │   ├── federation
 │       │   │   │   ├── test_federated_handlers.ts
 │       │   │   │   └── test_link_or_provision_handler.ts
+│       │   │   ├── governance_security
+│       │   │   │   └── test_capabilities.ts
 │       │   │   ├── kyc
 │       │   │   │   └── test_kyc_handlers.ts
 │       │   │   ├── oauth2
@@ -1164,7 +1200,8 @@
 │       │   │   │   └── test_rotate_refresh_token_handler.ts
 │       │   │   ├── tenant_policy
 │       │   │   │   ├── test_get_public_auth_config_handler.ts
-│       │   │   │   └── test_register_and_login_policy.ts
+│       │   │   │   ├── test_register_and_login_policy.ts
+│       │   │   │   └── test_tenant_policy_handlers.ts
 │       │   │   └── user
 │       │   │       ├── test_delete_user_handler.ts
 │       │   │       ├── test_get_user_profile_handler.ts
@@ -1182,6 +1219,8 @@
 │       │   │   ├── crypto
 │       │   │   │   ├── test_json_web_key.ts
 │       │   │   │   └── test_key_id.ts
+│       │   │   ├── exceptions
+│       │   │   │   └── test_resource_errors.ts
 │       │   │   ├── federation
 │       │   │   │   ├── test_federated_identity_aggregate.ts
 │       │   │   │   └── test_tenant_federated_provider.ts
@@ -1265,4 +1304,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-374 directories, 892 files
+386 directories, 919 files
