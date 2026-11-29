@@ -29,6 +29,109 @@ function formatProviderLabel(provider?: string): string | null {
   return null;
 }
 
+function ProfileAvatar({ avatarUrl, displayName, email }: { avatarUrl?: string; displayName?: string; email: string }) {
+  if (avatarUrl) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={displayName || email}
+        referrerPolicy="no-referrer"
+        style={{ width: '44px', height: '44px', borderRadius: '999px', objectFit: 'cover' }}
+      />
+    );
+  }
+  if (!displayName) return null;
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        width: '44px',
+        height: '44px',
+        borderRadius: '999px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: 600,
+        background: 'var(--md-sys-color-primary-container, #d3e3fd)',
+        color: 'var(--md-sys-color-on-primary-container, #041e49)',
+      }}
+    >
+      {displayName.slice(0, 1).toUpperCase()}
+    </div>
+  );
+}
+
+type ProfileDisplayModel = {
+  displayName?: string;
+  avatarUrl?: string;
+  providerLabel: string | null;
+  roles?: readonly string[];
+};
+
+function resolveProfileDisplay(
+  profile: UserProfile,
+  session?: Partial<AuthSession> | null
+): ProfileDisplayModel {
+  const activeSession = session ?? undefined;
+  return {
+    displayName: profile.name ?? activeSession?.name,
+    avatarUrl: profile.picture ?? activeSession?.picture,
+    providerLabel: formatProviderLabel(profile.provider ?? activeSession?.provider),
+    roles: profile.roles ?? activeSession?.roles,
+  };
+}
+
+function ProfileDetailsSection({
+  profile,
+  displayName,
+  providerLabel,
+  roles,
+}: {
+  profile: UserProfile;
+  displayName?: string;
+  providerLabel?: string | null;
+  roles?: readonly string[];
+}) {
+  return (
+    <section className="profile-details">
+      <dl>
+        {displayName && (
+          <div>
+            <dt>Name:</dt>
+            <dd>{displayName}</dd>
+          </div>
+        )}
+        <div>
+          <dt>User ID:</dt>
+          <dd>{profile.id || profile.userId}</dd>
+        </div>
+        <div>
+          <dt>Email:</dt>
+          <dd>{profile.email}</dd>
+        </div>
+        {providerLabel && (
+          <div>
+            <dt>Provider:</dt>
+            <dd>{providerLabel}</dd>
+          </div>
+        )}
+        {roles && roles.length > 0 && (
+          <div>
+            <dt>Roles:</dt>
+            <dd>{roles.join(', ')}</dd>
+          </div>
+        )}
+        {profile.createdAt && (
+          <div>
+            <dt>Member Since:</dt>
+            <dd>{new Date(profile.createdAt).toLocaleDateString()}</dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  );
+}
+
 /**
  * Componente visual de tarjeta de perfil de usuario contextualizada por Tenant.
  * Muestra información del usuario activo, identificador de organización y estados de carga/error.
@@ -86,10 +189,8 @@ export function UserProfileCard({
     return null;
   }
 
-  const displayName = profile.name ?? session?.name;
-  const avatarUrl = profile.picture ?? session?.picture;
-  const providerLabel = formatProviderLabel(profile.provider ?? session?.provider);
-  const roles = profile.roles ?? session?.roles;
+  const { displayName, avatarUrl, providerLabel, roles } = resolveProfileDisplay(profile, session);
+  const kycBadge = kycStatus ? formatKycBadge(kycStatus) : null;
 
   return (
     <article className="user-profile-card">
@@ -101,86 +202,23 @@ export function UserProfileCard({
           gap: '0.875rem',
         }}
       >
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt={displayName || profile.email}
-            referrerPolicy="no-referrer"
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '999px',
-              objectFit: 'cover',
-            }}
-          />
-        ) : displayName ? (
-          <div
-            aria-hidden="true"
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '999px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 600,
-              background: 'var(--md-sys-color-primary-container, #d3e3fd)',
-              color: 'var(--md-sys-color-on-primary-container, #041e49)',
-            }}
-          >
-            {displayName.slice(0, 1).toUpperCase()}
-          </div>
-        ) : null}
+        <ProfileAvatar avatarUrl={avatarUrl} displayName={displayName} email={profile.email} />
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
           <h2 style={{ margin: 0 }}>{displayName || 'User Profile'}</h2>
           <div className="m3-cluster">
             <span className="badge-tenant">Tenant: {profile.tenantId}</span>
-            {kycStatus && (
-              <M3Chip
-                label={formatKycBadge(kycStatus).label}
-                tone={formatKycBadge(kycStatus).tone}
-                testId="profile-kyc-badge"
-              />
+            {kycBadge && (
+              <M3Chip label={kycBadge.label} tone={kycBadge.tone} testId="profile-kyc-badge" />
             )}
           </div>
         </div>
       </header>
-      <section className="profile-details">
-        <dl>
-          {displayName && (
-            <div>
-              <dt>Name:</dt>
-              <dd>{displayName}</dd>
-            </div>
-          )}
-          <div>
-            <dt>User ID:</dt>
-            <dd>{profile.id || profile.userId}</dd>
-          </div>
-          <div>
-            <dt>Email:</dt>
-            <dd>{profile.email}</dd>
-          </div>
-          {providerLabel && (
-            <div>
-              <dt>Provider:</dt>
-              <dd>{providerLabel}</dd>
-            </div>
-          )}
-          {roles && roles.length > 0 && (
-            <div>
-              <dt>Roles:</dt>
-              <dd>{roles.join(', ')}</dd>
-            </div>
-          )}
-          {profile.createdAt && (
-            <div>
-              <dt>Member Since:</dt>
-              <dd>{new Date(profile.createdAt).toLocaleDateString()}</dd>
-            </div>
-          )}
-        </dl>
-      </section>
+      <ProfileDetailsSection
+        profile={profile}
+        displayName={displayName}
+        providerLabel={providerLabel}
+        roles={roles}
+      />
       <footer style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
         <button type="button" onClick={loadData}>
           Reload

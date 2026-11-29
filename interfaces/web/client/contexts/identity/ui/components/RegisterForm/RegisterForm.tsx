@@ -14,6 +14,71 @@ export interface RegisterFormProps {
   readonly disabled?: boolean;
 }
 
+function validateRegisterInput(
+  password: string,
+  normalizedPhone: string,
+  requirePhone: boolean
+): string | null {
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters long';
+  }
+  if (requirePhone && (!normalizedPhone || !E164_REGEX.test(normalizedPhone))) {
+    return 'Phone number must be in international E.164 format (e.g. +5491112345678)';
+  }
+  return null;
+}
+
+function RegisterKycNotice({ kycMinLevel }: { kycMinLevel: string }) {
+  return (
+    <div
+      role="status"
+      data-testid="register-kyc-notice"
+      className="m3-banner m3-banner--info"
+      style={{ marginBottom: '0.75rem' }}
+    >
+      <span>Este tenant requiere verificación KYC ({kycMinLevel}) durante el onboarding.</span>
+    </div>
+  );
+}
+
+function buildRegisterPayload(tenantId: string, email: string, password: string, normalizedPhone: string) {
+  return normalizedPhone
+    ? { tenantId, email, password, phone: normalizedPhone }
+    : { tenantId, email, password };
+}
+
+function RegisterSubmitButton({ isLoading, disabled }: { isLoading: boolean; disabled: boolean }) {
+  const submitLabel = isLoading ? 'Creating account...' : 'Create Account';
+  return (
+    <button type="submit" disabled={isLoading || disabled}>
+      {submitLabel}
+    </button>
+  );
+}
+
+function RegisterAlerts({
+  validationError,
+  serverError,
+}: {
+  validationError: string | null;
+  serverError: string | null;
+}) {
+  return (
+    <>
+      {validationError && (
+        <div role="alert" style={{ color: 'red' }}>
+          {validationError}
+        </div>
+      )}
+      {serverError && (
+        <div role="alert" style={{ color: 'red' }}>
+          {serverError}
+        </div>
+      )}
+    </>
+  );
+}
+
 /**
  * Componente de interfaz de usuario: Formulario de Registro de Usuario Multitenant (US-01 / US-32).
  */
@@ -40,33 +105,21 @@ export function RegisterForm({
     setValidationError(null);
     setServerError(null);
 
-    if (password.length < 8) {
-      setValidationError('Password must be at least 8 characters long');
-      return;
-    }
-
     const normalizedPhone = phone.trim().replace(/[\s\-().]/g, '');
-    if (requirePhone) {
-      if (!normalizedPhone || !E164_REGEX.test(normalizedPhone)) {
-        setValidationError('Phone number must be in international E.164 format (e.g. +5491112345678)');
-        return;
-      }
+    const inputError = validateRegisterInput(password, normalizedPhone, requirePhone);
+    if (inputError) {
+      setValidationError(inputError);
+      return;
     }
 
     setIsLoading(true);
     try {
-      const session = await apiClient.register({
-        tenantId,
-        email,
-        password,
-        ...(normalizedPhone ? { phone: normalizedPhone } : {}),
-      });
-      if (onSuccess) {
-        onSuccess(session);
-      }
+      const session = await apiClient.register(
+        buildRegisterPayload(tenantId, email, password, normalizedPhone)
+      );
+      onSuccess?.(session);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'An unexpected error occurred';
-      setServerError(message);
+      setServerError(err instanceof Error ? err.message : 'An unexpected error occurred');
     } finally {
       setIsLoading(false);
     }
@@ -74,18 +127,7 @@ export function RegisterForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      {kycRequired && (
-        <div
-          role="status"
-          data-testid="register-kyc-notice"
-          className="m3-banner m3-banner--info"
-          style={{ marginBottom: '0.75rem' }}
-        >
-          <span>
-            Este tenant requiere verificación KYC ({kycMinLevel}) durante el onboarding.
-          </span>
-        </div>
-      )}
+      {kycRequired && <RegisterKycNotice kycMinLevel={kycMinLevel} />}
 
       <div>
         <label htmlFor="tenant-input">Tenant ID</label>
@@ -139,21 +181,9 @@ export function RegisterForm({
         />
       </div>
 
-      {validationError && (
-        <div role="alert" style={{ color: 'red' }}>
-          {validationError}
-        </div>
-      )}
+      <RegisterAlerts validationError={validationError} serverError={serverError} />
 
-      {serverError && (
-        <div role="alert" style={{ color: 'red' }}>
-          {serverError}
-        </div>
-      )}
-
-      <button type="submit" disabled={isLoading || disabled}>
-        {isLoading ? 'Creating account...' : 'Create Account'}
-      </button>
+      <RegisterSubmitButton isLoading={isLoading} disabled={disabled} />
     </form>
   );
 }

@@ -38,6 +38,24 @@ async function probeCameraPermissionSilently(): Promise<void> {
   }
 }
 
+function KycFeedbackBanners({ error, notice }: { error: string | null; notice: string | null }) {
+  return (
+    <>
+      {error && (
+        <M3AlertBanner severity="error" title="Error KYC" message={error} testId="kyc-error" />
+      )}
+      {notice && (
+        <M3AlertBanner
+          severity="info"
+          title="Sesión KYC en Curso"
+          message={notice}
+          testId="kyc-session-notice"
+        />
+      )}
+    </>
+  );
+}
+
 /**
  * Panel de Verificación KYC / Prueba de Vida en /auth -> Cuenta (US-37).
  * Delega la captura al adaptador externo (Zero-Biometric-PII).
@@ -128,17 +146,7 @@ export function KycVerificationPanel({
         </div>
       )}
 
-      {error && (
-        <M3AlertBanner severity="error" title="Error KYC" message={error} testId="kyc-error" />
-      )}
-      {notice && (
-        <M3AlertBanner
-          severity="info"
-          title="Sesión KYC en Curso"
-          message={notice}
-          testId="kyc-session-notice"
-        />
-      )}
+      <KycFeedbackBanners error={error} notice={notice} />
     </div>
   );
 }
