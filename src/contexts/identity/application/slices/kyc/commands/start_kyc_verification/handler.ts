@@ -2,27 +2,20 @@ import { randomUUID } from 'crypto';
 import {
   KycLevel,
   UserKycVerification,
-} from '../../../domain/entities/kyc_verification/entity';
-import { UserKycVerificationRepositoryPort } from '../../../domain/ports/repositories/user_kyc_verification_repository_port';
-import { TenantPolicy } from '../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
-import { KycVerificationPort } from '../../ports/kyc/kyc_verification_port';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
-import { KycStatusDTO, toKycStatusDTO } from '../../dtos/kyc/dto';
+} from '../../../../../domain/entities/kyc_verification/entity';
+import { UserKycVerificationRepositoryPort } from '../../../../../domain/ports/repositories/user_kyc_verification_repository_port';
+import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { KycVerificationPort } from '../../../../ports/kyc/kyc_verification_port';
+import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
+import { toKycStatusDTO } from '../../dtos/dto';
+import { StartKycSessionCommand } from './command';
+import { StartKycSessionResponseDTO } from './dto';
 
-export interface StartKycSessionCommand {
-  readonly userId: string;
-  readonly tenantId: string;
-  readonly level?: KycLevel;
-  readonly ip?: string;
-}
-
-export interface StartKycSessionResponseDTO extends KycStatusDTO {
-  readonly sessionUrl: string;
-  readonly mode: 'deterministic_dev' | 'external_provider';
-}
+export type { StartKycSessionCommand, StartKycVerificationCommand } from './command';
+export type { StartKycSessionResponseDTO, StartKycVerificationResult } from './dto';
 
 export class StartKycVerificationCommandHandler {
   constructor(

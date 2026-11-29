@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { GetTenantPolicyQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_tenant_policy/handler';
-import { UpsertTenantPolicyCommandHandler } from '../../../../../src/contexts/identity/application/commands/upsert_tenant_policy/handler';
+import { GetTenantPolicyQueryHandler } from '../../../../../src/contexts/identity/application/slices/tenants/queries/get_tenant_policy/handler';
+import { UpsertTenantPolicyCommandHandler } from '../../../../../src/contexts/identity/application/slices/tenants/commands/upsert_tenant_policy/handler';
 import { InvalidTenantPolicyError } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';

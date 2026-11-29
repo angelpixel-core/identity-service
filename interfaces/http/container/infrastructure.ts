@@ -38,7 +38,7 @@ import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/app
 import { TenantAwareTransactionRunner } from '../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
 import { SimpleWebAuthnVerifierAdapter } from '../../../src/contexts/identity/infrastructure/security/simplewebauthn_verifier_adapter';
 import { DeterministicKycAdapter } from '../../../src/contexts/identity/infrastructure/kyc/deterministic_kyc_adapter';
-import { KycClaimsResolver } from '../../../src/contexts/identity/application/services/kyc_claims_resolver';
+import { KycClaimsResolver } from '../../../src/contexts/identity/application/slices/kyc/services/kyc_claims_resolver';
 import { FederationStateManager } from '../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
 import { createDevFederationHttpClient } from '../../../src/contexts/identity/infrastructure/federation/dev_federation_http_client';
 import { GoogleOidcAdapter } from '../../../src/contexts/identity/infrastructure/federation/google_oidc_adapter';

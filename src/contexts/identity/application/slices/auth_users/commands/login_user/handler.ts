@@ -8,7 +8,7 @@ import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/reposito
 import { Email } from '../../../../../domain/value_objects/email/value';
 import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { KycClaimsResolver } from '../../../../services/kyc_claims_resolver';
+import { KycClaimsResolver } from '../../../kyc/services/kyc_claims_resolver';
 import type { LoginUserCommand } from './command';
 import type { LoginUserResponseDTO } from './dto';
 

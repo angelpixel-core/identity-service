@@ -26,7 +26,7 @@ import type { SecretCipherPort } from '../../../src/contexts/identity/domain/por
 import type { ExternalIdentityProviderPort } from '../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
 import type { FederationStateManager } from '../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
 import type { TenantFederatedProviderResolver } from '../../../src/contexts/identity/application/slices/federation/services/tenant_federated_provider_resolver';
-import type { KycClaimsResolver } from '../../../src/contexts/identity/application/services/kyc_claims_resolver';
+import type { KycClaimsResolver } from '../../../src/contexts/identity/application/slices/kyc/services/kyc_claims_resolver';
 import type { LinkOrProvisionFederatedUserCommandHandler } from '../../../src/contexts/identity/application/slices/federation/commands/link_or_provision_federated_user/handler';
 import type { ValidateClientOriginQueryHandler } from '../../../src/contexts/identity/application/slices/clients/queries/validate_client_origin/handler';
 import type { MetricsPort } from '../../../src/contexts/shared/domain/telemetry/metrics_port';

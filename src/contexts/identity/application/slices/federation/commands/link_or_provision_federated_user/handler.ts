@@ -3,7 +3,7 @@ import { FederatedIdentityRepositoryPort } from '../../../../../domain/ports/rep
 import { TokenProviderPort } from '../../../../ports/security/token_provider_port';
 import { RefreshSessionRepositoryPort } from '../../../../../domain/ports/repositories/refresh_session_repository_port';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { KycClaimsResolver } from '../../../../services/kyc_claims_resolver';
+import { KycClaimsResolver } from '../../../kyc/services/kyc_claims_resolver';
 import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
 import { Email } from '../../../../../domain/value_objects/email/value';
 import { User } from '../../../../../domain/entities/user/aggregate';

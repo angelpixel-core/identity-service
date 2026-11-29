@@ -11,7 +11,7 @@ import { TokenProviderPort } from '../../../../ports/security/token_provider_por
 import { WebAuthnVerifierPort } from '../../../../ports/security/webauthn_verifier_port';
 import { UserRepositoryPort } from '../../../../../domain/ports/repositories/user_repository_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { KycClaimsResolver } from '../../../../services/kyc_claims_resolver';
+import { KycClaimsResolver } from '../../../kyc/services/kyc_claims_resolver';
 import {
   PasskeyAuthSuccessDTO,
   VerifyPasskeyAuthenticationCommand,

@@ -1,21 +1,15 @@
 import { createHmac, timingSafeEqual } from 'crypto';
-import { UserKycVerificationRepositoryPort } from '../../../domain/ports/repositories/user_kyc_verification_repository_port';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../domain/exceptions/oauth2/error';
-import { DomainValidationError } from '../../../domain/exceptions/user/error';
-import { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../infrastructure/logging/memory_security_audit_logger';
-import { KycStatusDTO, toKycStatusDTO } from '../../dtos/kyc/dto';
+import { UserKycVerificationRepositoryPort } from '../../../../../domain/ports/repositories/user_kyc_verification_repository_port';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
+import { KycStatusDTO, toKycStatusDTO } from '../../dtos/dto';
+import { ProcessKycWebhookCommand } from './command';
 
-export interface ProcessKycWebhookCommand {
-  readonly tenantId: string;
-  readonly providerRef: string;
-  readonly verdict: 'VERIFIED' | 'REJECTED';
-  readonly expiresAt?: string | null;
-  readonly rawBody: string;
-  readonly signatureHeader?: string;
-  readonly ip?: string;
-}
+export type { ProcessKycWebhookCommand } from './command';
+export type { ProcessKycWebhookResult } from './dto';
 
 export class ProcessKycWebhookCommandHandler {
   constructor(

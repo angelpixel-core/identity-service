@@ -9,9 +9,9 @@ import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
 } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { KycClaimsResolver } from '../../../../../src/contexts/identity/application/services/kyc_claims_resolver';
-import { ProcessKycWebhookCommandHandler } from '../../../../../src/contexts/identity/application/commands/process_kyc_webhook/handler';
-import { StartKycVerificationCommandHandler } from '../../../../../src/contexts/identity/application/commands/start_kyc_verification/handler';
+import { KycClaimsResolver } from '../../../../../src/contexts/identity/application/slices/kyc/services/kyc_claims_resolver';
+import { ProcessKycWebhookCommandHandler } from '../../../../../src/contexts/identity/application/slices/kyc/commands/process_kyc_webhook/handler';
+import { StartKycVerificationCommandHandler } from '../../../../../src/contexts/identity/application/slices/kyc/commands/start_kyc_verification/handler';
 
 describe('Unit: US-37 KYC Verification Handlers & HMAC Fail-Closed', () => {
   const secret = 'unit_kyc_webhook_secret_32_chars!';
