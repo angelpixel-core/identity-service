@@ -89,4 +89,89 @@ describe('Unit: US-33 TenantFederatedProvider, AesGcmSecretCipher & CompositePor
     const otherProviders = await composite.listForTenant('beta-corp');
     expect(otherProviders).toEqual([{ id: 'google', displayName: 'Google', protocol: 'oidc' }]);
   });
+
+  it('should reconstitute existing TenantFederatedProvider correctly', () => {
+    const createdAt = new Date(Date.now() - 20000);
+    const updatedAt = new Date(Date.now() - 10000);
+
+    const provider = TenantFederatedProvider.reconstitute({
+      id: 'idp-recon-01',
+      tenantId: TenantId.create('acme-corp'),
+      providerKey: 'auth0-enterprise',
+      displayName: 'Auth0 Enterprise',
+      protocol: 'oidc',
+      issuerUrl: 'https://acme.auth0.com/',
+      authorizationEndpoint: 'https://acme.auth0.com/authorize',
+      tokenEndpoint: 'https://acme.auth0.com/oauth/token',
+      jwksUri: 'https://acme.auth0.com/.well-known/jwks.json',
+      clientId: 'auth0-client-id',
+      encryptedClientSecret: 'v1:iv:tag:cipher_recon',
+      scopes: ['openid', 'profile'],
+      enabled: false,
+      createdAt,
+      updatedAt,
+    });
+
+    expect(provider.getId()).toBe('idp-recon-01');
+    expect(provider.getTenantId().getValue()).toBe('acme-corp');
+    expect(provider.getProviderKey()).toBe('auth0-enterprise');
+    expect(provider.getDisplayName()).toBe('Auth0 Enterprise');
+    expect(provider.getProtocol()).toBe('oidc');
+    expect(provider.getIssuerUrl()).toBe('https://acme.auth0.com/');
+    expect(provider.getAuthorizationEndpoint()).toBe('https://acme.auth0.com/authorize');
+    expect(provider.getTokenEndpoint()).toBe('https://acme.auth0.com/oauth/token');
+    expect(provider.getJwksUri()).toBe('https://acme.auth0.com/.well-known/jwks.json');
+    expect(provider.getClientId()).toBe('auth0-client-id');
+    expect(provider.getEncryptedClientSecret()).toBe('v1:iv:tag:cipher_recon');
+    expect(provider.getScopes()).toEqual(['openid', 'profile']);
+    expect(provider.isEnabled()).toBe(false);
+    expect(provider.getCreatedAt()).toBe(createdAt);
+    expect(provider.getUpdatedAt()).toBe(updatedAt);
+  });
+
+  it('should update mutable fields and reject invalid values in update()', () => {
+    const provider = TenantFederatedProvider.create({
+      id: 'idp-upd-01',
+      tenantId: TenantId.create('acme-corp'),
+      providerKey: 'gitlab-corp',
+      displayName: 'GitLab Corp',
+      protocol: 'oauth2',
+      issuerUrl: 'https://gitlab.com',
+      clientId: 'gitlab-client-id',
+      encryptedClientSecret: 'v1:iv:tag:cipher_gl',
+    });
+
+    const initialUpdatedAt = provider.getUpdatedAt();
+
+    provider.update({
+      displayName: 'GitLab Enterprise',
+      protocol: 'oidc',
+      issuerUrl: 'https://gitlab.example.com',
+      authorizationEndpoint: 'https://gitlab.example.com/oauth/authorize',
+      tokenEndpoint: 'https://gitlab.example.com/oauth/token',
+      jwksUri: 'https://gitlab.example.com/oauth/discovery/keys',
+      clientId: 'new-client-id',
+      encryptedClientSecret: 'v1:iv:tag:new_cipher',
+      scopes: ['read_user', 'openid'],
+      enabled: false,
+    });
+
+    expect(provider.getDisplayName()).toBe('GitLab Enterprise');
+    expect(provider.getProtocol()).toBe('oidc');
+    expect(provider.getIssuerUrl()).toBe('https://gitlab.example.com');
+    expect(provider.getAuthorizationEndpoint()).toBe('https://gitlab.example.com/oauth/authorize');
+    expect(provider.getTokenEndpoint()).toBe('https://gitlab.example.com/oauth/token');
+    expect(provider.getJwksUri()).toBe('https://gitlab.example.com/oauth/discovery/keys');
+    expect(provider.getClientId()).toBe('new-client-id');
+    expect(provider.getEncryptedClientSecret()).toBe('v1:iv:tag:new_cipher');
+    expect(provider.getScopes()).toEqual(['read_user', 'openid']);
+    expect(provider.isEnabled()).toBe(false);
+    expect(provider.getUpdatedAt().getTime()).toBeGreaterThanOrEqual(initialUpdatedAt.getTime());
+
+    // Validation rejections
+    expect(() => provider.update({ displayName: '   ' })).toThrow(DomainValidationError);
+    expect(() => provider.update({ clientId: '   ' })).toThrow(DomainValidationError);
+    expect(() => provider.update({ protocol: 'saml' as unknown as 'oidc' })).toThrow(DomainValidationError);
+    expect(() => provider.update({ issuerUrl: 'ftp://not-https.com' })).toThrow(DomainValidationError);
+  });
 });
