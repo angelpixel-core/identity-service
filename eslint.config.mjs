@@ -36,10 +36,11 @@ export default defineConfig([
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
       ],
+      '@typescript-eslint/no-explicit-any': 'error',
     },
   },
   {
-    files: ['src/**/*.ts', 'sdks/typescript/src/**/*.ts'],
+    files: ['src/**/*.ts'],
     rules: {
       'max-lines': ['warn', { max: 300, skipBlankLines: false, skipComments: false }],
       complexity: ['warn', 10],
@@ -47,6 +48,19 @@ export default defineConfig([
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
       ],
+      '@typescript-eslint/no-explicit-any': 'error',
+    },
+  },
+  {
+    files: ['sdks/typescript/src/**/*.ts'],
+    rules: {
+      'max-lines': ['error', { max: 300, skipBlankLines: false, skipComments: false }],
+      complexity: ['error', 10],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
+      '@typescript-eslint/no-explicit-any': 'error',
     },
   },
   {
@@ -59,6 +73,7 @@ export default defineConfig([
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
       ],
+      '@typescript-eslint/no-explicit-any': 'error',
     },
   },
   {

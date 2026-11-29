@@ -60,23 +60,26 @@ export class OAuth2ProtocolError extends IdentitySDKError {
   }
 }
 
-export function parseHttpError(status: number, data: any): IdentitySDKError {
-  const error = data?.error || (status === 401 ? 'unauthorized' : 'request_failed');
-  const errorDescription = data?.error_description || data?.message || undefined;
+type HttpErrorPayload = {
+  error?: string;
+  error_description?: string;
+  message?: string;
+};
 
-  switch (status) {
-    case 400:
-      return new ValidationError(error, errorDescription);
-    case 401:
-      return new AuthenticationError(error, errorDescription);
-    case 403:
-      return new AuthorizationError(error, errorDescription);
-    case 404:
-      return new NotFoundError(error, errorDescription);
-    case 409:
-      return new ConflictError(error, errorDescription);
-    default:
-      return new IdentitySDKError(status, error, errorDescription);
-  }
+const HTTP_ERROR_FACTORIES: Record<number, (error: string, desc?: string) => IdentitySDKError> = {
+  400: (error, desc) => new ValidationError(error, desc),
+  401: (error, desc) => new AuthenticationError(error, desc),
+  403: (error, desc) => new AuthorizationError(error, desc),
+  404: (error, desc) => new NotFoundError(error, desc),
+  409: (error, desc) => new ConflictError(error, desc),
+};
+
+export function parseHttpError(status: number, data: unknown): IdentitySDKError {
+  const payload = (typeof data === 'object' && data !== null ? data : {}) as HttpErrorPayload;
+  const fallbackError = status === 401 ? 'unauthorized' : 'request_failed';
+  const error = payload.error || fallbackError;
+  const errorDescription = payload.error_description || payload.message || undefined;
+  const factory = HTTP_ERROR_FACTORIES[status];
+  return factory ? factory(error, errorDescription) : new IdentitySDKError(status, error, errorDescription);
 }
 
