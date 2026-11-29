@@ -32,35 +32,44 @@ export class RegisterUserCommandHandler {
     private readonly kycClaimsResolver?: KycClaimsResolver
   ) {}
 
+  private async assertRegistrationPolicy(tenantId: TenantId, rawPhone: string): Promise<void> {
+    if (!this.policyRepository) return;
+    const persisted = await this.policyRepository.findByTenantId(tenantId);
+    const policy = persisted ?? TenantPolicy.defaultFor(tenantId);
+
+    if (!policy.getAllowedAuthMethods().password) {
+      throw new OAuth2AuthenticationError(
+        'auth_method_disabled_for_tenant',
+        `Password registration is disabled for tenant "${tenantId.getValue()}"`,
+        403
+      );
+    }
+    if (policy.getRequiredAttributes().phone && rawPhone.length === 0) {
+      throw new DomainValidationError(
+        `Phone number in E.164 format is required for tenant "${tenantId.getValue()}"`
+      );
+    }
+  }
+
+  private resolveRequestedRoles(tenantId: TenantId, roles?: string[]): string[] {
+    const isRootTenant = tenantId.isRoot();
+    const requestedRoles = roles || (isRootTenant ? ['superadmin', 'member'] : ['member']);
+    if (requestedRoles.includes('superadmin') && !isRootTenant) {
+      throw new DomainValidationError('Role "superadmin" can only be assigned within the root tenant ("system")');
+    }
+    return requestedRoles;
+  }
+
   public async execute(command: RegisterUserCommand): Promise<RegisterUserResponseDTO> {
     this.validatePassword(command.password);
 
     const email = Email.create(command.email);
     const tenantId = TenantId.create(command.tenantId);
-
-    if (this.policyRepository) {
-      const persisted = await this.policyRepository.findByTenantId(tenantId);
-      const policy = persisted ?? TenantPolicy.defaultFor(tenantId);
-
-      if (!policy.getAllowedAuthMethods().password) {
-        throw new OAuth2AuthenticationError(
-          'auth_method_disabled_for_tenant',
-          `Password registration is disabled for tenant "${tenantId.getValue()}"`,
-          403
-        );
-      }
-
-      const rawPhone = typeof command.phone === 'string' ? command.phone.trim() : '';
-      if (policy.getRequiredAttributes().phone && rawPhone.length === 0) {
-        throw new DomainValidationError(
-          `Phone number in E.164 format is required for tenant "${tenantId.getValue()}"`
-        );
-      }
-    }
-
     const rawPhone = typeof command.phone === 'string' ? command.phone.trim() : '';
-    const phone = rawPhone.length > 0 ? PhoneNumber.create(rawPhone) : null;
 
+    await this.assertRegistrationPolicy(tenantId, rawPhone);
+
+    const phone = rawPhone.length > 0 ? PhoneNumber.create(rawPhone) : null;
     const existingUser = await this.userRepository.findByEmail(email, tenantId);
     if (existingUser) {
       throw new ConflictError(
@@ -68,25 +77,17 @@ export class RegisterUserCommandHandler {
       );
     }
 
-    const isRootTenant = tenantId.isRoot();
-    const requestedRoles = command.roles || (isRootTenant ? ['superadmin', 'member'] : ['member']);
-
-    if (requestedRoles.includes('superadmin') && !isRootTenant) {
-      throw new DomainValidationError('Role "superadmin" can only be assigned within the root tenant ("system")');
-    }
-
+    const requestedRoles = this.resolveRequestedRoles(tenantId, command.roles);
     const passwordHash = await this.hashProvider.hash(command.password);
 
-    const userId = randomUUID();
     const newUser = User.create({
-      id: userId,
+      id: randomUUID(),
       email,
       tenantId,
       passwordHash,
       roles: requestedRoles,
       phone,
     });
-
     await this.userRepository.save(newUser);
 
     const kycClaims = this.kycClaimsResolver

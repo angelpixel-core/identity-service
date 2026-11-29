@@ -25,8 +25,7 @@ export class UpsertTenantPolicyCommandHandler {
     private readonly cacheProvider?: CacheProviderPort
   ) {}
 
-  public async execute(cmd: UpsertTenantPolicyCommand): Promise<TenantPolicyDTO> {
-    const targetTenant = TenantId.create(cmd.targetTenantId);
+  private assertCanModifyPolicy(cmd: UpsertTenantPolicyCommand, targetTenant: TenantId): void {
     const roles = cmd.callerRoles ?? [];
     const isTenantAdmin =
       targetTenant.getValue() === cmd.callerTenantId &&
@@ -39,44 +38,20 @@ export class UpsertTenantPolicyCommandHandler {
         403
       );
     }
+  }
 
-    const existing = await this.policyRepository.findByTenantId(targetTenant);
-    const beforeSnapshot = existing
-      ? toTenantPolicyDTO(existing, false)
-      : toTenantPolicyDTO(TenantPolicy.defaultFor(targetTenant), true);
-
-    const policy = existing
-      ? existing
-      : TenantPolicy.create({
-          tenantId: targetTenant,
-          requiredAttributes: cmd.requiredAttributes,
-          kycPolicy: cmd.kycPolicy,
-          allowedAuthMethods: cmd.allowedAuthMethods,
-          updatedBy: cmd.actorId,
-        });
-
-    if (existing) {
-      policy.update({
-        requiredAttributes: cmd.requiredAttributes,
-        kycPolicy: cmd.kycPolicy,
-        allowedAuthMethods: cmd.allowedAuthMethods,
-        updatedBy: cmd.actorId,
-      });
-    }
-
-    await this.policyRepository.save(policy);
-    await invalidateAuthConfigCacheForTenant(this.cacheProvider, targetTenant.getValue());
-    const afterSnapshot = toTenantPolicyDTO(policy, false);
-
+  private async emitPolicyAuditEvents(
+    cmd: UpsertTenantPolicyCommand,
+    targetTenant: TenantId,
+    beforeSnapshot: TenantPolicyDTO,
+    afterSnapshot: TenantPolicyDTO
+  ): Promise<void> {
     await this.auditLogger.logEvent({
       eventType: 'TENANT_POLICY_UPDATED',
       severity: 'INFO',
       status: 'SUCCESS',
       tenantId: targetTenant.getValue(),
-      actor: {
-        userId: cmd.actorId,
-        type: cmd.isRootOperator ? 'OPERATOR' : 'USER',
-      },
+      actor: { userId: cmd.actorId, type: cmd.isRootOperator ? 'OPERATOR' : 'USER' },
       timestamp: new Date(),
       details: {
         before: {
@@ -106,6 +81,40 @@ export class UpsertTenantPolicyCommandHandler {
         },
       });
     }
+  }
+
+  public async execute(cmd: UpsertTenantPolicyCommand): Promise<TenantPolicyDTO> {
+    const targetTenant = TenantId.create(cmd.targetTenantId);
+    this.assertCanModifyPolicy(cmd, targetTenant);
+
+    const existing = await this.policyRepository.findByTenantId(targetTenant);
+    const beforeSnapshot = existing
+      ? toTenantPolicyDTO(existing, false)
+      : toTenantPolicyDTO(TenantPolicy.defaultFor(targetTenant), true);
+
+    const policy = existing
+      ? existing
+      : TenantPolicy.create({
+          tenantId: targetTenant,
+          requiredAttributes: cmd.requiredAttributes,
+          kycPolicy: cmd.kycPolicy,
+          allowedAuthMethods: cmd.allowedAuthMethods,
+          updatedBy: cmd.actorId,
+        });
+
+    if (existing) {
+      policy.update({
+        requiredAttributes: cmd.requiredAttributes,
+        kycPolicy: cmd.kycPolicy,
+        allowedAuthMethods: cmd.allowedAuthMethods,
+        updatedBy: cmd.actorId,
+      });
+    }
+
+    await this.policyRepository.save(policy);
+    await invalidateAuthConfigCacheForTenant(this.cacheProvider, targetTenant.getValue());
+    const afterSnapshot = toTenantPolicyDTO(policy, false);
+    await this.emitPolicyAuditEvents(cmd, targetTenant, beforeSnapshot, afterSnapshot);
 
     return afterSnapshot;
   }

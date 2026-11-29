@@ -86,14 +86,44 @@ function resolveTraceMetadata(
   rawTrace: SecurityAuditEvent['trace'],
   traceContextReader?: TraceContextReaderPort
 ): CanonicalSecurityAuditEvent['trace'] {
-  const activeTrace = traceContextReader?.current();
-  const requestId = rawTrace?.requestId ?? activeTrace?.requestId;
+  const active = traceContextReader?.current();
+  const pick = <K extends keyof NonNullable<SecurityAuditEvent['trace']>>(key: K) =>
+    rawTrace?.[key] ?? active?.[key];
+  const requestId = pick('requestId');
   return Object.freeze({
     requestId,
-    correlationId: rawTrace?.correlationId ?? activeTrace?.correlationId ?? requestId,
-    traceId: rawTrace?.traceId ?? activeTrace?.traceId,
-    spanId: rawTrace?.spanId ?? activeTrace?.spanId,
-    traceparent: rawTrace?.traceparent ?? activeTrace?.traceparent,
+    correlationId: pick('correlationId') ?? requestId,
+    traceId: pick('traceId'),
+    spanId: pick('spanId'),
+    traceparent: pick('traceparent'),
+  });
+}
+
+function buildCanonicalCompliance(
+  raw: SecurityAuditEvent,
+  canonicalEventType: string
+): CanonicalSecurityAuditEvent['compliance'] {
+  return Object.freeze({
+    pciRequirement: raw.compliance?.pciRequirement ?? DEFAULT_PCI_MAP[canonicalEventType] ?? '10.2.1',
+    soc2Criteria: raw.compliance?.soc2Criteria ?? 'CC7.2',
+    retentionCategory: raw.compliance?.retentionCategory ?? 'AUDIT_IMMUTABLE',
+  });
+}
+
+function buildSanitizedDetails(raw: SecurityAuditEvent): Record<string, unknown> {
+  const mergedDetails = {
+    ...(raw.reason ? { reason: raw.reason } : {}),
+    ...(raw.metadata ?? {}),
+    ...(raw.details ?? {}),
+  };
+  return Object.freeze(sanitizeAuditDetails(mergedDetails));
+}
+
+function buildCanonicalActor(raw: SecurityAuditEvent): CanonicalSecurityAuditEvent['actor'] {
+  return Object.freeze({
+    userId: raw.actor?.userId ?? raw.clientId,
+    type: raw.actor?.type ?? (raw.clientId ? 'CLIENT' : 'SYSTEM'),
+    ip: raw.actor?.ip ?? raw.ip,
   });
 }
 
@@ -107,42 +137,19 @@ export function buildCanonicalAuditEvent(
   traceContextReader?: TraceContextReaderPort
 ): CanonicalSecurityAuditEvent {
   const canonicalEventType = EVENT_TYPE_MAP[raw.eventType] ?? raw.eventType;
-  const severity = resolveSeverity(raw.severity, canonicalEventType);
-  const status = resolveStatus(raw.status, canonicalEventType);
-
-  const actor = Object.freeze({
-    userId: raw.actor?.userId ?? raw.clientId,
-    type: raw.actor?.type ?? (raw.clientId ? 'CLIENT' : 'SYSTEM'),
-    ip: raw.actor?.ip ?? raw.ip,
-  });
-
-  const trace = resolveTraceMetadata(raw.trace, traceContextReader);
-
-  const compliance = Object.freeze({
-    pciRequirement: raw.compliance?.pciRequirement ?? DEFAULT_PCI_MAP[canonicalEventType] ?? '10.2.1',
-    soc2Criteria: raw.compliance?.soc2Criteria ?? 'CC7.2',
-    retentionCategory: raw.compliance?.retentionCategory ?? 'AUDIT_IMMUTABLE',
-  });
-
-  const mergedDetails = {
-    ...(raw.reason ? { reason: raw.reason } : {}),
-    ...(raw.metadata ?? {}),
-    ...(raw.details ?? {}),
-  };
-  const sanitizedDetails = Object.freeze(sanitizeAuditDetails(mergedDetails));
 
   return Object.freeze({
-    timestamp: raw.timestamp ? raw.timestamp.toISOString() : new Date().toISOString(),
+    timestamp: (raw.timestamp ?? new Date()).toISOString(),
     logType: 'SECURITY_AUDIT',
     eventType: canonicalEventType,
-    severity,
+    severity: resolveSeverity(raw.severity, canonicalEventType),
     tenantId: raw.tenantId,
-    actor,
-    trace,
-    compliance,
+    actor: buildCanonicalActor(raw),
+    trace: resolveTraceMetadata(raw.trace, traceContextReader),
+    compliance: buildCanonicalCompliance(raw, canonicalEventType),
     action: raw.action ?? canonicalEventType.toLowerCase(),
-    status,
-    details: sanitizedDetails,
+    status: resolveStatus(raw.status, canonicalEventType),
+    details: buildSanitizedDetails(raw),
   });
 }
 

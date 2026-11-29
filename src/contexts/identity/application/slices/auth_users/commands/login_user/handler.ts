@@ -30,33 +30,34 @@ export class LoginUserCommandHandler {
     private readonly kycClaimsResolver?: KycClaimsResolver
   ) {}
 
-  public async execute(cmd: LoginUserCommand): Promise<LoginUserResponseDTO> {
-    const email = Email.create(cmd.email);
-    const tenantId = TenantId.create(cmd.tenantId);
+  private async assertPasswordLoginAllowed(
+    tenantId: TenantId,
+    email: Email,
+    ip?: string
+  ): Promise<void> {
+    if (!this.policyRepository) return;
+    const persisted = await this.policyRepository.findByTenantId(tenantId);
+    const policy = persisted ?? TenantPolicy.defaultFor(tenantId);
+    if (policy.getAllowedAuthMethods().password) return;
 
-    if (this.policyRepository) {
-      const persisted = await this.policyRepository.findByTenantId(tenantId);
-      const policy = persisted ?? TenantPolicy.defaultFor(tenantId);
+    await this.auditLogger.logEvent({
+      eventType: 'AUTH_LOGIN_FAILURE',
+      severity: 'WARN',
+      status: 'DENIED',
+      tenantId: tenantId.getValue(),
+      ip,
+      timestamp: new Date(),
+      reason: 'auth_method_disabled_for_tenant',
+      details: { email: email.getValue(), method: 'password' },
+    });
+    throw new OAuth2AuthenticationError(
+      'auth_method_disabled_for_tenant',
+      `Password login is disabled for tenant "${tenantId.getValue()}"`,
+      403
+    );
+  }
 
-      if (!policy.getAllowedAuthMethods().password) {
-        await this.auditLogger.logEvent({
-          eventType: 'AUTH_LOGIN_FAILURE',
-          severity: 'WARN',
-          status: 'DENIED',
-          tenantId: tenantId.getValue(),
-          ip: cmd.ip,
-          timestamp: new Date(),
-          reason: 'auth_method_disabled_for_tenant',
-          details: { email: email.getValue(), method: 'password' },
-        });
-        throw new OAuth2AuthenticationError(
-          'auth_method_disabled_for_tenant',
-          `Password login is disabled for tenant "${tenantId.getValue()}"`,
-          403
-        );
-      }
-    }
-
+  private async authenticateUser(email: Email, tenantId: TenantId, cmd: LoginUserCommand) {
     const user = await this.userRepository.findByEmail(email, tenantId);
     if (!user || !user.hasLocalPassword()) {
       await this.auditLogger.logEvent({
@@ -69,11 +70,7 @@ export class LoginUserCommandHandler {
         reason: 'invalid_credentials',
         details: { email: email.getValue() },
       });
-      throw new OAuth2AuthenticationError(
-        'invalid_credentials',
-        'Invalid email or password',
-        401
-      );
+      throw new OAuth2AuthenticationError('invalid_credentials', 'Invalid email or password', 401);
     }
 
     const passwordMatches = await this.hashProvider.compare(cmd.password, user.getPasswordHash());
@@ -88,12 +85,17 @@ export class LoginUserCommandHandler {
         reason: 'invalid_credentials',
         details: { email: email.getValue() },
       });
-      throw new OAuth2AuthenticationError(
-        'invalid_credentials',
-        'Invalid email or password',
-        401
-      );
+      throw new OAuth2AuthenticationError('invalid_credentials', 'Invalid email or password', 401);
     }
+    return user;
+  }
+
+  public async execute(cmd: LoginUserCommand): Promise<LoginUserResponseDTO> {
+    const email = Email.create(cmd.email);
+    const tenantId = TenantId.create(cmd.tenantId);
+
+    await this.assertPasswordLoginAllowed(tenantId, email, cmd.ip);
+    const user = await this.authenticateUser(email, tenantId, cmd);
 
     const kycClaims = this.kycClaimsResolver
       ? await this.kycClaimsResolver.resolveClaims(user.getId(), user.getTenantId().getValue())
