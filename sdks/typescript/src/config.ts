@@ -71,6 +71,7 @@ export function createDefaultTransport(baseUrl: string, defaultHeaders: Record<s
     get: <T = any>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
     post: <T = any>(path: string, body?: any, options?: RequestOptions) => request<T>('POST', path, body, options),
     put: <T = any>(path: string, body?: any, options?: RequestOptions) => request<T>('PUT', path, body, options),
+    patch: <T = any>(path: string, body?: any, options?: RequestOptions) => request<T>('PATCH', path, body, options),
     delete: <T = any>(path: string, options?: RequestOptions) => request<T>('DELETE', path, undefined, options),
   };
 }
