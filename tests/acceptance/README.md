@@ -1,6 +1,6 @@
 # Acceptance Tests (BDD)
 
-Documentación viva: cada escenario `.feature` (Gherkin) vive junto a su implementación ejecutable `test_<feature>_steps.ts` (Jest + supertest), agrupado por slice de negocio. Jest los detecta con `**/tests/**/test_*.ts` y `npm run test:acceptance` recorre este directorio de forma recursiva.
+Documentación viva: cada escenario `.feature` (Gherkin) vive junto a su implementación ejecutable `<feature>_steps.test.ts` (Jest + supertest), agrupado por slice de negocio. Jest los detecta con `**/tests/**/*.test.[tj]s?(x)` y `npm run test:acceptance` recorre este directorio de forma recursiva.
 
 | Carpeta | Features |
 |---|---|

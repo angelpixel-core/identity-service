@@ -34,14 +34,14 @@ Para mantener el desarrollo ágil sin sobrecargar la suite de pruebas ni caer en
   3. Los handlers de aplicación (`commands` / `queries`) se prueban inyectando implementaciones simuladas (Mocks/Spies/Fakes) de los puertos (`UserRepositoryPort`, `HashProviderPort`, etc.).
 
 ### 3.2. Pruebas de Integración (Infrastructure & Interfaces)
-- **Ubicación:** `tests/integration/<context_slug>/repositories/` y `tests/integration/<context_slug>/interfaces/`
+- **Ubicación:** `tests/integration/<context_slug>/<slice_or_layer>/`
 - **Reglas:**
   1. Cada adaptador que implemente un puerto secundario debe tener su suite de integración (e.g. `PostgresUserRepository` valida inserción, lectura y aislamiento por `tenant_id`).
   2. Los tests de controladores Express validan códigos de estado HTTP (201, 200, 400, 401, 409), headers y esquemas JSON devueltos.
   3. Los middlewares de autenticación y contexto multitenant (`AuthMiddleware`, `TenantContextMiddleware`) deben probarse ante tokens válidos, inválidos, expirados y manipulados.
 
 ### 3.3. Pruebas de Aceptación BDD (Gherkin)
-- **Ubicación:** `tests/acceptance/<slice>/` (cada `.feature` junto a su `test_*_steps.ts`; ver `tests/acceptance/README.md`)
+- **Ubicación:** `tests/acceptance/<slice>/` (cada `.feature` junto a su `*_steps.test.ts`; ver `tests/acceptance/README.md`)
 - **Reglas:**
   1. Todo caso de uso principal debe tener su archivo `.feature` redactado en lenguaje de negocio claro.
   2. Los escenarios deben reflejar el flujo exitoso (*Happy Path*) y los escenarios de error de negocio más relevantes (*Alternate / Failure Paths*).
@@ -56,8 +56,8 @@ Para mantener el desarrollo ágil sin sobrecargar la suite de pruebas ni caer en
 
 ## 4. Convenciones de Nomenclatura de Tests
 
-- Archivos de test unitario: `test_<subject>.ts` (e.g. `test_email.ts`, `test_register_user_handler.ts`).
-- Archivos de test de integración: `test_<adapter>.ts` (e.g. `test_postgres_repository.ts`, `test_register_api.ts`).
-- Archivos de especificación BDD: `<feature_name>.feature` y `test_<feature_name>_steps.ts`.
+- Archivos de test unitario: `<subject>.test.ts` (e.g. `email.test.ts`, `register_user_handler.test.ts`).
+- Archivos de test de integración: `<adapter_or_api>.test.ts` (e.g. `postgres_repository.test.ts`, `register_api.test.ts`).
+- Archivos de especificación BDD: `<feature_name>.feature` y `<feature_name>_steps.test.ts`.
 - Archivos de spec E2E: `<component_or_flow>.spec.tsx`.
 
