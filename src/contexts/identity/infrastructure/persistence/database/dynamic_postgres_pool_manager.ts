@@ -89,7 +89,7 @@ export class DynamicPostgresPoolManager implements ConnectionPool {
   /**
    * Ejecuta una consulta SQL en el pool activo.
    */
-  public async query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }> {
+  public async query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[] }> {
     this.assertNotClosed();
     const result = await this.activePool.query(sql, params);
     return { rows: result.rows as T[] };

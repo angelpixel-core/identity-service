@@ -9,7 +9,7 @@ import { UserDatabaseModel } from '@identity/infrastructure/persistence/models/u
  * Interfaz genérica para clientes de base de datos relacionales (pg.Pool, pg.Client).
  */
 export interface DatabaseClient {
-  query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[]; rowCount?: number | null }>;
+  query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[]; rowCount?: number | null }>;
 }
 
 /**

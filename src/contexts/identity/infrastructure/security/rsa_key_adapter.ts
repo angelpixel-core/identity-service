@@ -229,7 +229,7 @@ export class RsaKeyAdapter implements AsymmetricKeyProviderPort {
    * Si el token fue emitido con una clave rotada previa dentro de la ventana de gracia,
    * se valida exitosamente contra la clave pública retenida correspondiente.
    */
-  public async verifyToken<T = any>(token: string): Promise<T> {
+  public async verifyToken<T = Record<string, unknown>>(token: string): Promise<T> {
     return new Promise((resolve, reject) => {
       if (!token || typeof token !== 'string' || token.trim().length === 0) {
         return reject(new Error('Token must be a non-empty string'));
@@ -323,21 +323,21 @@ export class RsaKeyAdapter implements AsymmetricKeyProviderPort {
     }
   }
 
-  private verifyWithRetainedKeys(
+  private verifyWithRetainedKeys<T>(
     token: string,
-    resolve: (value: any) => void,
-    reject: (reason?: any) => void
+    resolve: (value: T) => void,
+    reject: (reason?: unknown) => void
   ): void {
     const candidates = Array.from(this.retainedKeys.values());
     if (candidates.length === 0) {
       return reject(new Error('Token verification failed: no matching public key found'));
     }
 
-    let errorToReport: any = null;
+    let errorToReport: unknown = null;
     for (const retained of candidates) {
       try {
         const decoded = jwt.verify(token, retained.publicKeyPem, { algorithms: ['RS256'] });
-        return resolve(decoded);
+        return resolve(decoded as T);
       } catch (err) {
         errorToReport = err;
       }

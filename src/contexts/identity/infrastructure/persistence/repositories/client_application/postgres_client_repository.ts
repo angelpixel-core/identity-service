@@ -9,7 +9,7 @@ import { ClientId } from '@identity/domain/value_objects/client_id/value';
 import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
 
 export interface DatabaseClient {
-  query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }>;
+  query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
 }
 
 interface RegisteredClientRow {

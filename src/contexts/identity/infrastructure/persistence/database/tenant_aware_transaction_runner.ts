@@ -10,7 +10,7 @@ import { MetricsPort } from '@shared/domain/telemetry/metrics_port';
  * En pg, pasar un valor truthy a release(err) descarta y destruye la conexión física del pool.
  */
 export interface PoolClientWithRelease extends DatabaseClient {
-  release(err?: any): void;
+  release(err?: boolean | Error): void;
 }
 
 /**
@@ -18,16 +18,16 @@ export interface PoolClientWithRelease extends DatabaseClient {
  */
 export interface ConnectionPool {
   connect(): Promise<PoolClientWithRelease>;
-  query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }>;
+  query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
 }
 
 /**
  * Contrato genérico de logging para observabilidad de infraestructura.
  */
 export interface TransactionLogger {
-  error(message: string, ...meta: any[]): void;
-  warn?(message: string, ...meta: any[]): void;
-  info?(message: string, ...meta: any[]): void;
+  error(message: string, ...meta: unknown[]): void;
+  warn?(message: string, ...meta: unknown[]): void;
+  info?(message: string, ...meta: unknown[]): void;
 }
 
 /**

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import type { PeerCertificate } from 'tls';
 import { PoolConfig } from 'pg';
 
 export class SecurityConfigurationError extends Error {
@@ -16,7 +17,7 @@ export interface PostgresSslOptions {
   readonly caPath?: string;
   readonly rejectUnauthorized?: boolean;
   readonly minVersion?: 'TLSv1.2' | 'TLSv1.3';
-  readonly checkServerIdentity?: (host: string, cert: any) => Error | undefined;
+  readonly checkServerIdentity?: (host: string, cert: PeerCertificate) => Error | undefined;
 }
 
 /**
