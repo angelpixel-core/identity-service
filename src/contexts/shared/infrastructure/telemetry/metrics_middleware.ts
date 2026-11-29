@@ -64,7 +64,7 @@ export function createMetricsMiddleware(metricsPort: MetricsPort): RequestHandle
       const normalizedRoute = RouteNormalizer.normalize(rawRoute);
 
       const rawTenantId =
-        (req as unknown as { tenantId?: unknown }).tenantId ||
+        (req as Request & { tenantId?: unknown }).tenantId ||
         req.headers['x-tenant-id'];
       const tenantId =
         typeof rawTenantId === 'string' && rawTenantId.trim().length > 0

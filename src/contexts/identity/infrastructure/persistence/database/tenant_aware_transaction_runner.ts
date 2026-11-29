@@ -244,7 +244,10 @@ export class TenantAwareTransactionRunner implements TenantTransactionRunnerPort
       );
 
       if (primaryError instanceof Error && rollbackError instanceof Error) {
-        (primaryError as any).rollbackError = rollbackError;
+        interface ErrorWithRollback extends Error {
+          rollbackError?: Error;
+        }
+        (primaryError as ErrorWithRollback).rollbackError = rollbackError;
       }
     }
   }

@@ -174,7 +174,7 @@ export class DynamicPostgresPoolManager implements ConnectionPool {
    * Retorna estadísticas y métricas del estado del gestor.
    */
   public getStats(): DynamicPoolStats {
-    const pool = this.activePool as any;
+    const pool = this.activePool as Partial<Pool>;
     return {
       generation: this.generation,
       isClosed: this.isShuttingDown,

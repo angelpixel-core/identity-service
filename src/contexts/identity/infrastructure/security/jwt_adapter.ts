@@ -26,7 +26,7 @@ export class JwtTokenAdapter implements TokenProviderPort {
   public async generateToken(claims: AuthTokenClaims): Promise<string> {
     return new Promise((resolve, reject) => {
       const options: SignOptions = {
-        expiresIn: this.expiresIn as any,
+        expiresIn: this.expiresIn as SignOptions['expiresIn'],
       };
 
       jwt.sign(

@@ -87,12 +87,17 @@ export function createSecurePostgresConfig(
   }
 
   // 5. Configurar objeto SSL estricto
-  const existingSslObj = typeof baseConfig.ssl === 'object' ? baseConfig.ssl : {};
+  const existingSslObj =
+    typeof baseConfig.ssl === 'object' && baseConfig.ssl !== null ? baseConfig.ssl : {};
+  const existingMinVersion =
+    'minVersion' in existingSslObj && typeof existingSslObj.minVersion === 'string'
+      ? existingSslObj.minVersion
+      : undefined;
 
   const secureSsl = {
     ...existingSslObj,
     rejectUnauthorized: true,
-    minVersion: options?.minVersion ?? (existingSslObj as any).minVersion ?? 'TLSv1.2',
+    minVersion: options?.minVersion ?? existingMinVersion ?? 'TLSv1.2',
     ...(resolvedCa ? { ca: resolvedCa } : {}),
     ...(options?.checkServerIdentity ? { checkServerIdentity: options.checkServerIdentity } : {}),
   };

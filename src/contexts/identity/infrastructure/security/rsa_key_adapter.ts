@@ -212,7 +212,7 @@ export class RsaKeyAdapter implements AsymmetricKeyProviderPort {
       const signOpts: SignOptions = {
         algorithm: 'RS256',
         keyid: options?.keyId ?? this.activeKeyId.getValue(),
-        expiresIn: (options?.expiresIn ?? this.defaultExpiresIn) as any,
+        expiresIn: (options?.expiresIn ?? this.defaultExpiresIn) as SignOptions['expiresIn'],
       };
 
       jwt.sign(payload, this.activePrivateKeyPem, signOpts, (err, token) => {
