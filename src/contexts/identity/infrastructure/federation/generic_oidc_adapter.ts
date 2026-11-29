@@ -84,7 +84,7 @@ export class GenericOidcAdapter implements ExternalIdentityProviderPort {
       ((jwksUri, httpClient) => new JwksTokenVerifier({ jwksUri, httpClient }));
   }
 
-  public async discoverMetadata(): Promise<OidcDiscoveryMetadata> {
+  private getExplicitDiscoveryMetadata(): OidcDiscoveryMetadata | null {
     if (this.explicitAuthEndpoint && this.explicitTokenEndpoint && this.explicitJwksUri) {
       return {
         authorization_endpoint: this.explicitAuthEndpoint,
@@ -93,6 +93,33 @@ export class GenericOidcAdapter implements ExternalIdentityProviderPort {
         issuer: this.issuerUrl,
       };
     }
+    return null;
+  }
+
+  private mergeDiscoveryEndpoints(
+    doc: Partial<OidcDiscoveryMetadata>,
+    discoveryUrl: string
+  ): OidcDiscoveryMetadata {
+    const authorization_endpoint = this.explicitAuthEndpoint || doc.authorization_endpoint;
+    const token_endpoint = this.explicitTokenEndpoint || doc.token_endpoint;
+    const jwks_uri = this.explicitJwksUri || doc.jwks_uri;
+
+    if (!authorization_endpoint || !token_endpoint || !jwks_uri) {
+      throw new Error(
+        `OIDC discovery at ${discoveryUrl} is missing authorization_endpoint, token_endpoint, or jwks_uri`
+      );
+    }
+    return {
+      authorization_endpoint,
+      token_endpoint,
+      jwks_uri,
+      issuer: doc.issuer || this.issuerUrl,
+    };
+  }
+
+  public async discoverMetadata(): Promise<OidcDiscoveryMetadata> {
+    const explicit = this.getExplicitDiscoveryMetadata();
+    if (explicit) return explicit;
 
     const now = Date.now();
     if (this.cachedDiscovery && now < this.cachedDiscovery.expiresAt) {
@@ -105,27 +132,8 @@ export class GenericOidcAdapter implements ExternalIdentityProviderPort {
       headers: { Accept: 'application/json' },
     })) as Partial<OidcDiscoveryMetadata>;
 
-    const authorization_endpoint = this.explicitAuthEndpoint || doc.authorization_endpoint;
-    const token_endpoint = this.explicitTokenEndpoint || doc.token_endpoint;
-    const jwks_uri = this.explicitJwksUri || doc.jwks_uri;
-
-    if (!authorization_endpoint || !token_endpoint || !jwks_uri) {
-      throw new Error(
-        `OIDC discovery at ${discoveryUrl} is missing authorization_endpoint, token_endpoint, or jwks_uri`
-      );
-    }
-
-    const metadata: OidcDiscoveryMetadata = {
-      authorization_endpoint,
-      token_endpoint,
-      jwks_uri,
-      issuer: doc.issuer || this.issuerUrl,
-    };
-
-    this.cachedDiscovery = {
-      expiresAt: now + this.discoveryTtlMs,
-      metadata,
-    };
+    const metadata = this.mergeDiscoveryEndpoints(doc, discoveryUrl);
+    this.cachedDiscovery = { expiresAt: now + this.discoveryTtlMs, metadata };
     return metadata;
   }
 

@@ -17,6 +17,28 @@ export interface GoogleOidcAdapterOptions {
   tokenVerifier?: JwksTokenVerifier;
 }
 
+function createDefaultGoogleHttpClient(): HttpFetchFn {
+  return async (url: string, init?: RequestInit) => {
+    const res = await fetch(url, init);
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`HTTP ${res.status} from ${url}: ${errorText}`);
+    }
+    return (await res.json()) as Record<string, unknown>;
+  };
+}
+
+function resolveGoogleConfig(options?: GoogleOidcAdapterOptions) {
+  const opts = options ?? {};
+  return {
+    clientId: opts.clientId || process.env.GOOGLE_CLIENT_ID || 'mock-google-client-id',
+    clientSecret: opts.clientSecret || process.env.GOOGLE_CLIENT_SECRET || 'mock-google-client-secret',
+    authUrl: opts.authUrl || 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenUrl: opts.tokenUrl || 'https://oauth2.googleapis.com/token',
+    jwksUri: opts.jwksUri || 'https://www.googleapis.com/oauth2/v3/certs',
+  };
+}
+
 export class GoogleOidcAdapter implements ExternalIdentityProviderPort {
   public readonly providerId: FederatedProviderId = 'google';
   private readonly clientId: string;
@@ -27,25 +49,14 @@ export class GoogleOidcAdapter implements ExternalIdentityProviderPort {
   private readonly tokenVerifier: JwksTokenVerifier;
 
   constructor(options?: GoogleOidcAdapterOptions) {
-    this.clientId = options?.clientId || process.env.GOOGLE_CLIENT_ID || 'mock-google-client-id';
-    this.clientSecret = options?.clientSecret || process.env.GOOGLE_CLIENT_SECRET || 'mock-google-client-secret';
-    this.authUrl = options?.authUrl || 'https://accounts.google.com/o/oauth2/v2/auth';
-    this.tokenUrl = options?.tokenUrl || 'https://oauth2.googleapis.com/token';
-
-    const jwksUri = options?.jwksUri || 'https://www.googleapis.com/oauth2/v3/certs';
-    this.httpClient = options?.httpClient || (async (url: string, init?: RequestInit) => {
-      const res = await fetch(url, init);
-      if (!res.ok) {
-        const errorText = await res.text();
-        throw new Error(`HTTP ${res.status} from ${url}: ${errorText}`);
-      }
-      return (await res.json()) as Record<string, unknown>;
-    });
-
-    this.tokenVerifier = options?.tokenVerifier || new JwksTokenVerifier({
-      jwksUri,
-      httpClient: this.httpClient,
-    });
+    const cfg = resolveGoogleConfig(options);
+    this.clientId = cfg.clientId;
+    this.clientSecret = cfg.clientSecret;
+    this.authUrl = cfg.authUrl;
+    this.tokenUrl = cfg.tokenUrl;
+    this.httpClient = options?.httpClient || createDefaultGoogleHttpClient();
+    this.tokenVerifier =
+      options?.tokenVerifier || new JwksTokenVerifier({ jwksUri: cfg.jwksUri, httpClient: this.httpClient });
   }
 
   public async getAuthorizationUrl(params: GenerateAuthUrlParams): Promise<string> {
@@ -92,7 +103,6 @@ export class GoogleOidcAdapter implements ExternalIdentityProviderPort {
       throw new Error('Google token response did not contain an id_token');
     }
 
-    // Verify token using Google's JWKS
     const payload = await this.tokenVerifier.verifyIdToken<{
       nonce?: string;
       email_verified?: boolean | string;
@@ -100,27 +110,25 @@ export class GoogleOidcAdapter implements ExternalIdentityProviderPort {
       sub: string;
       name?: string;
       picture?: string;
-    }>(
-      idToken,
-      this.clientId,
-      ['https://accounts.google.com', 'accounts.google.com']
-    );
+    }>(idToken, this.clientId, ['https://accounts.google.com', 'accounts.google.com']);
 
-    // Validate nonce if provided
-    if (params.nonce && payload.nonce !== params.nonce) {
+    return this.buildGoogleProfile(payload, params.nonce);
+  }
+
+  private buildGoogleProfile(
+    payload: { nonce?: string; email_verified?: boolean | string; email?: string; sub: string; name?: string; picture?: string },
+    expectedNonce?: string
+  ): FederatedUserProfile {
+    if (expectedNonce && payload.nonce !== expectedNonce) {
       throw new Error('ID Token nonce does not match original request nonce');
     }
-
-    // Business rule: Mandatory email verification
     const emailVerified = payload.email_verified === true || payload.email_verified === 'true';
     if (!emailVerified) {
       throw new Error('Google account email is not verified');
     }
-
     if (!payload.email) {
       throw new Error('Google account profile did not include an email');
     }
-
     return {
       provider: 'google',
       externalSubjectId: payload.sub,

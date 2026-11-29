@@ -74,58 +74,47 @@ export class FederationStateManager {
     };
   }
 
-  /**
-   * Verifies and decodes an anti-CSRF state token using timing-safe comparison
-   */
-  public verifyState(state: string): FederationStatePayload {
+  private verifyHmacAndDecode(state: string): FederationStatePayload {
     if (!state || typeof state !== 'string') {
       throw new Error('Invalid state token: state is empty or not a string');
     }
-
     const parts = state.split('.');
     if (parts.length !== 2) {
       throw new Error('Invalid state token: malformed format');
     }
-
     const [encodedPayload, providedSignature] = parts;
     if (!encodedPayload || !providedSignature) {
       throw new Error('Invalid state token: missing payload or signature');
     }
 
-    const expectedSignature = this.computeHmac(encodedPayload);
-
     const providedBuf = Buffer.from(providedSignature);
-    const expectedBuf = Buffer.from(expectedSignature);
-
-    if (
-      providedBuf.length !== expectedBuf.length ||
-      !crypto.timingSafeEqual(providedBuf, expectedBuf)
-    ) {
+    const expectedBuf = Buffer.from(this.computeHmac(encodedPayload));
+    if (providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
       throw new Error('Invalid state token: signature verification failed');
     }
 
-    let payload: FederationStatePayload;
     try {
       const decodedJson = Buffer.from(encodedPayload, 'base64url').toString('utf8');
-      payload = JSON.parse(decodedJson);
+      return JSON.parse(decodedJson) as FederationStatePayload;
     } catch {
       throw new Error('Invalid state token: failed to parse payload');
     }
+  }
 
+  /**
+   * Verifies and decodes an anti-CSRF state token using timing-safe comparison
+   */
+  public verifyState(state: string): FederationStatePayload {
+    const payload = this.verifyHmacAndDecode(state);
     const now = Date.now();
     const toleranceMs = this.clockToleranceSeconds * 1000;
 
-    // Check expiration
     if (now > payload.expiresAt + toleranceMs) {
       throw new Error('Invalid state token: state has expired');
     }
-
-    // Check created_at clock skew
     if (payload.createdAt > now + toleranceMs) {
       throw new Error('Invalid state token: token issued in the future');
     }
-
-    // Defensive validation of required payload fields
     if (!payload.tenantId || !payload.redirectUri || !payload.provider || !payload.nonce) {
       throw new Error('Invalid state token: missing essential payload claims');
     }

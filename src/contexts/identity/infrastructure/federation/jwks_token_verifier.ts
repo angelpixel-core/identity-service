@@ -99,6 +99,20 @@ export class JwksTokenVerifier {
     return this.cachedKeys.get(kid) || null;
   }
 
+  private buildKeyMap(keys: JsonWebKey[]): Map<string, crypto.KeyObject> {
+    const newMap = new Map<string, crypto.KeyObject>();
+    for (const key of keys) {
+      if (key.kid && key.kty === 'RSA') {
+        try {
+          newMap.set(key.kid, crypto.createPublicKey({ key, format: 'jwk' }));
+        } catch {
+          // ignore invalid individual keys
+        }
+      }
+    }
+    return newMap;
+  }
+
   /**
    * Refreshes the public keys from the JWKS URI with retry and exponential backoff
    */
@@ -110,18 +124,7 @@ export class JwksTokenVerifier {
       try {
         const data = (await this.httpClient(this.jwksUri)) as unknown as JwksResponse;
         if (data && Array.isArray(data.keys)) {
-          const newMap = new Map<string, crypto.KeyObject>();
-          for (const key of data.keys) {
-            if (key.kid && key.kty === 'RSA') {
-              try {
-                const keyObject = crypto.createPublicKey({ key, format: 'jwk' });
-                newMap.set(key.kid, keyObject);
-              } catch {
-                // ignore invalid individual keys
-              }
-            }
-          }
-          this.cachedKeys = newMap;
+          this.cachedKeys = this.buildKeyMap(data.keys);
           this.cacheExpiresAt = Date.now() + this.cacheTtlMs;
           return;
         }

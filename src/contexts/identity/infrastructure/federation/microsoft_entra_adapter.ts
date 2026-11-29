@@ -18,6 +18,27 @@ export interface MicrosoftEntraAdapterOptions {
   tokenVerifier?: JwksTokenVerifier;
 }
 
+function createDefaultEntraHttpClient(): HttpFetchFn {
+  return async (url: string, init?: RequestInit) => {
+    const res = await fetch(url, init);
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`HTTP ${res.status} from ${url}: ${errorText}`);
+    }
+    return (await res.json()) as Record<string, unknown>;
+  };
+}
+
+function resolveEntraConfig(opts: MicrosoftEntraAdapterOptions) {
+  const tenant = opts.tenant || process.env.MICROSOFT_TENANT_ID || 'common';
+  return {
+    clientId: opts.clientId || process.env.MICROSOFT_CLIENT_ID || 'mock-msft-client-id',
+    clientSecret: opts.clientSecret || process.env.MICROSOFT_CLIENT_SECRET || 'mock-msft-client-secret',
+    tenant,
+    jwksUri: opts.jwksUri || 'https://login.microsoftonline.com/common/discovery/v2.0/keys',
+  };
+}
+
 export class MicrosoftEntraAdapter implements ExternalIdentityProviderPort {
   public readonly providerId: FederatedProviderId = 'microsoft';
   private readonly clientId: string;
@@ -29,27 +50,16 @@ export class MicrosoftEntraAdapter implements ExternalIdentityProviderPort {
   private readonly tokenVerifier: JwksTokenVerifier;
 
   constructor(options?: MicrosoftEntraAdapterOptions) {
-    this.clientId = options?.clientId || process.env.MICROSOFT_CLIENT_ID || 'mock-msft-client-id';
-    this.clientSecret = options?.clientSecret || process.env.MICROSOFT_CLIENT_SECRET || 'mock-msft-client-secret';
-    this.tenant = options?.tenant || process.env.MICROSOFT_TENANT_ID || 'common';
-
-    this.authUrl = options?.authUrl || `https://login.microsoftonline.com/${this.tenant}/oauth2/v2.0/authorize`;
-    this.tokenUrl = options?.tokenUrl || `https://login.microsoftonline.com/${this.tenant}/oauth2/v2.0/token`;
-
-    const jwksUri = options?.jwksUri || 'https://login.microsoftonline.com/common/discovery/v2.0/keys';
-    this.httpClient = options?.httpClient || (async (url: string, init?: RequestInit) => {
-      const res = await fetch(url, init);
-      if (!res.ok) {
-        const errorText = await res.text();
-        throw new Error(`HTTP ${res.status} from ${url}: ${errorText}`);
-      }
-      return (await res.json()) as Record<string, unknown>;
-    });
-
-    this.tokenVerifier = options?.tokenVerifier || new JwksTokenVerifier({
-      jwksUri,
-      httpClient: this.httpClient,
-    });
+    const opts = options ?? {};
+    const cfg = resolveEntraConfig(opts);
+    this.clientId = cfg.clientId;
+    this.clientSecret = cfg.clientSecret;
+    this.tenant = cfg.tenant;
+    this.authUrl = opts.authUrl || `https://login.microsoftonline.com/${this.tenant}/oauth2/v2.0/authorize`;
+    this.tokenUrl = opts.tokenUrl || `https://login.microsoftonline.com/${this.tenant}/oauth2/v2.0/token`;
+    this.httpClient = opts.httpClient || createDefaultEntraHttpClient();
+    this.tokenVerifier =
+      opts.tokenVerifier || new JwksTokenVerifier({ jwksUri: cfg.jwksUri, httpClient: this.httpClient });
   }
 
   public async getAuthorizationUrl(params: GenerateAuthUrlParams): Promise<string> {
@@ -99,8 +109,6 @@ export class MicrosoftEntraAdapter implements ExternalIdentityProviderPort {
       throw new Error('Microsoft Entra token response did not contain an id_token');
     }
 
-    // Verify token signature against Microsoft JWKS
-    // Microsoft issuer depends on tenant (v2.0 format: https://login.microsoftonline.com/{tid}/v2.0)
     const payload = await this.tokenVerifier.verifyIdToken<{
       nonce?: string;
       email?: string;
@@ -110,39 +118,42 @@ export class MicrosoftEntraAdapter implements ExternalIdentityProviderPort {
       oid?: string;
       sub?: string;
       name?: string;
-    }>(
-      idToken,
-      this.clientId
-    );
+    }>(idToken, this.clientId);
 
-    // Validate nonce if provided
+    return this.buildEntraProfile(payload, params, tokenResponse);
+  }
+
+  private async buildEntraProfile(
+    payload: {
+      nonce?: string;
+      email?: string;
+      email_verified?: boolean | string;
+      preferred_username?: string;
+      upn?: string;
+      oid?: string;
+      sub?: string;
+      name?: string;
+    },
+    params: ExchangeCallbackParams,
+    tokenResponse: Record<string, unknown>
+  ): Promise<FederatedUserProfile> {
     if (params.nonce && payload.nonce !== params.nonce) {
       throw new Error('ID Token nonce does not match original request nonce');
     }
-
-    // Extract email from email, preferred_username, or upn
     const email = payload.email || payload.preferred_username || payload.upn;
     if (!email) {
       throw new Error('Microsoft Entra account profile did not include an email');
     }
-
-    // Microsoft Entra ID issued tokens from corporate directory are verified by directory authority
     const emailVerified = payload.email_verified !== undefined ? Boolean(payload.email_verified) : true;
     if (!emailVerified) {
       throw new Error('Microsoft Entra account email is not verified');
     }
-
     const externalSubjectId = payload.oid || payload.sub;
     if (!externalSubjectId) {
       throw new Error('Microsoft Entra account profile did not include an oid or sub');
     }
 
-    const picture =
-      !params.code.startsWith('dev_') &&
-      typeof tokenResponse.access_token === 'string' &&
-      !tokenResponse.access_token.startsWith('mock_')
-        ? await this.fetchProfilePhoto(tokenResponse.access_token)
-        : undefined;
+    const picture = await this.resolveOptionalProfilePhoto(params.code, tokenResponse.access_token);
 
     return {
       provider: 'microsoft',
@@ -153,6 +164,16 @@ export class MicrosoftEntraAdapter implements ExternalIdentityProviderPort {
       picture,
       rawClaims: payload,
     };
+  }
+
+  private async resolveOptionalProfilePhoto(
+    code: string,
+    accessToken: unknown
+  ): Promise<string | undefined> {
+    if (code.startsWith('dev_') || typeof accessToken !== 'string' || accessToken.startsWith('mock_')) {
+      return undefined;
+    }
+    return this.fetchProfilePhoto(accessToken);
   }
 
   private async fetchProfilePhoto(accessToken: string): Promise<string | undefined> {
