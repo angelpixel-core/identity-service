@@ -9,14 +9,14 @@ export interface JsonWebKey {
   alg?: string;
   n: string;
   e: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface JwksResponse {
   keys: JsonWebKey[];
 }
 
-export type HttpFetchFn = (url: string, options?: any) => Promise<any>;
+export type HttpFetchFn = (url: string, options?: RequestInit) => Promise<Record<string, unknown>>;
 
 export interface JwksTokenVerifierOptions {
   jwksUri: string;
@@ -108,7 +108,7 @@ export class JwksTokenVerifier {
 
     for (let attempt = 0; attempt < this.maxRetries; attempt++) {
       try {
-        const data: JwksResponse = await this.httpClient(this.jwksUri);
+        const data = (await this.httpClient(this.jwksUri)) as unknown as JwksResponse;
         if (data && Array.isArray(data.keys)) {
           const newMap = new Map<string, crypto.KeyObject>();
           for (const key of data.keys) {
@@ -126,8 +126,8 @@ export class JwksTokenVerifier {
           return;
         }
         throw new Error('JWKS response does not contain a valid keys array');
-      } catch (err: any) {
-        lastError = err;
+      } catch (err: unknown) {
+        lastError = err instanceof Error ? err : new Error(String(err));
         if (attempt < this.maxRetries - 1) {
           const delay = this.initialRetryDelayMs * Math.pow(2, attempt) + Math.random() * 20;
           await new Promise((resolve) => setTimeout(resolve, delay));
@@ -141,7 +141,7 @@ export class JwksTokenVerifier {
   /**
    * Verifies an RS256 signed ID token against the JWKS
    */
-  public async verifyIdToken<T = any>(
+  public async verifyIdToken<T = Record<string, unknown>>(
     token: string,
     expectedAudience?: string,
     expectedIssuer?: string | string[]

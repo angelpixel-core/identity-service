@@ -33,13 +33,13 @@ export class GoogleOidcAdapter implements ExternalIdentityProviderPort {
     this.tokenUrl = options?.tokenUrl || 'https://oauth2.googleapis.com/token';
 
     const jwksUri = options?.jwksUri || 'https://www.googleapis.com/oauth2/v3/certs';
-    this.httpClient = options?.httpClient || (async (url: string, init?: any) => {
+    this.httpClient = options?.httpClient || (async (url: string, init?: RequestInit) => {
       const res = await fetch(url, init);
       if (!res.ok) {
         const errorText = await res.text();
         throw new Error(`HTTP ${res.status} from ${url}: ${errorText}`);
       }
-      return res.json();
+      return (await res.json()) as Record<string, unknown>;
     });
 
     this.tokenVerifier = options?.tokenVerifier || new JwksTokenVerifier({
@@ -87,13 +87,20 @@ export class GoogleOidcAdapter implements ExternalIdentityProviderPort {
       body: body.toString(),
     });
 
-    const idToken = tokenResponse.id_token;
+    const idToken = typeof tokenResponse.id_token === 'string' ? tokenResponse.id_token : undefined;
     if (!idToken) {
       throw new Error('Google token response did not contain an id_token');
     }
 
     // Verify token using Google's JWKS
-    const payload = await this.tokenVerifier.verifyIdToken<any>(
+    const payload = await this.tokenVerifier.verifyIdToken<{
+      nonce?: string;
+      email_verified?: boolean | string;
+      email?: string;
+      sub: string;
+      name?: string;
+      picture?: string;
+    }>(
       idToken,
       this.clientId,
       ['https://accounts.google.com', 'accounts.google.com']

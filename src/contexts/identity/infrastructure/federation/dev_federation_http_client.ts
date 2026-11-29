@@ -6,14 +6,14 @@ import { AsymmetricKeyProviderPort } from '@identity/domain/ports/crypto/asymmet
  */
 export function createDevFederationHttpClient(
   asymmetricKeyProvider: AsymmetricKeyProviderPort
-): ((url: string, init?: any) => Promise<any>) | undefined {
+): ((url: string, init?: RequestInit) => Promise<Record<string, unknown>>) | undefined {
   if (process.env.NODE_ENV === 'production') {
     return undefined;
   }
 
-  return async (url: string, init?: any) => {
+  return async (url: string, init?: RequestInit): Promise<Record<string, unknown>> => {
     if (url.includes('certs') || url.includes('keys')) {
-      const localJwks = await asymmetricKeyProvider.getPublicKeyJwks();
+      const localJwks = (await asymmetricKeyProvider.getPublicKeyJwks()) as Record<string, unknown> & { keys?: unknown[] };
       const isLiveGoogle = url.includes('google') && Boolean(process.env.GOOGLE_CLIENT_ID);
       const isLiveMicrosoft =
         url.includes('microsoft') && Boolean(process.env.MICROSOFT_CLIENT_ID);
