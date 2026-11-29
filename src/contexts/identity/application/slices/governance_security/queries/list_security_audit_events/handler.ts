@@ -3,12 +3,11 @@ import {
   SecurityAuditLoggerPort,
   SecurityAuditQueryFilters,
   matchesAuditFilters,
-} from '../../ports/security/audit_logger_port';
+} from '../../../../ports/security/audit_logger_port';
+import type { ListSecurityAuditEventsResult } from './dto';
 
-export interface ListSecurityAuditEventsResult {
-  readonly events: CanonicalSecurityAuditEvent[];
-  readonly bufferCapacity: number;
-}
+export type { ListSecurityAuditEventsQuery } from './query';
+export type { ListSecurityAuditEventsResult } from './dto';
 
 /**
  * Query Handler: ListSecurityAuditEvents (US-19 & ADR-0009)

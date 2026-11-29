@@ -14,11 +14,11 @@ import { RotateRefreshTokenCommandHandler } from '../../../src/contexts/identity
 import { RevokeSessionCommandHandler } from '../../../src/contexts/identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
 import { GetOpenIdConfigurationQueryHandler } from '../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_openid_configuration/handler';
 import { GetJwksQueryHandler } from '../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_jwks/handler';
-import { GetSecretsStatusQueryHandler } from '../../../src/contexts/identity/application/queries/get_secrets_status/handler';
-import { RotateSigningKeyCommandHandler } from '../../../src/contexts/identity/application/commands/rotate_signing_key/handler';
-import { RotateDbCredentialsCommandHandler } from '../../../src/contexts/identity/application/commands/rotate_db_credentials/handler';
-import { ListSecurityAuditEventsQueryHandler } from '../../../src/contexts/identity/application/queries/list_security_audit_events/handler';
-import { GetPlatformPostureQueryHandler } from '../../../src/contexts/identity/application/queries/get_platform_posture/handler';
+import { GetSecretsStatusQueryHandler } from '../../../src/contexts/identity/application/slices/governance_security/queries/get_secrets_status/handler';
+import { RotateSigningKeyCommandHandler } from '../../../src/contexts/identity/application/slices/governance_security/commands/rotate_signing_key/handler';
+import { RotateDbCredentialsCommandHandler } from '../../../src/contexts/identity/application/slices/governance_security/commands/rotate_db_credentials/handler';
+import { ListSecurityAuditEventsQueryHandler } from '../../../src/contexts/identity/application/slices/governance_security/queries/list_security_audit_events/handler';
+import { GetPlatformPostureQueryHandler } from '../../../src/contexts/identity/application/slices/governance_security/queries/get_platform_posture/handler';
 import type { ResolveClientTenantContextQueryHandler } from '../../../src/contexts/identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
 import { OAuth2ClientController } from '../rest/v1/oauth2/client.controller';
 import { ClientBindingsController } from '../rest/v1/oauth2/client_bindings.controller';

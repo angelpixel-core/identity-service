@@ -1,26 +1,10 @@
 import crypto from 'crypto';
-import type { AsymmetricKeyProviderPort } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
-import type { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import type { RotateSigningKeyCommand, RotateSigningKeyDeps } from './command';
+import type { RotateSigningKeyResult } from './dto';
 
-export interface RotateSigningKeyDeps {
-  readonly asymmetricKeyProvider: AsymmetricKeyProviderPort;
-  readonly auditLogger?: SecurityAuditLoggerPort;
-}
-
-export interface RotateSigningKeyCommand {
-  readonly keyId?: string;
-  readonly gracePeriodMs?: number;
-  readonly actorUserId?: string;
-  readonly ip?: string;
-  readonly requestId?: string;
-  readonly correlationId?: string;
-}
-
-export interface RotateSigningKeyResult {
-  readonly statusCode: number;
-  readonly body: Record<string, unknown>;
-}
+export type { RotateSigningKeyCommand, RotateSigningKeyDeps } from './command';
+export type { RotateSigningKeyResult } from './dto';
 
 /**
  * Command Handler: RotateSigningKey (US-16 & ADR-0009)

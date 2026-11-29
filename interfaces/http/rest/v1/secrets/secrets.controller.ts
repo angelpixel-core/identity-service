@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { GetSecretsStatusQueryHandler } from '../../../../../src/contexts/identity/application/queries/get_secrets_status/handler';
-import type { RotateSigningKeyCommandHandler } from '../../../../../src/contexts/identity/application/commands/rotate_signing_key/handler';
-import type { RotateDbCredentialsCommandHandler } from '../../../../../src/contexts/identity/application/commands/rotate_db_credentials/handler';
+import type { GetSecretsStatusQueryHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/queries/get_secrets_status/handler';
+import type { RotateSigningKeyCommandHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/commands/rotate_signing_key/handler';
+import type { RotateDbCredentialsCommandHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/commands/rotate_db_credentials/handler';
 
 export interface SecretsControllerDeps {
   readonly getSecretsStatusHandler: GetSecretsStatusQueryHandler;

@@ -1,26 +1,10 @@
-import type { SecurityAuditLoggerPort } from '../../ports/security/audit_logger_port';
-import type { DynamicPostgresPoolManager } from '../../../infrastructure/persistence/database/dynamic_postgres_pool_manager';
-import { SecurityConfigurationError } from '../../../infrastructure/persistence/database/postgres_ssl_config';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
+import { SecurityConfigurationError } from '../../../../../infrastructure/persistence/database/postgres_ssl_config';
+import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import type { RotateDbCredentialsCommand, RotateDbCredentialsDeps } from './command';
+import type { RotateDbCredentialsResult } from './dto';
 
-export interface RotateDbCredentialsDeps {
-  readonly getPool: () => DynamicPostgresPoolManager | null;
-  readonly getDefaultDatabaseUrl: () => string | undefined;
-  readonly auditLogger?: SecurityAuditLoggerPort;
-}
-
-export interface RotateDbCredentialsCommand {
-  readonly databaseUrl?: string;
-  readonly actorUserId?: string;
-  readonly ip?: string;
-  readonly requestId?: string;
-  readonly correlationId?: string;
-}
-
-export interface RotateDbCredentialsResult {
-  readonly statusCode: number;
-  readonly body: Record<string, unknown>;
-}
+export type { RotateDbCredentialsCommand, RotateDbCredentialsDeps } from './command';
+export type { RotateDbCredentialsResult } from './dto';
 
 /**
  * Command Handler: RotateDbCredentials (US-16, US-17 & ADR-0009)

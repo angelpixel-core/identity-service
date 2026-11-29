@@ -1,10 +1,7 @@
-import type { AsymmetricKeyProviderPort } from '../../../domain/ports/crypto/asymmetric_key_provider_port';
-import type { DynamicPostgresPoolManager } from '../../../infrastructure/persistence/database/dynamic_postgres_pool_manager';
+import type { GetSecretsStatusDeps } from './query';
 
-export interface GetSecretsStatusDeps {
-  readonly asymmetricKeyProvider: AsymmetricKeyProviderPort;
-  readonly getPool: () => DynamicPostgresPoolManager | null;
-}
+export type { GetSecretsStatusDeps, GetSecretsStatusQuery } from './query';
+export type { GetSecretsStatusResult, SecretsStatusDTO } from './dto';
 
 /**
  * Query Handler: GetSecretsStatus (US-16 & ADR-0009)
