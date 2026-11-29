@@ -1,5 +1,5 @@
 import { TenantAwareTransactionRunner } from '../../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
-import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
+import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 import { TraceContext } from '../../../../src/contexts/shared/domain/tracing/trace_context';
 import { CorrelationContextStorage } from '../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
 

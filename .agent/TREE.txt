@@ -940,21 +940,21 @@
 │       │   │   │   │   └── webauthn_credential_repository_port.ts
 │       │   │   │   └── security
 │       │   │   │       └── secret_cipher_port.ts
-│       │   │   ├── security
-│       │   │   │   └── audit_sanitizer.ts
 │       │   │   ├── services
+│       │   │   │   ├── audit_sanitizer.ts
 │       │   │   │   └── pkce_validator.ts
 │       │   │   └── value_objects
 │       │   │       ├── client_id
 │       │   │       │   └── value.ts
 │       │   │       ├── client_secret
 │       │   │       │   └── value.ts
-│       │   │       ├── crypto
-│       │   │       │   ├── json_web_key.ts
-│       │   │       │   └── key_id.ts
 │       │   │       ├── email
 │       │   │       │   └── value.ts
 │       │   │       ├── grant_type
+│       │   │       │   └── value.ts
+│       │   │       ├── json_web_key
+│       │   │       │   └── value.ts
+│       │   │       ├── key_id
 │       │   │       │   └── value.ts
 │       │   │       ├── origin_domain
 │       │   │       │   └── value.ts
@@ -1021,7 +1021,7 @@
 │       │       │       │   └── postgres_tenant_policy_repository.ts
 │       │       │       ├── user
 │       │       │       │   ├── in_memory_user_repository.ts
-│       │       │       │   └── repository.ts
+│       │       │       │   └── postgres_user_repository.ts
 │       │       │       └── webauthn
 │       │       │           ├── in_memory_webauthn_credential_repository.ts
 │       │       │           └── postgres_webauthn_credential_repository.ts

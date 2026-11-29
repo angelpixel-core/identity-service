@@ -3,7 +3,7 @@ import {
   buildCanonicalAuditEvent,
 } from '../../../../../src/contexts/identity/application/services/audit_event_builder';
 import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { REDACTED_VALUE } from '../../../../../src/contexts/identity/domain/security/audit_sanitizer';
+import { REDACTED_VALUE } from '../../../../../src/contexts/identity/domain/services/audit_sanitizer';
 import { TraceContext } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
 import type { TraceContextReaderPort } from '../../../../../src/contexts/shared/domain/tracing/trace_context_reader_port';
 import {

@@ -4,7 +4,7 @@ import { TenantTransactionRunnerPort } from '../../../../src/contexts/identity/a
 import { TenantSessionContext } from '../../../../src/contexts/identity/domain/value_objects/tenant_session_context/value';
 import { UserRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
 import { ClientApplicationRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
-import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
+import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 
 describe('Server Dependency Injection & Container Integration', () => {
   it('should initialize default in-memory dependencies and store them in app.locals', () => {

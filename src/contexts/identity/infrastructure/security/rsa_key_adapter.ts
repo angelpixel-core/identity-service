@@ -8,8 +8,8 @@ import {
   KeyPairRotationOptions,
   JsonWebKeyDto,
 } from '../../domain/ports/crypto/asymmetric_key_provider_port';
-import { KeyId } from '../../domain/value_objects/crypto/key_id';
-import { JsonWebKeyVO } from '../../domain/value_objects/crypto/json_web_key';
+import { KeyId } from '../../domain/value_objects/key_id/value';
+import { JsonWebKeyVO } from '../../domain/value_objects/json_web_key/value';
 
 export interface RsaKeyAdapterOptions {
   readonly privateKeyPem?: string;

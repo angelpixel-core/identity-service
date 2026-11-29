@@ -1,5 +1,5 @@
-import { JsonWebKeyVO } from '../../../../../src/contexts/identity/domain/value_objects/crypto/json_web_key';
-import { KeyId } from '../../../../../src/contexts/identity/domain/value_objects/crypto/key_id';
+import { JsonWebKeyVO } from '../../../../../src/contexts/identity/domain/value_objects/json_web_key/value';
+import { KeyId } from '../../../../../src/contexts/identity/domain/value_objects/key_id/value';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 
 describe('Value Object: JsonWebKeyVO (RFC 7517 Public Key Structure & Invariants)', () => {

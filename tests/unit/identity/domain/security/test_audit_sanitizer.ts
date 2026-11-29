@@ -4,7 +4,7 @@ import {
   isSensitiveKey,
   sanitizeString,
   REDACTED_VALUE,
-} from '../../../../../src/contexts/identity/domain/security/audit_sanitizer';
+} from '../../../../../src/contexts/identity/domain/services/audit_sanitizer';
 
 describe('Domain Security: AuditSanitizer (PCI-DSS 3.4 / 10.5 & SOC 2 CC7.2)', () => {
   describe('isSensitiveKey', () => {

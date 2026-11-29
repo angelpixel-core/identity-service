@@ -8,7 +8,7 @@ import { MemoryCacheAdapter } from '../../../src/contexts/identity/infrastructur
 import { BcryptAdapter } from '../../../src/contexts/identity/infrastructure/security/bcrypt_adapter';
 import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
 import { AesGcmSecretCipher } from '../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
-import { PostgresUserRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
+import { PostgresUserRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 import { InMemoryUserRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/user/in_memory_user_repository';
 import { PostgresClientApplicationRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/postgres_client_repository';
 import { InMemoryClientApplicationRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';

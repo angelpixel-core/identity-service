@@ -1,5 +1,5 @@
 import { TenantAwareTransactionRunner } from '../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
-import { DatabaseClient } from '../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
+import { DatabaseClient } from '../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 
 interface MockPoolClient extends DatabaseClient {
   query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }>;

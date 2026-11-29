@@ -2,7 +2,7 @@ import { FederatedIdentity } from '../../../../domain/entities/federated_identit
 import { FederatedProviderId } from '../../../../domain/ports/federation/external_identity_provider_port';
 import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
 import { FederatedIdentityRepositoryPort } from '../../../../domain/ports/repositories/federated_identity_repository_port';
-import { DatabaseClient } from '../user/repository';
+import { DatabaseClient } from '../user/postgres_user_repository';
 import { FederatedIdentityMapper } from '../../mappers/federated_identity/mapper';
 import { FederatedIdentityDatabaseModel } from '../../models/federated_identity/model';
 

@@ -1,7 +1,7 @@
 import {
   PostgresUserRepository,
   DatabaseClient,
-} from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
+} from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
 import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
 import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';

@@ -1,6 +1,6 @@
 import { DomainValidationError } from '../../exceptions/user/error';
 import { JsonWebKeyDto } from '../../ports/crypto/asymmetric_key_provider_port';
-import { KeyId } from './key_id';
+import { KeyId } from '../key_id/value';
 
 export interface CreateJsonWebKeyProps {
   readonly kty: string;

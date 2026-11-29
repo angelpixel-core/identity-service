@@ -3,7 +3,7 @@ import { InMemoryFederatedIdentityRepository } from '../../../../src/contexts/id
 import { FederatedIdentity } from '../../../../src/contexts/identity/domain/entities/federated_identity/aggregate';
 import { TenantId } from '../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
 import { Email } from '../../../../src/contexts/identity/domain/value_objects/email/value';
-import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/repository';
+import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 
 describe('Integration: Federated Identity Repositories (US-11)', () => {
   describe('InMemoryFederatedIdentityRepository', () => {

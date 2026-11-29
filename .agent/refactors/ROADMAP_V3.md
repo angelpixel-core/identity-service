@@ -1,9 +1,9 @@
 ---
 id: REFACTOR-03
 title: "Auditoría de Simetrías, Nomenclatura, Cohesión Estructural y Refinamiento Atómico"
-status: subetapa_2_2_completed
+status: subetapa_2_3_completed
 created_at: "2026-11-28T23:50:00-03:00"
-updated_at: "2026-11-29T02:04:00-03:00"
+updated_at: "2026-11-29T02:50:00-03:00"
 source_tree: "../TREE.txt"
 previous_roadmap: "./ROADMAP_V2.md"
 bounded_contexts:
@@ -192,10 +192,10 @@ No se debe iniciar la fase **Micro / Atómica** (edición de funciones, refactor
   - [x] Renombre unificado a `*.api.ts` en `contexts/*/data/`.
   - [x] Agrupación `ui/views/<Name>View/{<Name>View.tsx, <Name>View.stories.tsx, index.ts}`.
   - [x] Stories faltantes en `identity/ui/components/` + stories selectivas en paneles interactivos clave.
-- [ ] **Sub-etapa 2.3 — Núcleo (`src/contexts/identity/`):**
-  - [ ] `repositories/user/repository.ts` -> `postgres_user_repository.ts`.
-  - [ ] `domain/security/audit_sanitizer.ts` -> `domain/services/audit_sanitizer.ts`.
-  - [ ] `domain/value_objects/crypto/{json_web_key,key_id}.ts` -> `value_objects/{json_web_key,key_id}/value.ts`.
+- [x] **Sub-etapa 2.3 — Núcleo (`src/contexts/identity/`):**
+  - [x] `repositories/user/repository.ts` -> `postgres_user_repository.ts`.
+  - [x] `domain/security/audit_sanitizer.ts` -> `domain/services/audit_sanitizer.ts`.
+  - [x] `domain/value_objects/crypto/{json_web_key,key_id}.ts` -> `value_objects/{json_web_key,key_id}/value.ts`.
 - [ ] **Sub-etapa 2.4 — Pirámide de Pruebas (`tests/`):**
   - [ ] Alineación 1:1 de `tests/unit/identity/application/` con los 9 slices.
   - [ ] Ubicación de los 4 archivos sueltos de `tests/unit/identity/infrastructure/` en subcarpetas (`security/`, `cache/`, `logging/`).

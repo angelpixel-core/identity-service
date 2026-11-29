@@ -4,7 +4,7 @@ import {
   SecurityAuditSeverity,
   SecurityAuditStatus,
 } from '../ports/security/audit_logger_port';
-import { sanitizeAuditDetails } from '../../domain/security/audit_sanitizer';
+import { sanitizeAuditDetails } from '../../domain/services/audit_sanitizer';
 import type { TraceContextReaderPort } from '../../../shared/domain/tracing/trace_context_reader_port';
 
 /**

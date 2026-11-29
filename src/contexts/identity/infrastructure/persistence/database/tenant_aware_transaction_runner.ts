@@ -1,7 +1,7 @@
 import { TenantTransactionRunnerPort } from '../../../application/ports/database/tenant_transaction_runner_port';
 import { TenantId } from '../../../domain/value_objects/tenant_id/value';
 import { TenantSessionContext } from '../../../domain/value_objects/tenant_session_context/value';
-import { DatabaseClient } from '../repositories/user/repository';
+import { DatabaseClient } from '../repositories/user/postgres_user_repository';
 import { CorrelationContextStorage } from '../../../../shared/infrastructure/tracing/correlation_context_storage';
 import { MetricsPort } from '../../../../shared/domain/telemetry/metrics_port';
 
