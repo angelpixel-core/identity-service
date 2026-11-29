@@ -3,6 +3,7 @@ import { UserKycVerificationRepositoryPort } from '../../../../../domain/ports/r
 import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
 import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
 import { KycStatusDTO, toKycStatusDTO } from '../../dtos/dto';
@@ -63,11 +64,9 @@ export class ProcessKycWebhookCommandHandler {
 
     const verification = await this.kycRepository.findByProviderRef(cmd.providerRef, tenantId);
     if (!verification) {
-      const notFound = new DomainValidationError(
+      throw new ResourceNotFoundError(
         `KYC verification with providerRef "${cmd.providerRef}" not found`
       );
-      (notFound as Error & { statusCode?: number }).statusCode = 404;
-      throw notFound;
     }
 
     if (cmd.verdict === 'VERIFIED') {

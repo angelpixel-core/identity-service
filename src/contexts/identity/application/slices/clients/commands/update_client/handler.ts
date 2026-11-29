@@ -2,6 +2,7 @@ import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/rep
 import { ClientId } from '../../../../../domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../../domain/value_objects/origin_domain/value';
 import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
 import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
@@ -21,11 +22,9 @@ export class UpdateClientCommandHandler {
     const clientId = ClientId.create(command.clientId);
     const client = await this.clientRepository.findByClientId(clientId);
     if (!client) {
-      const notFound = new DomainValidationError(
+      throw new ResourceNotFoundError(
         `Client application "${clientId.getValue()}" was not found`
       );
-      (notFound as Error & { statusCode?: number }).statusCode = 404;
-      throw notFound;
     }
 
     if (!command.isRootOperator && client.getTenantId() !== command.tenantId) {

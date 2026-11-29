@@ -1,6 +1,6 @@
 import { normalizeCustomDomain } from '../../../../../domain/entities/client_tenant_binding/entity';
 import { ClientTenantBindingRepositoryPort } from '../../../../../domain/ports/repositories/client_tenant_binding_repository_port';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ResourceNotFoundError, ResourceConflictError } from '../../../../../domain/exceptions/resource/error';
 import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
@@ -25,9 +25,7 @@ export class UpdateClientTenantBindingCommandHandler {
   public async execute(cmd: UpdateClientTenantBindingCommand): Promise<ClientTenantBindingDTO> {
     const binding = await this.bindingRepository.findById(cmd.bindingId);
     if (!binding || binding.getClientId().getValue() !== cmd.clientId) {
-      const notFound = new DomainValidationError(`Binding "${cmd.bindingId}" was not found`);
-      (notFound as Error & { statusCode?: number }).statusCode = 404;
-      throw notFound;
+      throw new ResourceNotFoundError(`Binding "${cmd.bindingId}" was not found`);
     }
 
     if (!cmd.isRootOperator && binding.getTenantId().getValue() !== cmd.callerTenantId) {
@@ -43,11 +41,9 @@ export class UpdateClientTenantBindingCommandHandler {
       if (normalized) {
         const owner = await this.bindingRepository.findByCustomDomain(normalized);
         if (owner && owner.getId() !== binding.getId()) {
-          const conflict = new DomainValidationError(
+          throw new ResourceConflictError(
             `Custom domain "${normalized}" is already bound to another tenant/client`
           );
-          (conflict as Error & { statusCode?: number }).statusCode = 409;
-          throw conflict;
         }
       }
     }

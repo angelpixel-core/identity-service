@@ -9,6 +9,7 @@ import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/rep
 import { ClientId } from '../../../../../domain/value_objects/client_id/value';
 import { OriginDomain } from '../../../../../domain/value_objects/origin_domain/value';
 import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ResourceConflictError } from '../../../../../domain/exceptions/resource/error';
 import { HashProviderPort } from '../../../../ports/security/hash_provider_port';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
@@ -116,11 +117,9 @@ export class RegisterClientCommandHandler {
 
     const existing = await this.clientRepository.findByClientId(clientId);
     if (existing) {
-      const conflict = new DomainValidationError(
+      throw new ResourceConflictError(
         `Client application "${clientId.getValue()}" already exists`
       );
-      (conflict as Error & { statusCode?: number }).statusCode = 409;
-      throw conflict;
     }
 
     const allowedOrigins = (command.allowedOrigins || []).map((o) => OriginDomain.create(o));

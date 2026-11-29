@@ -1,6 +1,6 @@
 import { WebAuthnCredentialRepositoryPort } from '../../../../../domain/ports/repositories/webauthn_credential_repository_port';
 import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
 import { RevokePasskeyCommand } from './command';
@@ -25,9 +25,7 @@ export class RevokePasskeyCommandHandler {
     const tenantId = TenantId.create(resolvedTenant);
     const deleted = await this.credentialRepository.deleteByIdAndUser(id, resolvedUserId, tenantId);
     if (!deleted) {
-      const notFound = new DomainValidationError(`Passkey "${id}" not found`);
-      (notFound as Error & { statusCode?: number }).statusCode = 404;
-      throw notFound;
+      throw new ResourceNotFoundError(`Passkey "${id}" not found`);
     }
 
     await this.auditLogger.logEvent({

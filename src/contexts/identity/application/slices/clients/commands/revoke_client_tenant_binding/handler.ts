@@ -1,5 +1,5 @@
 import { ClientTenantBindingRepositoryPort } from '../../../../../domain/ports/repositories/client_tenant_binding_repository_port';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
 import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
@@ -20,9 +20,7 @@ export class RevokeClientTenantBindingCommandHandler {
   public async execute(cmd: RevokeClientTenantBindingCommand): Promise<void> {
     const binding = await this.bindingRepository.findById(cmd.bindingId);
     if (!binding || binding.getClientId().getValue() !== cmd.clientId) {
-      const notFound = new DomainValidationError(`Binding "${cmd.bindingId}" was not found`);
-      (notFound as Error & { statusCode?: number }).statusCode = 404;
-      throw notFound;
+      throw new ResourceNotFoundError(`Binding "${cmd.bindingId}" was not found`);
     }
 
     if (!cmd.isRootOperator && binding.getTenantId().getValue() !== cmd.callerTenantId) {

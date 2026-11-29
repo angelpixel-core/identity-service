@@ -7,7 +7,7 @@ import { ClientTenantBindingRepositoryPort } from '../../../../../domain/ports/r
 import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
 import { ClientId } from '../../../../../domain/value_objects/client_id/value';
 import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ResourceNotFoundError, ResourceConflictError } from '../../../../../domain/exceptions/resource/error';
 import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
 import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
 import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
@@ -44,31 +44,25 @@ export class CreateClientTenantBindingCommandHandler {
 
     const client = await this.clientRepository.findByClientId(clientId);
     if (!client) {
-      const notFound = new DomainValidationError(
+      throw new ResourceNotFoundError(
         `Client application "${clientId.getValue()}" was not found`
       );
-      (notFound as Error & { statusCode?: number }).statusCode = 404;
-      throw notFound;
     }
 
     const existingPair = await this.bindingRepository.findByClientAndTenant(clientId, tenantId);
     if (existingPair) {
-      const conflict = new DomainValidationError(
+      throw new ResourceConflictError(
         `Binding already exists for client "${clientId.getValue()}" and tenant "${tenantId.getValue()}"`
       );
-      (conflict as Error & { statusCode?: number }).statusCode = 409;
-      throw conflict;
     }
 
     const normalizedDomain = normalizeCustomDomain(cmd.customDomain);
     if (normalizedDomain) {
       const domainOwner = await this.bindingRepository.findByCustomDomain(normalizedDomain);
       if (domainOwner) {
-        const conflict = new DomainValidationError(
+        throw new ResourceConflictError(
           `Custom domain "${normalizedDomain}" is already bound to another tenant/client`
         );
-        (conflict as Error & { statusCode?: number }).statusCode = 409;
-        throw conflict;
       }
     }
 
