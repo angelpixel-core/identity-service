@@ -65,7 +65,7 @@ flowchart TD
 
 ## 3. Especificación BDD Gherkin Outside-In como Living Documentation
 
-En estricta adhesión a la metodología TDD Outside-In, la historia de usuario se formuló formalmente en [`tests/acceptance/features/oidc_discovery.feature`](../../tests/acceptance/features/oidc_discovery.feature):
+En estricta adhesión a la metodología TDD Outside-In, la historia de usuario se formuló formalmente en [`tests/acceptance/oidc_discovery/oidc_discovery.feature`](../../tests/acceptance/oidc_discovery/oidc_discovery.feature):
 
 ```gherkin
 Feature: Cryptographic Keypair Management, JWKS and OpenID Discovery Endpoints
@@ -89,7 +89,7 @@ Feature: Cryptographic Keypair Management, JWKS and OpenID Discovery Endpoints
     And each key in "keys" must contain "kty": "RSA", "alg": "RS256", "use": "sig", "n", "e", and "kid"
 ```
 
-Los pasos de verificación correspondientes se implementaron en [`tests/acceptance/step_defs/test_oidc_discovery_steps.ts`](../../tests/acceptance/step_defs/test_oidc_discovery_steps.ts), validando que las respuestas HTTP cumplan exhaustivamente con la estructura JSON esperada, los tipos de datos y los parámetros obligatorios de RFC 8414 y RFC 7517.
+Los pasos de verificación correspondientes se implementaron en [`tests/acceptance/oidc_discovery/test_oidc_discovery_steps.ts`](../../tests/acceptance/oidc_discovery/test_oidc_discovery_steps.ts), validando que las respuestas HTTP cumplan exhaustivamente con la estructura JSON esperada, los tipos de datos y los parámetros obligatorios de RFC 8414 y RFC 7517.
 
 ---
 
@@ -161,6 +161,6 @@ El SDK cliente modular se expandió incorporando el recurso `discovery`:
 La implementación se verificó ejecutando la suite completa de pruebas:
 - **Pruebas Unitarias:** 24 suites iniciales pasando.
 - **Pruebas de Integración:** 12 suites pasando (incluyendo [`test_oidc_discovery_api.ts`](../../tests/integration/identity/interfaces/test_oidc_discovery_api.ts)).
-- **Pruebas de Aceptación BDD:** 7 suites pasando (incluyendo [`test_oidc_discovery_steps.ts`](../../tests/acceptance/step_defs/test_oidc_discovery_steps.ts)).
+- **Pruebas de Aceptación BDD:** 7 suites pasando (incluyendo [`test_oidc_discovery_steps.ts`](../../tests/acceptance/oidc_discovery/test_oidc_discovery_steps.ts)).
 - **Pruebas del SDK:** 4 suites pasando (incluyendo [`discovery.test.ts`](../../sdks/typescript/tests/discovery.test.ts)).
 - **Total:** **285 pruebas pasando con 0 regresiones**, asegurando compatibilidad absoluta con los módulos existentes de registro, perfiles, validación de clientes OAuth2 y políticas PostgreSQL RLS.

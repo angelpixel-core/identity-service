@@ -93,7 +93,7 @@ Feature: Cross-Tenant Zero-Trust Data Access Guard & Audit
 
 - [x] **Integration Test 1 (Penetration Suite):** `tests/integration/security/test_cross_tenant_penetration.ts`
   - Ejecutar vectores de ataque simulados (SQL injection en tenant context, manipulación de cabeceras `x-tenant-id`).
-- [x] **Acceptance Test (BDD):** `tests/acceptance/features/cross_tenant_zero_trust.feature`
+- [x] **Acceptance Test (BDD):** `tests/acceptance/tenant_isolation/cross_tenant_zero_trust.feature`
   - Escenario ejecutable con Cucumber.
 
 ---
@@ -104,6 +104,6 @@ Feature: Cross-Tenant Zero-Trust Data Access Guard & Audit
   - `interfaces/http/middlewares/security_audit_logger.ts`
   - `interfaces/http/rest/v1/identity/user_controller.ts`
   - `tests/integration/security/test_cross_tenant_penetration.ts`
-  - `tests/acceptance/features/cross_tenant_zero_trust.feature`
-  - `tests/acceptance/step_defs/test_cross_tenant_zero_trust_steps.ts`
+  - `tests/acceptance/tenant_isolation/cross_tenant_zero_trust.feature`
+  - `tests/acceptance/tenant_isolation/test_cross_tenant_zero_trust_steps.ts`
 

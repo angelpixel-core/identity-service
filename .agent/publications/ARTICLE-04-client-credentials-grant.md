@@ -104,7 +104,7 @@ Siguiendo el estándar de ingeniería de [DEVELOPMENT_WORKFLOW.md](../rules/DEVE
 ```text
 FASE 1: APERTURA (Top-Down / Red Phase)
 ├── Paso 1: Capa 4 (E2E Consumidor M2M) -> tests/e2e/m2m/client_credentials_flow.spec.ts [ROJO]
-├── Paso 2: Capa 3 (Aceptación BDD)     -> tests/acceptance/features/client_credentials_grant.feature [ROJO]
+├── Paso 2: Capa 3 (Aceptación BDD)     -> tests/acceptance/oauth2_sessions/client_credentials_grant.feature [ROJO]
 ├── Paso 3: Capa 2 (Integración API)    -> tests/integration/identity/interfaces/test_oauth2_token_m2m.ts [ROJO]
 └── Paso 4: Capa 1 (Unidad Handler)     -> tests/unit/identity/application/oauth2/test_authenticate_client_m2m_handler.ts [ROJO]
 

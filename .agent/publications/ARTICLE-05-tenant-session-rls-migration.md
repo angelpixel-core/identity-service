@@ -119,7 +119,7 @@ La historia fue desarrollada siguiendo un flujo riguroso Outside-In en 4 capas (
 | Capa de Testing | Suite / Archivo de Prueba | Escenarios Clave Verificados | Estado |
 | :--- | :--- | :--- | :--- |
 | **Capa 4 (E2E / Stress)** | `tests/e2e/security/tenant_rls_isolation.spec.ts` | 50 transacciones concurrentes alternando `alpha-corp` y `beta-corp` sobre connection pool con cola; reciclaje y desinfección de conexiones; fail-closed. | 🟢 5/5 PASS |
-| **Capa 3 (Aceptación BDD)** | `tests/acceptance/step_defs/test_tenant_rls_isolation_steps.ts` | Especificación viva en Gherkin: Aislamiento RLS, reciclaje sin estado residual y comportamiento fail-closed ante omisión de sesión. | 🟢 5/5 PASS |
+| **Capa 3 (Aceptación BDD)** | `tests/acceptance/tenant_isolation/test_tenant_rls_isolation_steps.ts` | Especificación viva en Gherkin: Aislamiento RLS, reciclaje sin estado residual y comportamiento fail-closed ante omisión de sesión. | 🟢 5/5 PASS |
 | **Capa 2 (Integración DDL)** | `tests/integration/security/test_rls_policies.ts` & `test_tenant_aware_transaction_runner.ts` | Políticas RLS DDL (`USING`, `WITH CHECK` 42501, DELETE segregado) y runner transaccional con `pg.Pool`. | 🟢 8/8 PASS |
 | **Capa 1 (Unidad)** | `tests/unit/identity/infrastructure/database/test_tenant_aware_transaction_runner.ts` | Validación preventiva de `TenantId`, ciclo `BEGIN` $\rightarrow$ `set_config` $\rightarrow$ `COMMIT`, rollback seguro, error chaining y descarte de conexión en pool. | 🟢 20/20 PASS |
 

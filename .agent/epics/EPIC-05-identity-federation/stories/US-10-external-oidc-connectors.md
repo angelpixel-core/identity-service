@@ -108,8 +108,8 @@ Feature: External OIDC Provider Connectors
 - [x] **SDK Tests (TypeScript):**
   - [x] `sdks/typescript/tests/federation.test.ts` (Métodos `client.federation.getLoginUrl` y `client.federation.processCallback`).
 - [x] **Acceptance Tests (BDD Living Doc):**
-  - [x] `tests/acceptance/features/external_oidc_connectors.feature` (5 escenarios ejecutables en Cucumber: login Google/Microsoft, mitigación de replay, detección de CSRF y verificación JWKS).
-  - [x] `tests/acceptance/step_defs/test_external_oidc_connectors_steps.ts` (Step definitions BDD con mocks criptográficos en memoria).
+  - [x] `tests/acceptance/federation/external_oidc_connectors.feature` (5 escenarios ejecutables en Cucumber: login Google/Microsoft, mitigación de replay, detección de CSRF y verificación JWKS).
+  - [x] `tests/acceptance/federation/test_external_oidc_connectors_steps.ts` (Step definitions BDD con mocks criptográficos en memoria).
 
 ---
 

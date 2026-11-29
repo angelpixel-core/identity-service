@@ -103,7 +103,7 @@ Feature: Cryptographic Keypair Management, JWKS and OpenID Discovery Endpoints
   - Validar saneamiento de URL de emisor y tolerancia a fallos.
 - [x] **Integration Test 1 (Discovery & JWKS Endpoints):** `tests/integration/identity/interfaces/test_oidc_discovery_api.ts`
   - Comprobar respuestas HTTP 200, CORS (`*`), `Cache-Control` y estructura JSON de ambos endpoints conforme a RFC 8414 y RFC 7517.
-- [x] **Acceptance Test (BDD):** `tests/acceptance/features/oidc_discovery.feature` & `tests/acceptance/step_defs/test_oidc_discovery_steps.ts`
+- [x] **Acceptance Test (BDD):** `tests/acceptance/oidc_discovery/oidc_discovery.feature` & `tests/acceptance/oidc_discovery/test_oidc_discovery_steps.ts`
   - Escenarios BDD ejecutables con Cucumber/Jest.
 - [x] **SDK Tests:** `sdks/typescript/tests/discovery.test.ts`
   - Validar consumo mediante `client.discovery.getOpenIdConfiguration()` y `client.discovery.getJwks()`.

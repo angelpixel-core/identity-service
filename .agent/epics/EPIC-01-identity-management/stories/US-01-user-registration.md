@@ -112,8 +112,8 @@ Feature: Tenant User Registration
   - Verificar inserción exitosa y consulta del registro en base de datos PostgreSQL filtrando por `tenant_id`.
 - [ ] **Integration Test 2 (Adapter HTTP / Express):** `tests/integration/identity/interfaces/test_register_api.ts`
   - Simular petición POST a `/api/v1/auth/register` vía `supertest`, verificando código de estado HTTP 201 y emisión de token.
-- [ ] **Acceptance Test (BDD):** `tests/acceptance/features/user_registration.feature`
-  - Especificación ejecutable en lenguaje ubicuo Gherkin vinculada a `tests/acceptance/step_defs/test_user_registration_steps.ts`.
+- [ ] **Acceptance Test (BDD):** `tests/acceptance/auth_users/user_registration.feature`
+  - Especificación ejecutable en lenguaje ubicuo Gherkin vinculada a `tests/acceptance/auth_users/test_user_registration_steps.ts`.
 - [ ] **End-to-End Test (E2E / Frontend):** `tests/e2e/web/register_form.spec.tsx`
   - Renderizar el formulario React, completar los inputs, simular el evento Submit y verificar actualización del `AuthContext`.
 

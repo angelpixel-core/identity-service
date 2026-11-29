@@ -58,7 +58,7 @@ Si bien la arquitectura a nivel aplicativo valida exhaustivamente el `tenant_id`
    * Controladores delgados (*thin controllers*) con mapeo determinista de códigos HTTP.
 4. **Harness de Pruebas de Penetración y Living Documentation:**
    * Suite de pruebas de penetración en 5 vectores ([`test_cross_tenant_penetration.ts`](../../../tests/integration/security/test_cross_tenant_penetration.ts)).
-   * Especificaciones BDD Cucumber ([`cross_tenant_zero_trust.feature`](../../../tests/acceptance/features/cross_tenant_zero_trust.feature)).
+   * Especificaciones BDD Cucumber ([`cross_tenant_zero_trust.feature`](../../../tests/acceptance/tenant_isolation/cross_tenant_zero_trust.feature)).
 5. **Testing & Calidad Piramidal:**
    * 100% GREEN en todas las suites: Unit (160 tests), Integration (67 tests), Acceptance BDD (18 tests), E2E (24 tests), SDK (27 tests).
 

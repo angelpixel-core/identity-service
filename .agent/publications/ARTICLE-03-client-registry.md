@@ -84,7 +84,7 @@ Se adoptó de manera sistemática el flujo **Outside-In (Apertura Top-Down en RO
 ```text
 FASE 1: APERTURA (Top-Down / Red Phase)
 ├── Paso 1: Capa 4 (E2E)          -> tests/e2e/web/client_registry_origin.spec.tsx [ROJO]
-├── Paso 2: Capa 3 (Aceptación)   -> tests/acceptance/features/client_registry_validation.feature [ROJO]
+├── Paso 2: Capa 3 (Aceptación)   -> tests/acceptance/clients/client_registry_validation.feature [ROJO]
 ├── Paso 3: Capa 2 (Integración)  -> tests/integration/identity/repositories & interfaces [ROJO]
 └── Paso 4: Capa 1 (Unidad)       -> tests/unit/identity/domain/client_registry/* [ROJO]
 

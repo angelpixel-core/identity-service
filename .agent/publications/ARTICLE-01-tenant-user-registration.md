@@ -128,7 +128,7 @@ El desarrollo se condujo rigurosamente en **Double-Loop TDD**:
 
 ### 4.3. Pruebas de Aceptación BDD (Nivel 3 — Living Documentation)
 - **Ejecución:** `npm run test:acceptance`
-- **Archivo Feature:** [`tests/acceptance/features/user_registration.feature`](../../tests/acceptance/features/user_registration.feature)
+- **Archivo Feature:** [`tests/acceptance/auth_users/user_registration.feature`](../../tests/acceptance/auth_users/user_registration.feature)
 - **Resultado:** 3 escenarios en verde (Happy Path, Formato Inválido y Duplicidad en el mismo Tenant).
 
 ### 4.4. Pruebas End-to-End de Componente (Nivel 4 — Web UI)

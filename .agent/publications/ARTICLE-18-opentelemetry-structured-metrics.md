@@ -1200,7 +1200,7 @@ Siguiendo la metodología **Inside-Out TDD**, la implementación de la historia 
 | **Unit - Persistencia** | `tests/unit/shared/infrastructure/database/test_tenant_aware_transaction_runner.ts` | 22 pruebas: registro de `db_query_duration_seconds` en transacciones exitosas, reversiones (*rollback*) y savepoints anidados bajo aislamiento RLS. | **22/22 Passed** |
 | **Unit - Casos de Uso** | Handlers de Comandos OAuth2 / OIDC (`test_authenticate_client_m2m_handler.ts`, etc.) | 30 pruebas: emisión de `auth_attempts_total` (success / failure) y `auth_tokens_issued_total` en Client Credentials M2M, PKCE y Refresh Token Rotation. | **30/30 Passed** |
 | **Integración HTTP** | `tests/integration/interfaces/http/test_metrics_endpoint.ts` | 5 pruebas: respuesta 200 OK en `GET /metrics`, cabecera `Content-Type: text/plain; version=0.0.4`, presencia obligatoria de los 4 Golden Signals en el payload. | **5/5 Passed** |
-| **Aceptación BDD** | `tests/acceptance/features/opentelemetry_metrics.feature` | 5 escenarios (25 pasos): Living documentation ejecutada con Cucumber validando el comportamiento integral del microservicio contenerizado. | **5/5 Passed** |
+| **Aceptación BDD** | `tests/acceptance/observability/opentelemetry_metrics.feature` | 5 escenarios (25 pasos): Living documentation ejecutada con Cucumber validando el comportamiento integral del microservicio contenerizado. | **5/5 Passed** |
 
 ---
 
@@ -1209,7 +1209,7 @@ Siguiendo la metodología **Inside-Out TDD**, la implementación de la historia 
 Para alinear a los ingenieros de confiabilidad (SRE), desarrolladores y auditores de cumplimiento en un único lenguaje ubicuo y verificable, la especificación de comportamiento se redactó en lenguaje **Gherkin**:
 
 ```gherkin
-# tests/acceptance/features/opentelemetry_metrics.feature
+# tests/acceptance/observability/opentelemetry_metrics.feature
 
 Feature: OpenTelemetry Structured Metrics and Golden Signals
   As a Site Reliability Engineer (SRE) and Security Auditor
@@ -1249,10 +1249,10 @@ Feature: OpenTelemetry Structured Metrics and Golden Signals
     Then the route label should be normalized to "/users/:id/profile"
 ```
 
-Los *Step Definitions* correspondientes (`tests/acceptance/step_defs/test_opentelemetry_metrics_steps.ts`) inicializan un entorno hermético en memoria, ejecutan peticiones simuladas y comprueban las aserciones de telemetría de forma instantánea:
+Los *Step Definitions* correspondientes (`tests/acceptance/observability/test_opentelemetry_metrics_steps.ts`) inicializan un entorno hermético en memoria, ejecutan peticiones simuladas y comprueban las aserciones de telemetría de forma instantánea:
 
 ```typescript
-// Fragmento de tests/acceptance/step_defs/test_opentelemetry_metrics_steps.ts
+// Fragmento de tests/acceptance/observability/test_opentelemetry_metrics_steps.ts
 
 Given('the identity service is running with OpenTelemetry metrics enabled', async function () {
   this.metricsAdapter = new OpenTelemetryMetricsAdapter();

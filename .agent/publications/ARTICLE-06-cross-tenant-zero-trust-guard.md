@@ -70,7 +70,7 @@ flowchart TD
 
 ## 3. Especificación BDD como Living Documentation
 
-Siguiendo la metodología BDD Outside-In con Gherkin, se redactó la especificación formal en [`tests/acceptance/features/cross_tenant_zero_trust.feature`](../../tests/acceptance/features/cross_tenant_zero_trust.feature):
+Siguiendo la metodología BDD Outside-In con Gherkin, se redactó la especificación formal en [`tests/acceptance/tenant_isolation/cross_tenant_zero_trust.feature`](../../tests/acceptance/tenant_isolation/cross_tenant_zero_trust.feature):
 
 ```gherkin
 Feature: Cross-Tenant Zero-Trust Data Access Guard & Audit
@@ -94,7 +94,7 @@ Feature: Cross-Tenant Zero-Trust Data Access Guard & Audit
     And a security audit event "cross_tenant_violation" should be recorded
 ```
 
-La suite de pasos [`test_cross_tenant_zero_trust_steps.ts`](../../tests/acceptance/step_defs/test_cross_tenant_zero_trust_steps.ts) verifica estos escenarios de aceptación interactuando directamente sobre el router Express compilado.
+La suite de pasos [`test_cross_tenant_zero_trust_steps.ts`](../../tests/acceptance/tenant_isolation/test_cross_tenant_zero_trust_steps.ts) verifica estos escenarios de aceptación interactuando directamente sobre el router Express compilado.
 
 ---
 

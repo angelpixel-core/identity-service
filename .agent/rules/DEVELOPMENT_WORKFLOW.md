@@ -86,7 +86,7 @@ En esta fase se declaran los contratos y expectativas ejecutables antes de escri
    - Escribir la prueba en `tests/e2e/web/` simulando la interacción completa del cliente consumidor (e.g. validación de cabecera `Origin` o formulario de autenticación).
    - Falla porque la infraestructura y controladores aún no responden.
 2. **Apertura Capa 3 (Acceptance BDD):**
-   - Escribir la especificación en lenguaje de negocio Gherkin (`tests/acceptance/features/`) y sus step definitions.
+   - Escribir la especificación en lenguaje de negocio Gherkin (`tests/acceptance/<slice>/<feature>.feature`) y sus step definitions (`test_<feature>_steps.ts`, en la misma carpeta).
    - Falla porque los comandos y queries de aplicación aún no están cableados.
 3. **Apertura Capa 2 (Integración):**
    - Escribir las pruebas de adaptadores en `tests/integration/` para persistencia (PostgreSQL), caché y controladores/middlewares de Express (Supertest).

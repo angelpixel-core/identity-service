@@ -341,7 +341,7 @@ Para certificar todo el comportamiento de US-04 en la pirámide de pruebas:
 
 ```bash
 # Capa 3: Aceptación BDD (Gherkin Living Doc)
-npm run test:acceptance -- tests/acceptance/step_defs/test_client_credentials_grant_steps.ts
+npm run test:acceptance -- tests/acceptance/oauth2_sessions/test_client_credentials_grant_steps.ts
 
 # Capa 4: E2E Machine to Machine Spec con SDK
 npm run test:e2e -- tests/e2e/m2m/client_credentials_flow.spec.ts

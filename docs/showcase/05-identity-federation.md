@@ -573,7 +573,7 @@ POST http://localhost:4000/api/v1/auth/federation/google/callback
 npx jest tests/unit/identity/domain/federation/test_federated_identity_aggregate.ts tests/unit/identity/application/federation/test_link_or_provision_handler.ts
 
 # Especificación Ejecutable BDD / Gherkin
-npx jest tests/acceptance/step_defs/test_federated_account_linking_steps.ts
+npx jest tests/acceptance/federation/test_federated_account_linking_steps.ts
 ```
 
 - **Invariante 1:** Creación Just-In-Time (JIT) sin duplicidad y con emisión de sesión nativa (`AccessToken` + `RefreshSession`).
@@ -847,8 +847,8 @@ sequenceDiagram
 | **Unit (Application)** | `tests/unit/identity/application/federation/test_federated_handlers.ts` | `8/8 passed` |
 | **Integration (US-33 API)** | `tests/integration/identity/interfaces/test_tenant_federated_providers_api.ts` | `3/3 passed` |
 | **Integration (US-34 API)** | `tests/integration/identity/federation/test_generic_tenant_oidc_api.ts` | `3/3 passed` |
-| **Acceptance (BDD US-33)** | `tests/acceptance/step_defs/test_per_tenant_federated_providers_steps.ts` | `3/3 passed` |
-| **Acceptance (BDD US-34)** | `tests/acceptance/step_defs/test_generic_tenant_oidc_federation_steps.ts` | `3/3 passed` |
+| **Acceptance (BDD US-33)** | `tests/acceptance/federation/test_per_tenant_federated_providers_steps.ts` | `3/3 passed` |
+| **Acceptance (BDD US-34)** | `tests/acceptance/federation/test_generic_tenant_oidc_federation_steps.ts` | `3/3 passed` |
 | **E2E Web (Tenant Console)** | `tests/e2e/web/tenant_console.spec.tsx` (incluye Scenario 8 `US-33`) | `7/7 passed` |
 | **E2E Web (Platform Console)** | `tests/e2e/web/platform_console.spec.tsx` (incluye Scenario 8 `US-33`) | `7/7 passed` |
 | **E2E Web (Auth Portal)** | `tests/e2e/web/auth_portal_oidc_federation.spec.tsx` (incluye Scenario 10 `US-34`) | `10/10 passed` |

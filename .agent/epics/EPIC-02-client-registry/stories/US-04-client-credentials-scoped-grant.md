@@ -111,7 +111,7 @@ Feature: Client Credentials Scoped Grant
 
 - [x] **End-to-End Test (E2E Consumidor M2M):** `tests/e2e/m2m/client_credentials_flow.spec.ts` (`0f3cf5c`, `c6ff687`)
   - Validar flujo de extremo a extremo desde el cliente consumidor `OAuth2M2MClient`.
-- [x] **Acceptance Test (BDD):** `tests/acceptance/features/client_credentials_grant.feature` (`2ce18af`)
+- [x] **Acceptance Test (BDD):** `tests/acceptance/oauth2_sessions/client_credentials_grant.feature` (`2ce18af`)
   - Escenario Gherkin ejecutable con step definitions (`test_client_credentials_grant_steps.ts`).
 - [x] **Integration Test 1 (OAuth2 Token Endpoint):** `tests/integration/identity/interfaces/test_oauth2_token_m2m.ts` (`0652760`, `13eadd8`)
   - Ejecutar peticiones POST `/api/v1/oauth2/token` con Supertest validando formato RFC 6749, HTTP Basic y URL-encoded.

@@ -167,7 +167,7 @@ El editor de políticas permite configurar atributos requeridos, política KYC y
 | :--- | :--- | :---: |
 | **Unit (Domain)** | `tests/unit/identity/domain/test_tenant_policy.ts` | `4/4 passed` |
 | **Integration (API + DB)** | `tests/integration/identity/interfaces/test_tenant_policy_api.ts` | `7/7 passed` |
-| **Acceptance (BDD)** | `tests/acceptance/step_defs/test_tenant_policy_management_steps.ts` | `4/4 passed` |
+| **Acceptance (BDD)** | `tests/acceptance/tenants/test_tenant_policy_management_steps.ts` | `4/4 passed` |
 | **E2E Web (Tenant & Platform)** | `tests/e2e/web/tenant_console.spec.tsx` (Scenario 6) & `tests/e2e/web/platform_console.spec.tsx` (Scenario 7) | `14/14 passed` (`7/7` + `7/7`) |
 
 ---
@@ -307,7 +307,7 @@ Verificada en las 4 capas (**4 suites / 15 tests pasando**):
 npx jest \
   tests/unit/identity/application/test_get_public_auth_config_handler.ts \
   tests/integration/identity/interfaces/test_public_auth_config_api.ts \
-  tests/acceptance/step_defs/test_public_auth_config_contract_steps.ts \
+  tests/acceptance/tenants/test_public_auth_config_contract_steps.ts \
   tests/e2e/web/tenant_console.spec.tsx
 ```
 
@@ -424,7 +424,7 @@ npx jest \
   tests/unit/identity/domain/test_phone_number.ts \
   tests/unit/identity/application/test_register_and_login_policy.ts \
   tests/integration/identity/interfaces/test_dynamic_onboarding_api.ts \
-  tests/acceptance/step_defs/test_dynamic_onboarding_validation_steps.ts \
+  tests/acceptance/tenants/test_dynamic_onboarding_validation_steps.ts \
   tests/e2e/web/auth_portal_oidc_federation.spec.tsx
 ```
 

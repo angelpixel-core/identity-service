@@ -852,7 +852,7 @@ El ciclo de vida completo de `US-28` está verificado en las 4 capas (**4 suites
 npx jest \
   tests/unit/identity/domain/test_client_lifecycle_and_rotation.ts \
   tests/integration/identity/oauth2/test_clients_lifecycle_api.ts \
-  tests/acceptance/step_defs/test_client_lifecycle_and_rotation_steps.ts \
+  tests/acceptance/clients/test_client_lifecycle_and_rotation_steps.ts \
   tests/e2e/web/tenant_console.spec.tsx
 ```
 
@@ -1004,7 +1004,7 @@ Verificada en las 4 capas (**4 suites / 13 tests pasando**):
 npx jest \
   tests/unit/identity/domain/test_client_tenant_binding.ts \
   tests/integration/identity/oauth2/test_client_tenant_bindings_api.ts \
-  tests/acceptance/step_defs/test_client_tenant_bindings_steps.ts \
+  tests/acceptance/clients/test_client_tenant_bindings_steps.ts \
   tests/e2e/web/platform_console.spec.tsx
 ```
 

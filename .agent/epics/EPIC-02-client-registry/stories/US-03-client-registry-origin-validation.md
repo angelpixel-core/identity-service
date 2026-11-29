@@ -104,7 +104,7 @@ Feature: Dynamic Client Registry and Origin Validation
 
 - [x] **End-to-End Test (E2E / Client Origin):** `tests/e2e/web/client_registry_origin.spec.tsx` (`91ec3df`)
   - Validar de extremo a extremo que el cliente frontend no pueda operar contra la API si su origen no está homologado en `registered_clients`.
-- [x] **Acceptance Test (BDD):** `tests/acceptance/features/client_registry_validation.feature` (`468d0de`)
+- [x] **Acceptance Test (BDD):** `tests/acceptance/clients/client_registry_validation.feature` (`468d0de`)
   - Ejecutar escenarios BDD de validación de clientes y orígenes en lenguaje ubicuo.
 - [x] **Integration Test 1 (Postgres Repository):** `tests/integration/identity/repositories/test_postgres_client_repository.ts` (`0f86b19`)
   - Persistir y consultar un cliente registrado verificando la correcta recuperación de arrays de orígenes y tipos.
@@ -148,7 +148,7 @@ Conforme a [`.agent/rules/DEVELOPMENT_WORKFLOW.md`](../../../rules/DEVELOPMENT_W
 
 ### Fase 1: Apertura de Capas (Top-Down / Red Phase)
 1. **Paso 1 (Apertura Capa 4 - E2E):** Crear `tests/e2e/web/client_registry_origin.spec.tsx` definiendo la verificación de orígenes no autorizados desde el cliente web. [RED]
-2. **Paso 2 (Apertura Capa 3 - Aceptación BDD):** Crear `tests/acceptance/features/client_registry_validation.feature` y sus step definitions. [RED]
+2. **Paso 2 (Apertura Capa 3 - Aceptación BDD):** Crear `tests/acceptance/clients/client_registry_validation.feature` y sus step definitions. [RED]
 3. **Paso 3 (Apertura Capa 2 - Integración):** Crear `tests/integration/identity/repositories/test_postgres_client_repository.ts` y `test_client_authorization_middleware.ts`. [RED]
 4. **Paso 4 (Apertura Capa 1 - Unidad):** Crear `tests/unit/identity/domain/client_registry/test_client_id.ts` y `test_client_application.ts`. [RED]
 

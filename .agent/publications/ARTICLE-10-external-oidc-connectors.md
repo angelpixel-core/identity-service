@@ -136,7 +136,7 @@ La implementación se verificó rigurosamente a través de todos los estratos de
 
 | Estrato de Pruebas | Cobertura US-10 | Estado |
 | :--- | :--- | :--- |
-| **Pruebas de Aceptación BDD** | `tests/acceptance/features/external_oidc_connectors.feature` (5 escenarios Cucumber) | **10 / 10 suites pasadas (34 escenarios)** |
+| **Pruebas de Aceptación BDD** | `tests/acceptance/federation/external_oidc_connectors.feature` (5 escenarios Cucumber) | **10 / 10 suites pasadas (34 escenarios)** |
 | **Pruebas de Integración** | `test_google_adapter.ts`, `test_microsoft_entra_adapter.ts`, `test_federation_api.ts` | **17 / 17 suites pasadas (105 tests)** |
 | **Pruebas Unitarias Aisladas** | `test_federation_state_manager.ts`, `test_jwks_token_verifier.ts`, `test_google_oidc_adapter.ts`, `test_microsoft_entra_adapter.ts`, `test_federated_handlers.ts`, `test_federation_controller.ts` | **44 / 44 suites pasadas (320 tests)** |
 | **SDK TypeScript** | `sdks/typescript/tests/federation.test.ts` (Login URL y Callback processing) | **7 / 7 suites pasadas (38 tests)** |

@@ -119,7 +119,7 @@ Feature: Database Tenant Session Context & RLS Policies Migration
   - Conectar directamente a PostgreSQL, insertar registros con dos tenants distintos y verificar la restricción al cambiar `SET LOCAL app.current_tenant_id`.
 - [x] **Integration Test 2 (Connection Pool Context Runner):** `tests/integration/security/test_tenant_aware_transaction_runner.ts`
   - Validar ciclo de vida transaccional sobre `pg.Pool`, commits, rollbacks automáticos en excepciones y saneamiento de conexión.
-- [x] **Acceptance Test (BDD):** `tests/acceptance/features/tenant_rls_isolation.feature` & `tests/acceptance/step_defs/test_tenant_rls_isolation_steps.ts`
+- [x] **Acceptance Test (BDD):** `tests/acceptance/tenant_isolation/tenant_rls_isolation.feature` & `tests/acceptance/tenant_isolation/test_tenant_rls_isolation_steps.ts`
   - Escenario ejecutable con Cucumber validando el aislamiento físico a nivel base de datos.
 - [x] **E2E Test (Concurrency & Pool Stress):** `tests/e2e/security/tenant_rls_isolation.spec.ts`
   - Validar concurrencia sobre `pg.Pool` ejecutando 50 transacciones en paralelo alternando tenants y comprobando que no existan carreras o contaminación de estado.

@@ -291,11 +291,11 @@ Time:        1.801 s
 
 ```bash
 # Ejecutar especificación ejecutable BDD / Gherkin
-npx jest tests/acceptance/step_defs/test_oidc_discovery_steps.ts
+npx jest tests/acceptance/oidc_discovery/test_oidc_discovery_steps.ts
 ```
 
 ```text
-PASS tests/acceptance/step_defs/test_oidc_discovery_steps.ts
+PASS tests/acceptance/oidc_discovery/test_oidc_discovery_steps.ts
   Feature: Cryptographic Keypair Management, JWKS and OpenID Discovery Endpoints
     Scenario: Retrieve OpenID Connect Discovery metadata
       ✓ should return 200 OK with complete OpenID configuration document conforming to RFC 8414 (57 ms)
@@ -633,7 +633,7 @@ npx jest tests/unit/identity/domain/oauth2/test_pkce_validator.ts tests/integrat
 
 ```bash
 # Especificación Ejecutable BDD / Gherkin
-npx jest tests/acceptance/step_defs/test_oauth2_pkce_flow_steps.ts
+npx jest tests/acceptance/oauth2_sessions/test_oauth2_pkce_flow_steps.ts
 ```
 
 - **Invariante 1:** Rechazo obligatorio del método degradado `plain`, admitiendo exclusivamente `S256`.
@@ -991,7 +991,7 @@ npx jest tests/unit/identity/domain/session/test_refresh_session_aggregate.ts te
 
 ```bash
 # Especificación Ejecutable BDD / Gherkin
-npx jest tests/acceptance/step_defs/test_refresh_token_rotation_steps.ts
+npx jest tests/acceptance/oauth2_sessions/test_refresh_token_rotation_steps.ts
 ```
 
 - **Invariante 1:** Ningún Refresh Token en texto plano se almacena en memoria o base de datos; solo su hash `SHA-256` verificable en tiempo constante.

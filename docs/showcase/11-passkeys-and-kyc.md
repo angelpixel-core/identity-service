@@ -172,7 +172,7 @@ Al pulsar **`Registrar Passkey / Biometría`**, el navegador ejecuta `navigator.
 | **Unit (Domain)** | `tests/unit/identity/domain/test_webauthn_credential.ts` | `3/3 passed` |
 | **Unit (Application)** | `tests/unit/identity/application/test_register_passkey_handlers.ts` | `2/2 passed` |
 | **Integration (API + Postgres RLS)** | `tests/integration/identity/interfaces/test_passkey_registration_api.ts` | `3/3 passed` |
-| **Acceptance (BDD)** | `tests/acceptance/step_defs/test_webauthn_passkey_registration_steps.ts` | `3/3 passed` |
+| **Acceptance (BDD)** | `tests/acceptance/passkeys/test_webauthn_passkey_registration_steps.ts` | `3/3 passed` |
 | **E2E Web (`/auth` → `Cuenta`)** | `tests/e2e/web/auth_portal_oidc_federation.spec.tsx` (incluye Scenario 7 `US-35`) | `10/10 passed` |
 
 ---
@@ -251,7 +251,7 @@ Tras cerrar sesión y cambiar al formulario **`Iniciar sesión`**, pulsar **`Ini
 | :--- | :--- | :---: |
 | **Unit (Application)** | `tests/unit/identity/application/test_authenticate_passkey_handlers.ts` | `3/3 passed` |
 | **Integration (API + Postgres RLS)** | `tests/integration/identity/interfaces/test_passkey_authentication_api.ts` | `3/3 passed` |
-| **Acceptance (BDD)** | `tests/acceptance/step_defs/test_webauthn_passkey_authentication_steps.ts` | `3/3 passed` |
+| **Acceptance (BDD)** | `tests/acceptance/passkeys/test_webauthn_passkey_authentication_steps.ts` | `3/3 passed` |
 | **E2E Web (`/auth`)** | `tests/e2e/web/auth_portal_oidc_federation.spec.tsx` (incluye Scenario 8 `US-36`) | `10/10 passed` |
 
 ---
@@ -364,7 +364,7 @@ En un tenant con `kycPolicy.required = true` (`biometric_liveness`), `UserProfil
 | **Unit (Domain)** | `tests/unit/identity/domain/test_user_kyc_verification.ts` | `3/3 passed` |
 | **Unit (Application)** | `tests/unit/identity/application/test_kyc_handlers.ts` | `1/1 passed` |
 | **Integration (API + Postgres RLS)** | `tests/integration/identity/interfaces/test_kyc_verification_api.ts` | `2/2 passed` |
-| **Acceptance (BDD)** | `tests/acceptance/step_defs/test_kyc_verification_and_jwt_claims_steps.ts` | `3/3 passed` |
+| **Acceptance (BDD)** | `tests/acceptance/kyc/test_kyc_verification_and_jwt_claims_steps.ts` | `3/3 passed` |
 | **E2E Web (`/auth`)** | `tests/e2e/web/auth_portal_oidc_federation.spec.tsx` (incluye Scenario 9 `US-37`) | `10/10 passed` |
 
 ---

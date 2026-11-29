@@ -64,7 +64,7 @@ El desarrollo se condujo bajo **Double-Loop TDD**. A continuación se documenta 
 - **Resultado:** [Validación contra base de datos y endpoints Express]
 
 ### 4.3. Pruebas de Aceptación BDD (Outer Loop Gherkin)
-- **Archivo Feature:** `tests/acceptance/features/[feature].feature`
+- **Archivo Feature:** `tests/acceptance/[slice]/[feature].feature`
 - **Escenario en Verde:**
 ```gherkin
 Scenario: [Nombre del escenario principal validado]

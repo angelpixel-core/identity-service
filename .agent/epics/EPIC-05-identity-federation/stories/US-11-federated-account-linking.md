@@ -105,7 +105,7 @@ Feature: Federated Account Linking and JIT Tenant Provisioning
   - Comprobar persistencia y recuperación de identidades vinculadas bajo PostgreSQL con RLS y soporte transaccional `withClient()` (6 tests).
 - [x] **Integration Test 2 (Federation API Callback Integration):** `tests/integration/identity/interfaces/test_federation_api.ts`
   - Comprobar endpoints de callback REST GET y POST con emisión de sesión nativa (8 tests).
-- [x] **Acceptance Test (BDD):** `tests/acceptance/features/federated_account_linking.feature` & `tests/acceptance/step_defs/test_federated_account_linking_steps.ts`
+- [x] **Acceptance Test (BDD):** `tests/acceptance/federation/federated_account_linking.feature` & `tests/acceptance/federation/test_federated_account_linking_steps.ts`
   - 5 escenarios ejecutables pasando al 100% (JIT provisioning, account linking, multi-provider, direct sign-in, unverified email rejection).
 - [x] **SDK TypeScript Resource:** `sdks/typescript/tests/federation.test.ts`
   - Verificación del recurso `client.federation.handleCallback(...)` con mapeo de tokens y banderas de provisión (38 tests SDK pasando).

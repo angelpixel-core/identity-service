@@ -237,7 +237,7 @@ La implementación de US-11 fue validada de forma integral a través de los cuat
    - Repositorio `PostgresFederatedIdentityRepository` con consultas parametrizadas `ON CONFLICT` y soporte `withClient()` para transacciones RLS.
    - Pruebas de penetración de aislamiento multi-tenant contra vectores de inyección SQL y discrepancia de encabezados.
 3. **Nivel de Aceptación BDD (39 escenarios):**
-   - `tests/acceptance/features/federated_account_linking.feature`: 5 escenarios en lenguaje Gherkin que validan provisión JIT, vinculación por correo preexistente, enlaces multi-proveedor, login directo y rechazo estricto de correos no verificados.
+   - `tests/acceptance/federation/federated_account_linking.feature`: 5 escenarios en lenguaje Gherkin que validan provisión JIT, vinculación por correo preexistente, enlaces multi-proveedor, login directo y rechazo estricto de correos no verificados.
 4. **Nivel SDK TypeScript (38 tests):**
    - Recurso `client.federation.handleCallback(...)` tipado que valida la recepción de tokens y los flags de provisión `isNewUser` y `linked`.
 

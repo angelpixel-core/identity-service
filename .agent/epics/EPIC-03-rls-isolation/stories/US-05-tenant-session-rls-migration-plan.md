@@ -69,10 +69,10 @@ flowchart TD
 
 * [x] **Paso 2 (Apertura Capa 3 - Aceptación BDD Living Documentation) [RED]:**
   * **Archivos:**
-    * `tests/acceptance/features/tenant_rls_isolation.feature` (Escenarios Gherkin: Aislamiento estricto de datos con RLS, reciclaje seguro de conexiones en pool sin estado residual, y comportamiento Fail-Closed ante omisión de contexto).
-    * `tests/acceptance/step_defs/test_tenant_rls_isolation_steps.ts`.
+    * `tests/acceptance/tenant_isolation/tenant_rls_isolation.feature` (Escenarios Gherkin: Aislamiento estricto de datos con RLS, reciclaje seguro de conexiones en pool sin estado residual, y comportamiento Fail-Closed ante omisión de contexto).
+    * `tests/acceptance/tenant_isolation/test_tenant_rls_isolation_steps.ts`.
   * **Objetivo:** Especificación ejecutable BDD que valida las garantías de negocio y seguridad documentadas en US-05.
-  * **Comando:** `npm run test:acceptance tests/acceptance/step_defs/test_tenant_rls_isolation_steps.ts` $\rightarrow$ 🔴 **FAIL** (módulo `TenantAwareTransactionRunner` inexistente).
+  * **Comando:** `npm run test:acceptance tests/acceptance/tenant_isolation/test_tenant_rls_isolation_steps.ts` $\rightarrow$ 🔴 **FAIL** (módulo `TenantAwareTransactionRunner` inexistente).
 
 * [x] **Paso 3 (Apertura Capa 2 - Integración Motor PostgreSQL & Runner) [RED]:**
   * **Archivos:**
@@ -103,7 +103,7 @@ flowchart TD
 
 * [x] **Paso 7 (Clausura Capa 3 - Aceptación BDD) [GREEN]:**
   * Conexión de step definitions con el runner transaccional y la base de datos de pruebas configurada con RLS.
-  * **Verificación:** `npm run test:acceptance tests/acceptance/step_defs/test_tenant_rls_isolation_steps.ts` $\rightarrow$ 🟢 **PASS** (5 suites, 16 tests 100% GREEN).
+  * **Verificación:** `npm run test:acceptance tests/acceptance/tenant_isolation/test_tenant_rls_isolation_steps.ts` $\rightarrow$ 🟢 **PASS** (5 suites, 16 tests 100% GREEN).
 
 * [x] **Paso 8 (Clausura Capa 4 - E2E y Concurrencia de Pool) [GREEN]:**
   * Ejecución de la prueba de concurrencia e inmunidad contra filtración en pool de 50 peticiones simultáneas.

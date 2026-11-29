@@ -41,7 +41,7 @@ Para mantener el desarrollo ágil sin sobrecargar la suite de pruebas ni caer en
   3. Los middlewares de autenticación y contexto multitenant (`AuthMiddleware`, `TenantContextMiddleware`) deben probarse ante tokens válidos, inválidos, expirados y manipulados.
 
 ### 3.3. Pruebas de Aceptación BDD (Gherkin)
-- **Ubicación:** `tests/acceptance/features/` y `tests/acceptance/step_defs/`
+- **Ubicación:** `tests/acceptance/<slice>/` (cada `.feature` junto a su `test_*_steps.ts`; ver `tests/acceptance/README.md`)
 - **Reglas:**
   1. Todo caso de uso principal debe tener su archivo `.feature` redactado en lenguaje de negocio claro.
   2. Los escenarios deben reflejar el flujo exitoso (*Happy Path*) y los escenarios de error de negocio más relevantes (*Alternate / Failure Paths*).

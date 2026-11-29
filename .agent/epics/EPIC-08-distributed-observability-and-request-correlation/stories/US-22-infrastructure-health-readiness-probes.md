@@ -133,7 +133,7 @@ Feature: Infrastructure Health and Readiness Probes
 - [x] Middlewares y endpoints `/health/liveness`, `/health/readiness` y `/health` expuestos en Express con códigos 200 y 503.
 - [x] Pruebas unitarias para contratos de salud y sondas individuales pasando al 100%.
 - [x] Pruebas de integración HTTP para códigos de estado y fallos simulados pasando al 100%.
-- [x] Escenarios BDD Cucumber certificados en `tests/acceptance/features/health_readiness_probes.feature`.
+- [x] Escenarios BDD Cucumber certificados en `tests/acceptance/observability/health_readiness_probes.feature`.
 - [x] Manifiestos Helm (`deployment.yaml`, `values.yaml`) alineados con las sondas de Kubernetes.
 - [x] Guía canónica de ingeniería redactada en `.agent/guidelines/GUIDELINE-23-infrastructure-health-readiness-probes.md`.
 - [x] Publicación técnica oficial redactada en `.agent/publications/ARTICLE-19-infrastructure-health-readiness-probes.md`.

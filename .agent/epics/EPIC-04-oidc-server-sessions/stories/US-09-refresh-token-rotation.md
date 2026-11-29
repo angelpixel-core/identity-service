@@ -106,7 +106,7 @@ Feature: Sliding Session Refresh Token Rotation with HttpOnly Cookies
 - [x] **SDK Tests (TypeScript):**
   - [x] `sdks/typescript/tests/refresh_token.test.ts` (Métodos client.oauth2.refreshToken y client.oauth2.revokeToken).
 - [x] **Acceptance Tests (BDD Living Doc):**
-  - [x] `tests/acceptance/features/refresh_token_rotation.feature` (Escenarios ejecutables en Cucumber: rotación feliz y detección de reuso con revocación de familia).
+  - [x] `tests/acceptance/oauth2_sessions/refresh_token_rotation.feature` (Escenarios ejecutables en Cucumber: rotación feliz y detección de reuso con revocación de familia).
 
 ---
 

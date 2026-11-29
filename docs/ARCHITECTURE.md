@@ -99,7 +99,7 @@ identity-service/
 └── tests/                                    # Pirámide de pruebas
     ├── unit/identity/                        # Tests unitarios en memoria (Domain y Application)
     ├── integration/identity/                 # Tests de adaptadores (Postgres y Express API)
-    ├── acceptance/features/                  # Especificaciones BDD Gherkin
+    ├── acceptance/<slice>/                   # BDD Gherkin (.feature + test_*_steps.ts) agrupado por slice
     └── e2e/web/                              # Tests de extremo a extremo de UI
 ```
 

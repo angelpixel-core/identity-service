@@ -110,7 +110,7 @@ sequenceDiagram
 
 ## 4. Especificación BDD Gherkin Outside-In como Living Documentation
 
-Siguiendo el rigor de desarrollo guiado por pruebas Outside-In, el comportamiento del flujo PKCE fue formalizado en [`tests/acceptance/features/oauth2_pkce_flow.feature`](../../tests/acceptance/features/oauth2_pkce_flow.feature):
+Siguiendo el rigor de desarrollo guiado por pruebas Outside-In, el comportamiento del flujo PKCE fue formalizado en [`tests/acceptance/oauth2_sessions/oauth2_pkce_flow.feature`](../../tests/acceptance/oauth2_sessions/oauth2_pkce_flow.feature):
 
 ```gherkin
 Feature: OAuth2 Authorization Code Flow with PKCE (RFC 7636)
@@ -172,7 +172,7 @@ Feature: OAuth2 Authorization Code Flow with PKCE (RFC 7636)
     And the error code should be "invalid_request"
 ```
 
-Los 5 escenarios fueron implementados y verificados exhaustivamente en [`tests/acceptance/step_defs/test_oauth2_pkce_flow_steps.ts`](../../tests/acceptance/step_defs/test_oauth2_pkce_flow_steps.ts) utilizando los vectores de prueba criptográficos canónicos de RFC 7636 Apéndice B.
+Los 5 escenarios fueron implementados y verificados exhaustivamente en [`tests/acceptance/oauth2_sessions/test_oauth2_pkce_flow_steps.ts`](../../tests/acceptance/oauth2_sessions/test_oauth2_pkce_flow_steps.ts) utilizando los vectores de prueba criptográficos canónicos de RFC 7636 Apéndice B.
 
 ---
 

@@ -112,7 +112,7 @@ Feature: OAuth2 Authorization Code Flow with PKCE
   - Ejecutar el flujo completo de dos pasos (emisión de código y canje) verificando que el código no pueda reutilizarse.
 - [x] **Integration Test 2 (TypeScript SDK Client):** `sdks/typescript/tests/oauth2_auth_code.test.ts`
   - Validar helpers `buildAuthorizationUrl` y `exchangeAuthorizationCode` del SDK.
-- [x] **Acceptance Test (BDD):** `tests/acceptance/features/oauth2_pkce_flow.feature`
+- [x] **Acceptance Test (BDD):** `tests/acceptance/oauth2_sessions/oauth2_pkce_flow.feature`
   - Escenario ejecutable con Cucumber (5 escenarios completos pasando).
 
 ---

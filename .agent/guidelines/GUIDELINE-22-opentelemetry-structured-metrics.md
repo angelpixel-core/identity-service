@@ -498,7 +498,7 @@ npx mocha --require ts-node/register tests/unit/shared/infrastructure/telemetry/
 npx mocha --require ts-node/register tests/integration/interfaces/http/test_metrics_endpoint.ts
 
 # 4. Pruebas de aceptación BDD
-npx cucumber-js tests/acceptance/features/opentelemetry_metrics.feature --require-module ts-node/register --require tests/acceptance/step_defs/test_opentelemetry_metrics_steps.ts
+npx cucumber-js tests/acceptance/observability/opentelemetry_metrics.feature --require-module ts-node/register --require tests/acceptance/observability/test_opentelemetry_metrics_steps.ts
 
 # 5. Lint del Helm Chart
 helm lint deployments/helm/identity-service

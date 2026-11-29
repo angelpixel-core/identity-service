@@ -60,7 +60,7 @@ Actúa como Technical Lead e implementa el siguiente paso de manera estrictament
 
 ### Ejemplo 1: Primer paso de una Story (Outer Loop Red)
 - **Fase:** `OUTER_RED`
-- **Archivo de Test:** `tests/acceptance/features/user_registration.feature`
+- **Archivo de Test:** `tests/acceptance/auth_users/user_registration.feature`
 - **Mensaje de Commit:** `test(acceptance): define gherkin scenarios for US-01 [expected red]`
 
 ### Ejemplo 2: Paso Rojo del Dominio (Inner Loop Red)

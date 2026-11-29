@@ -254,12 +254,12 @@ PASS tests/unit/identity/infrastructure/federation/test_jwks_token_verifier.ts
 
 Ejecutar el test interactivo:
 ```bash
-npx jest tests/acceptance/step_defs/test_external_oidc_connectors_steps.ts -t "Reject callback when external profile email is not verified"
+npx jest tests/acceptance/federation/test_external_oidc_connectors_steps.ts -t "Reject callback when external profile email is not verified"
 ```
 
 **Salida Esperada:**
 ```
-PASS tests/acceptance/step_defs/test_external_oidc_connectors_steps.ts
+PASS tests/acceptance/federation/test_external_oidc_connectors_steps.ts
   Feature: External OIDC Provider Connectors (Google & Microsoft Entra ID - US-10)
     Scenario: Reject callback when external profile email is not verified
       ✓ should reject callback with 401 when email_verified is false

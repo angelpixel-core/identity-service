@@ -123,8 +123,8 @@ El desarrollo se ejecutó rigurosamente bajo **Double-Loop TDD**:
   - `GET /api/v1/auth/me`: Retorno exitoso de perfil sanitizado (200 OK), rechazo sin encabezado (401), formato inválido (401), token malformado (401) y violación de frontera de tenant (403 Forbidden).
 
 ### 4.3. Pruebas de Aceptación BDD (Nivel 3 — Living Documentation)
-- **Archivo Feature:** [`tests/acceptance/features/tenant_profile_read.feature`](../../tests/acceptance/features/tenant_profile_read.feature)
-- **Step Definitions:** [`tests/acceptance/step_defs/test_tenant_profile_read_steps.ts`](../../tests/acceptance/step_defs/test_tenant_profile_read_steps.ts)
+- **Archivo Feature:** [`tests/acceptance/auth_users/tenant_profile_read.feature`](../../tests/acceptance/auth_users/tenant_profile_read.feature)
+- **Step Definitions:** [`tests/acceptance/auth_users/test_tenant_profile_read_steps.ts`](../../tests/acceptance/auth_users/test_tenant_profile_read_steps.ts)
 - **Escenario en Verde:**
 ```gherkin
 Scenario: Successful profile retrieval with Cache Miss/Hit

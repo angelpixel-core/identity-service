@@ -404,7 +404,7 @@ Para ejecutar la batería completa de pruebas automatizadas que validan RLS y co
 npm run test:e2e -- tests/e2e/security/tenant_rls_isolation.spec.ts
 
 # 2. Pruebas de aceptación BDD (Living Documentation de RLS)
-npm run test:acceptance -- tests/acceptance/step_defs/test_tenant_rls_isolation_steps.ts
+npm run test:acceptance -- tests/acceptance/tenant_isolation/test_tenant_rls_isolation_steps.ts
 
 # 3. Pruebas de integración del motor de políticas RLS
 npm run test:integration -- tests/integration/security/test_rls_policies.ts
