@@ -1,9 +1,9 @@
 ---
 id: REFACTOR-03
 title: "Auditoría de Simetrías, Nomenclatura, Cohesión Estructural y Refinamiento Atómico"
-status: subetapa_2_4_completed
+status: etapa_2_completed
 created_at: "2026-11-28T23:50:00-03:00"
-updated_at: "2026-11-29T03:17:00-03:00"
+updated_at: "2026-11-29T03:33:00-03:00"
 source_tree: "../TREE.txt"
 previous_roadmap: "./ROADMAP_V2.md"
 bounded_contexts:
@@ -201,8 +201,8 @@ No se debe iniciar la fase **Micro / Atómica** (edición de funciones, refactor
   - [x] Ubicación de los 4 archivos sueltos de `tests/unit/identity/infrastructure/` en subcarpetas (`security/`, `cache/`, `logging/`).
   - [x] Reagrupación coherente de `tests/integration/identity/` por slice / capa.
   - [x] Renombre uniforme a `*.test.ts` y `*_steps.test.ts` + ajuste de `testMatch` en `jest.config.js` y verificación integral de suites.
-- [ ] **Sub-etapa 2.5 — Endurecimiento ESLint, Adopción Masiva de `@aliases` y Sincronización Final:**
-  - [ ] Adopción masiva de `@aliases` (`ADR-0008`) en `src/`, `interfaces/` y `tests/`.
-  - [ ] Activación de `@typescript-eslint/no-explicit-any: 'error'` en `eslint.config.mjs` (con evaluación de `max-lines`/`complexity` en `sdks/`), regeneración de `.agent/TREE.txt` y gate de transición completo.
+- [x] **Sub-etapa 2.5 — Endurecimiento ESLint, Adopción Masiva de `@aliases` y Sincronización Final:**
+  - [x] Adopción masiva de `@aliases` (`ADR-0008`) en `src/`, `interfaces/` y `tests/`.
+  - [x] Activación de `@typescript-eslint/no-explicit-any: 'error'` en `eslint.config.mjs` (84 errores expuestos como backlog de Etapa 3; `max-lines`/`complexity` en `'error'` en `sdks/`), regeneración de `.agent/TREE.txt` y gate de transición completo.
 - [ ] **Etapa 3 — Pase Micro / Atómico:**
   - [ ] Erradicación de los `: any` residuales en `interfaces/`, `sdks/` y `src/`, simplificación de funciones por complejidad/longitud y revisión de casos borde por *slice*.
