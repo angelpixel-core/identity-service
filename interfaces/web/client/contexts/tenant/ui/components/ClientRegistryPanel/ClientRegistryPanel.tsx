@@ -15,7 +15,7 @@ import {
   validateClientOriginProbe,
 } from '../../../data/tenant.api';
 import { AuthSession } from '../../../../identity/domain/types';
-import { requireWebEnv } from '../../../../../shared/config/web_runtime_config';
+import { requireWebEnv } from '../../../../../shared/config/web_runtime.config';
 import {
   ClientOriginProbeSection,
   ClientRegistryItemCard,

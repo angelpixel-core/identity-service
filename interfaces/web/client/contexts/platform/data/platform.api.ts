@@ -1,4 +1,4 @@
-import { apiRequest, apiStreamRequest } from '../../../shared/api_client';
+import { apiRequest, apiStreamRequest } from '../../../shared/api.client';
 import { AuthSession } from '../../identity/domain/types';
 
 export interface PlatformPosturePayload {

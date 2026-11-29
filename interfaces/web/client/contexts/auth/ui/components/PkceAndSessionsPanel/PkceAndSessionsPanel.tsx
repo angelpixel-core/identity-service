@@ -11,7 +11,7 @@ import {
   revokeRefreshSession,
   rotateRefreshToken,
 } from '../../../data/auth_portal.api';
-import { requireWebEnv } from '../../../../../shared/config/web_runtime_config';
+import { requireWebEnv } from '../../../../../shared/config/web_runtime.config';
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';

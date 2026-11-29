@@ -1,5 +1,5 @@
 import React from 'react';
-import { AuthSession } from '../contexts/identity/domain/types';
+import { AuthSession } from '../../contexts/identity/domain/types';
 import {
   M3AlertBanner,
   M3Button,
@@ -7,7 +7,7 @@ import {
   M3Chip,
   M3NavItem,
   M3NavigationRail,
-} from '../design-system/components/M3Primitives';
+} from '../../design-system/components/M3Primitives';
 
 export type BoundedSurface = 'auth' | 'tenant' | 'platform';
 

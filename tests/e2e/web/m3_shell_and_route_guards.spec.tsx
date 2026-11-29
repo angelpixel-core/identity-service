@@ -8,7 +8,7 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '@interfaces/web/client/design-system/components/M3Primitives';
-import { apiRequest } from '@interfaces/web/client/shared/api_client';
+import { apiRequest } from '@interfaces/web/client/shared/api.client';
 
 describe('Web UI E2E Spec: US-23 Material Design 3 Shell & Bounded Contexts', () => {
   beforeEach(() => {

@@ -3,8 +3,8 @@ import { createAuthMiddleware } from '../middlewares/auth.middleware';
 import { createCrossTenantGuard } from '../guards/cross_tenant.guard';
 import { createRootAdminGuard } from '../guards/root_admin.guard';
 import { createInfrastructureContainer } from './infrastructure.wiring';
-import { buildIdentityControllers } from './identity_controllers.wiring';
-import { buildPlatformAndOAuth2Controllers } from './platform_controllers.wiring';
+import { buildIdentityControllers } from './identity.wiring';
+import { buildPlatformAndOAuth2Controllers } from './platform.wiring';
 import type { AppDependencies, HttpContainer, InfrastructureContainer } from './types';
 import type { LinkOrProvisionFederatedUserCommandHandler } from '@identity/application/slices/federation/commands/link_or_provision_federated_user/handler';
 
