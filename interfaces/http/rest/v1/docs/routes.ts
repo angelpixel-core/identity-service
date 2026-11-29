@@ -17,8 +17,23 @@ function loadOpenApiSpec(yamlPath: string): Record<string, unknown> | null {
   }
 }
 
+function resolveOpenApiYamlPath(): string {
+  const candidates = [
+    path.resolve(process.cwd(), 'docs/openapi.yaml'),
+    path.resolve(__dirname, '../../../../../../docs/openapi.yaml'),
+    path.resolve(__dirname, '../../../../../docs/openapi.yaml'),
+    path.resolve(__dirname, '../../../../docs/openapi.yaml'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return candidates[0] ?? path.resolve(process.cwd(), 'docs/openapi.yaml');
+}
+
 export function registerDocsRoutes(app: Express): void {
-  const openApiYamlPath = path.resolve(__dirname, '../../../../../docs/openapi.yaml');
+  const openApiYamlPath = resolveOpenApiYamlPath();
   const openApiSpec = loadOpenApiSpec(openApiYamlPath);
   if (!openApiSpec) {
     return;

@@ -18,6 +18,11 @@ on:
           - staging
           - production
 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
 env:
   ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER || 'idprodacr.azurecr.io' }}
   IMAGE_NAME: identity-service
@@ -60,8 +65,37 @@ jobs:
       - name: Unit Test Gate
         run: npm run test:unit
 
+      - name: SDK Test & Build Gate
+        run: |
+          npm run test:sdk
+          npm run build:sdk
+
+      - name: Web & Storybook Build Gate
+        run: |
+          npm run build:web
+          npm run build-storybook
+
       - name: Helm Chart Lint & Security Invariants Gate
         run: npm run test:helm
+
+      - name: Package TypeScript SDK
+        run: |
+          mkdir -p dist/packages
+          npm --prefix sdks/typescript pack --pack-destination ../../dist/packages
+
+      - name: Upload TypeScript SDK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-package
+          path: dist/packages/*.tgz
+          retention-days: 14
+
+      - name: Upload Storybook Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-bundle
+          path: storybook-static/
+          retention-days: 14
 
   # ============================================================================
   # Job 2: Build Production Image, Audit Hardening & Publish to ACR
@@ -116,6 +150,78 @@ jobs:
           if [[ "${SIZE_BYTES}" -ge 262144000 ]]; then
             echo "Error: Image size (${SIZE_MB}MB) exceeds 250MB limit"
             exit 1
+          fi
+
+      - name: Live Container Smoke Test & OpenAPI Schema Extraction
+        env:
+          SHA_TAG: ${{ needs.verify-and-lint-helm.outputs.sha_tag }}
+        run: |
+          IMAGE_REF="${ACR_LOGIN_SERVER}/${IMAGE_NAME}:${SHA_TAG}"
+          mkdir -p dist/release
+
+          CONTAINER_ID=$(docker run -d -p 4000:4000 \
+            -e PORT=4000 \
+            -e NODE_ENV=production \
+            -e JWT_SECRET=smoke-secret-key-minimum-32-characters-test \
+            -e IDP_SECRET_ENCRYPTION_KEY=smoke-encryption-key-minimum-32-bytes-test \
+            "${IMAGE_REF}")
+
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:4000/health/live >/dev/null; then
+              echo "✓ Production container is healthy and responding!"
+              break
+            fi
+            sleep 1
+          done
+
+          # Validar liveness
+          curl -sf http://127.0.0.1:4000/health/live | grep -q '"status":"UP"'
+
+          # Descargar y validar OpenAPI en vivo
+          curl -sf http://127.0.0.1:4000/api/docs/openapi.json -o dist/release/openapi.json
+          grep -q '"openapi":"3.1.0"' dist/release/openapi.json
+          echo "✓ Live OpenAPI 3.1.0 contract verified and exported."
+
+          docker stop "$CONTAINER_ID" && docker rm "$CONTAINER_ID"
+
+      - name: Compress & Export Immutable Production Container Image
+        env:
+          SHA_TAG: ${{ needs.verify-and-lint-helm.outputs.sha_tag }}
+        run: |
+          IMAGE_REF="${ACR_LOGIN_SERVER}/${IMAGE_NAME}:${SHA_TAG}"
+          echo "Exporting image ${IMAGE_REF} to tar.gz..."
+          docker save "${IMAGE_REF}" | gzip > "dist/release/identity-service-${SHA_TAG}.tar.gz"
+          cp docs/openapi.yaml dist/release/openapi.yaml
+          ls -lh dist/release/
+
+      - name: Upload API Release Bundle Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-release-bundle
+          path: |
+            dist/release/identity-service-*.tar.gz
+            dist/release/openapi.json
+            dist/release/openapi.yaml
+          retention-days: 14
+
+      - name: Authenticate & Push immutable tags to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          SHA_TAG: ${{ needs.verify-and-lint-helm.outputs.sha_tag }}
+          SEMVER_TAG: ${{ needs.verify-and-lint-helm.outputs.semver_tag }}
+        run: |
+          IMAGE_REF="${ACR_LOGIN_SERVER}/${IMAGE_NAME}:${SHA_TAG}"
+          if [[ -n "${DOCKERHUB_USERNAME}" && -n "${DOCKERHUB_TOKEN}" ]]; then
+            echo "${DOCKERHUB_TOKEN}" | docker login -u "${DOCKERHUB_USERNAME}" --password-stdin
+            DH_REPO="${DOCKERHUB_USERNAME}/${IMAGE_NAME}"
+            docker tag "${IMAGE_REF}" "${DH_REPO}:${SHA_TAG}"
+            docker tag "${IMAGE_REF}" "${DH_REPO}:${SEMVER_TAG}"
+            docker push "${DH_REPO}:${SHA_TAG}"
+            docker push "${DH_REPO}:${SEMVER_TAG}"
+            echo "✓ Successfully pushed immutable tags to Docker Hub: ${DH_REPO}:${SHA_TAG} and ${DH_REPO}:${SEMVER_TAG}"
+          else
+            echo "Docker Hub credentials (DOCKERHUB_USERNAME / DOCKERHUB_TOKEN) not set; skipping Docker Hub push."
           fi
 
       - name: Authenticate & Push immutable tags to Azure Container Registry (ACR)
@@ -177,3 +283,114 @@ jobs:
               --timeout 120s \
               --dry-run
           fi
+
+      - name: Trigger Deployment Webhook Notification (PaaS / Host)
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+          SHA_TAG: ${{ needs.verify-and-lint-helm.outputs.sha_tag }}
+          SEMVER_TAG: ${{ needs.verify-and-lint-helm.outputs.semver_tag }}
+          TARGET_ENV: ${{ inputs.environment || 'production' }}
+        run: |
+          if [[ -n "${DEPLOY_WEBHOOK_URL}" ]]; then
+            echo "Dispatching deployment notification webhook to host..."
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+              -H "Content-Type: application/json" \
+              -d "{\"event\":\"deploy\",\"service\":\"identity-service\",\"version\":\"${SEMVER_TAG}\",\"sha\":\"${SHA_TAG}\",\"environment\":\"${TARGET_ENV}\"}" \
+              "${DEPLOY_WEBHOOK_URL}")
+            echo "✓ Deployment webhook dispatched (HTTP response: ${HTTP_CODE})."
+          else
+            echo "DEPLOY_WEBHOOK_URL not configured; skipping remote webhook trigger."
+          fi
+
+  # ============================================================================
+  # Job 4: Publish GitHub Release (Tags v*.*.*) & Deploy to GitHub Pages
+  # ============================================================================
+  publish-release-and-pages:
+    name: Publish GitHub Release & Pages
+    needs:
+      - verify-and-lint-helm
+      - build-and-publish-acr
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/artifacts
+
+      - name: Publish Official GitHub Release (Tags v*.*.*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          echo "Creating GitHub Release for ${TAG_NAME}..."
+          gh release create "${TAG_NAME}" \
+            dist/artifacts/sdk-package/*.tgz \
+            dist/artifacts/api-release-bundle/identity-service-*.tar.gz \
+            dist/artifacts/api-release-bundle/openapi.json \
+            dist/artifacts/api-release-bundle/openapi.yaml \
+            --title "Release ${TAG_NAME}" \
+            --generate-notes \
+            --draft=false \
+            --prerelease=false || echo "Release creation skipped or already exists."
+
+      - name: Assemble Unified Portal & Documentation Bundle
+        id: assemble-pages
+        if: vars.ENABLE_GITHUB_PAGES == 'true'
+        run: |
+          mkdir -p _site/storybook _site/api-docs
+          if [ -d "dist/artifacts/storybook-bundle" ]; then
+            cp -r dist/artifacts/storybook-bundle/* _site/storybook/
+          fi
+          if [ -f "dist/artifacts/api-release-bundle/openapi.json" ]; then
+            cp dist/artifacts/api-release-bundle/openapi.* _site/api-docs/
+          fi
+          cat << 'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Identity Service - API & Documentation Portal</title>
+            <style>
+              body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; }
+              h1 { color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; }
+              .links { display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
+              .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 20px; text-decoration: none; color: inherit; flex: 1; min-width: 200px; }
+              .card:hover { border-color: #3b82f6; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+              .card h3 { margin-top: 0; color: #2563eb; }
+            </style>
+          </head>
+          <body>
+            <h1>@angelpixel-core/identity-service</h1>
+            <p>Production API, SDK, and Component Documentation Portal.</p>
+            <div class="links">
+              <a class="card" href="storybook/">
+                <h3>Component Storybook</h3>
+                <p>Explore Material Design 3 React UI components, tokens, and visual variants.</p>
+              </a>
+              <a class="card" href="api-docs/openapi.json">
+                <h3>OpenAPI 3.1.0 Contract</h3>
+                <p>Inspect the raw OpenAPI specification schema for automated integrations.</p>
+              </a>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload GitHub Pages Artifact
+        if: vars.ENABLE_GITHUB_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: vars.ENABLE_GITHUB_PAGES == 'true'
+        uses: actions/deploy-pages@v4

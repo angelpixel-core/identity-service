@@ -28,6 +28,7 @@ tests
 
 # Documentation & IDE
 docs
+!docs/openapi.yaml
 *.md
 .DS_Store
 Thumbs.db
@@ -36,6 +37,7 @@ Thumbs.db
 infrastructure
 deployments
 scripts
+!scripts/infra/rewrite-dist-aliases.mjs
 .github
 .circleci
 
