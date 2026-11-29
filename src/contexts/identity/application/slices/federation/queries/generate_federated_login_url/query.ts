@@ -1,4 +1,4 @@
-import { FederatedProviderId } from '../../../../../domain/ports/federation/external_identity_provider_port';
+import { FederatedProviderId } from '@identity/domain/ports/federation/external_identity_provider_port';
 
 export interface GenerateFederatedLoginUrlQuery {
   provider: FederatedProviderId;

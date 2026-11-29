@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { RefreshSession } from '../../../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
-import { RefreshSessionRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/refresh_session_repository_port';
+import { RefreshSession } from '@identity/domain/entities/refresh_session/aggregate';
+import { RefreshSessionRepositoryPort } from '@identity/domain/ports/repositories/refresh_session_repository_port';
 
 /**
  * REST Driver Controller: OpsController (Dev/Test Operations)

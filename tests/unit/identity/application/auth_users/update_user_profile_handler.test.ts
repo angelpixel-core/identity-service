@@ -1,10 +1,10 @@
-import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider_port';
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { UpdateUserProfileCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/update_user_profile/handler';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { UpdateUserProfileCommandHandler } from '@identity/application/slices/auth_users/commands/update_user_profile/handler';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Application Command Handler: UpdateUserProfileCommandHandler', () => {
   let userRepository: jest.Mocked<UserRepositoryPort>;

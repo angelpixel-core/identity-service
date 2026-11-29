@@ -1,8 +1,8 @@
-import { TraceContext } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
+import { TraceContext } from '@shared/domain/tracing/trace_context';
 import {
   CorrelationContextStorage,
   correlationTraceContextReader,
-} from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
+} from '@shared/infrastructure/tracing/correlation_context_storage';
 
 describe('Infrastructure: CorrelationContextStorage (AsyncLocalStorage)', () => {
   const sampleTraceId = '4bf92f3577b34da6a3ce929d0e0e4736';

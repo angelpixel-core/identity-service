@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { GetPlatformPostureQueryHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/queries/get_platform_posture/handler';
+import type { GetPlatformPostureQueryHandler } from '@identity/application/slices/governance_security/queries/get_platform_posture/handler';
 
 /**
  * REST Driver Controller: PlatformController (US-26 & ADR-0009)

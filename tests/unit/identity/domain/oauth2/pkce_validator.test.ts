@@ -1,5 +1,5 @@
-import { PkceValidator } from '../../../../../src/contexts/identity/domain/services/pkce_validator';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { PkceValidator } from '@identity/domain/services/pkce_validator';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Domain Service: PkceValidator (RFC 7636 Proof Key for Code Exchange)', () => {
   // Official test vectors from RFC 7636 Appendix B

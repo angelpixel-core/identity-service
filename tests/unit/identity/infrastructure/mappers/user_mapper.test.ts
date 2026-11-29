@@ -1,8 +1,8 @@
-import { UserMapper } from '../../../../../src/contexts/identity/infrastructure/persistence/mappers/user/mapper';
-import { UserDatabaseModel } from '../../../../../src/contexts/identity/infrastructure/persistence/models/user/model';
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { UserMapper } from '@identity/infrastructure/persistence/mappers/user/mapper';
+import { UserDatabaseModel } from '@identity/infrastructure/persistence/models/user/model';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 describe('Infrastructure Mapper: UserMapper', () => {
   const now = new Date('2026-11-19T00:00:00.000Z');

@@ -1,5 +1,5 @@
 import type { GetSecretsStatusDeps } from './query';
-import { resolveRetainedKeysCount } from '../../services/capabilities';
+import { resolveRetainedKeysCount } from '@identity/application/slices/governance_security/services/capabilities';
 
 export type { GetSecretsStatusDeps, GetSecretsStatusQuery } from './query';
 export type { GetSecretsStatusResult, SecretsStatusDTO } from './dto';

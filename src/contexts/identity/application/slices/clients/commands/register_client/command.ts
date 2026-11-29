@@ -1,4 +1,4 @@
-import { ClientProfile, ClientType } from '../../../../../domain/entities/client_application/aggregate';
+import { ClientProfile, ClientType } from '@identity/domain/entities/client_application/aggregate';
 
 export interface RegisterClientCommand {
   readonly tenantId: string;

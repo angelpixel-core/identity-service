@@ -1,11 +1,11 @@
 import crypto from 'crypto';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { TenantFederatedProvider } from '../../../src/contexts/identity/domain/entities/tenant_federated_provider/entity';
-import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { InMemoryTenantFederatedProviderRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
-import { AesGcmSecretCipher } from '../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
-import { TenantFederatedProviderResolver } from '../../../src/contexts/identity/application/slices/federation/services/tenant_federated_provider_resolver';
+import { createApp } from '@interfaces/http/server';
+import { TenantFederatedProvider } from '@identity/domain/entities/tenant_federated_provider/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { InMemoryTenantFederatedProviderRepository } from '@identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
+import { AesGcmSecretCipher } from '@identity/infrastructure/security/aes_gcm_secret_cipher';
+import { TenantFederatedProviderResolver } from '@identity/application/slices/federation/services/tenant_federated_provider_resolver';
 
 function createBddIdToken(params: {
   privateKey: crypto.KeyObject;

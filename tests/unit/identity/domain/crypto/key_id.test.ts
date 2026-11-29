@@ -1,5 +1,5 @@
-import { KeyId } from '../../../../../src/contexts/identity/domain/value_objects/key_id/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { KeyId } from '@identity/domain/value_objects/key_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Value Object: KeyId (RFC 7517 Key Identifier)', () => {
   it('should successfully create a valid KeyId and guarantee immutability', () => {

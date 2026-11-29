@@ -3,7 +3,7 @@ import {
   TenantAllowedAuthMethods,
   TenantKycPolicy,
   TenantRequiredAttributes,
-} from '../../../../../domain/entities/tenant_policy/entity';
+} from '@identity/domain/entities/tenant_policy/entity';
 
 export interface UpsertTenantPolicyCommand {
   readonly targetTenantId: string;

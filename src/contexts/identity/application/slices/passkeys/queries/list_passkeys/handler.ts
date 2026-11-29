@@ -1,6 +1,6 @@
-import { WebAuthnCredentialRepositoryPort } from '../../../../../domain/ports/repositories/webauthn_credential_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { PasskeySummaryDTO, toPasskeySummaryDTO } from '../../dtos/dto';
+import { WebAuthnCredentialRepositoryPort } from '@identity/domain/ports/repositories/webauthn_credential_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { PasskeySummaryDTO, toPasskeySummaryDTO } from '@identity/application/slices/passkeys/dtos/dto';
 import { ListPasskeysQuery } from './query';
 
 export type { ListPasskeysQuery } from './query';

@@ -1,5 +1,5 @@
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Value Object: Email', () => {
   describe('Valid Email Instantiation', () => {

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { resolveRetainedKeysCount } from '../../services/capabilities';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { resolveRetainedKeysCount } from '@identity/application/slices/governance_security/services/capabilities';
 import type { RotateSigningKeyCommand, RotateSigningKeyDeps } from './command';
 import type { RotateSigningKeyResult } from './dto';
 

@@ -1,5 +1,5 @@
-import { GetJwksQueryHandler } from '../../../../../src/contexts/identity/application/slices/oidc_discovery/queries/get_jwks/handler';
-import { AsymmetricKeyProviderPort } from '../../../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
+import { GetJwksQueryHandler } from '@identity/application/slices/oidc_discovery/queries/get_jwks/handler';
+import { AsymmetricKeyProviderPort } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
 
 describe('Application Query Handler: GetJwksQueryHandler', () => {
   it('should throw an error if asymmetricKeyProvider is not provided to constructor', () => {

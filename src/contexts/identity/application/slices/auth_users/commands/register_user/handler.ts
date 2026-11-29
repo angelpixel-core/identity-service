@@ -1,21 +1,21 @@
 import { randomUUID } from 'crypto';
 import { RegisterUserCommand } from './command';
-import { RegisterUserResponseDTO } from '../../dtos/register_user/dto';
-import { UserRepositoryPort } from '../../../../../domain/ports/repositories/user_repository_port';
-import { HashProviderPort } from '../../../../ports/security/hash_provider_port';
-import { TokenProviderPort } from '../../../../ports/security/token_provider_port';
-import { User } from '../../../../../domain/entities/user/aggregate';
-import { Email } from '../../../../../domain/value_objects/email/value';
-import { PhoneNumber } from '../../../../../domain/value_objects/phone_number/value';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { KycClaimsResolver } from '../../../kyc/services/kyc_claims_resolver';
+import { RegisterUserResponseDTO } from '@identity/application/slices/auth_users/dtos/register_user/dto';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '@identity/application/ports/security/token_provider_port';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { PhoneNumber } from '@identity/domain/value_objects/phone_number/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { KycClaimsResolver } from '@identity/application/slices/kyc/services/kyc_claims_resolver';
 import {
   DomainValidationError,
   ConflictError,
-} from '../../../../../domain/exceptions/user/error';
+} from '@identity/domain/exceptions/user/error';
 
 /**
  * Command Handler: RegisterUserCommandHandler

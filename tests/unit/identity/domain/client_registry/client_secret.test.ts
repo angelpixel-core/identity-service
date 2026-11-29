@@ -1,5 +1,5 @@
-import { ClientSecret } from '../../../../../src/contexts/identity/domain/value_objects/client_secret/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { ClientSecret } from '@identity/domain/value_objects/client_secret/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Value Object: ClientSecret (ADR-0004 & RFC 6749 Entropy Hardening)', () => {
   const validSecret32 = '12345678901234567890123456789012'; // exactly 32 chars

@@ -1,8 +1,8 @@
 import crypto from 'crypto';
 import util from 'util';
-import { ClientId } from '../../value_objects/client_id/value';
-import { TenantId } from '../../value_objects/tenant_id/value';
-import { DomainValidationError } from '../../exceptions/user/error';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 export type RefreshSessionStatus = 'active' | 'consumed' | 'revoked';
 

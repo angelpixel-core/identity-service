@@ -1,6 +1,6 @@
-import { DependencyProbe } from '../../domain/health/dependency_probe';
-import { HealthCheckPort } from '../../domain/health/health_check_port';
-import { HealthAggregator, HealthReport, ProbeResult } from '../../domain/health/health_types';
+import { DependencyProbe } from '@shared/domain/health/dependency_probe';
+import { HealthCheckPort } from '@shared/domain/health/health_check_port';
+import { HealthAggregator, HealthReport, ProbeResult } from '@shared/domain/health/health_types';
 
 export class InMemoryHealthAdapter implements HealthCheckPort {
   private readonly probes: Map<string, DependencyProbe> = new Map();

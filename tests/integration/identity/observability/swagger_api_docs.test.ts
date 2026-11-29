@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 
 describe('Integration API: OpenAPI Specification & Swagger UI (/api/docs)', () => {
   const app = createApp();

@@ -1,4 +1,4 @@
-import { OpenTelemetryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
+import { OpenTelemetryMetricsAdapter } from '@shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
 
 describe('OpenTelemetryMetricsAdapter (US-21 Infrastructure)', () => {
   let adapter: OpenTelemetryMetricsAdapter;

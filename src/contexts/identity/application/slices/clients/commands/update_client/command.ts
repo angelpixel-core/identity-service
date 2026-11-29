@@ -1,4 +1,4 @@
-import { ClientStatus } from '../../../../../domain/entities/client_application/aggregate';
+import { ClientStatus } from '@identity/domain/entities/client_application/aggregate';
 
 export interface UpdateClientCommand {
   readonly tenantId: string;

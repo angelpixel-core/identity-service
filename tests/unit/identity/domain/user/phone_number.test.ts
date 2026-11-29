@@ -1,5 +1,5 @@
-import { PhoneNumber } from '../../../../../src/contexts/identity/domain/value_objects/phone_number/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { PhoneNumber } from '@identity/domain/value_objects/phone_number/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Unit: US-32 PhoneNumber Value Object (E.164)', () => {
   it('should normalize spaces, hyphens and parentheses before validating E.164', () => {

@@ -1,8 +1,8 @@
-import { IssueAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/issue_authorization_code/handler';
-import { InMemoryClientApplicationRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { InMemoryAuthorizationCodeRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
-import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { IssueAuthorizationCodeCommandHandler } from '@identity/application/slices/oauth2_sessions/commands/issue_authorization_code/handler';
+import { InMemoryClientApplicationRepository } from '@identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
+import { InMemoryAuthorizationCodeRepository } from '@identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 describe('Application Command: IssueAuthorizationCodeCommandHandler (RFC 6749 & RFC 7636)', () => {
   let clientRepository: InMemoryClientApplicationRepository;

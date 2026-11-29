@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import util from 'util';
 import jwt from 'jsonwebtoken';
-import { RsaKeyAdapter } from '../../../../../src/contexts/identity/infrastructure/security/rsa_key_adapter';
+import { RsaKeyAdapter } from '@identity/infrastructure/security/rsa_key_adapter';
 
 describe('Unit: RsaKeyAdapter Key Rollover (US-16 Zero-Downtime Asymmetric Key Rotation)', () => {
   const generateKeyPair = () => {

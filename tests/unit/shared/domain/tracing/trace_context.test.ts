@@ -1,4 +1,4 @@
-import { TraceContext, InvalidTraceContextError } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
+import { TraceContext, InvalidTraceContextError } from '@shared/domain/tracing/trace_context';
 
 describe('Value Object: TraceContext (W3C Trace Context Specification)', () => {
   const validTraceId = '4bf92f3577b34da6a3ce929d0e0e4736';

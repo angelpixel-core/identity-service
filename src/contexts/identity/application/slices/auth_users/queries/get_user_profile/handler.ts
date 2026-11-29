@@ -1,8 +1,8 @@
-import { UserRepositoryPort } from '../../../../../domain/ports/repositories/user_repository_port';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 import { GetUserProfileQuery } from './query';
-import { UserProfileDTO } from '../../dtos/user_profile/dto';
+import { UserProfileDTO } from '@identity/application/slices/auth_users/dtos/user_profile/dto';
 
 /**
  * Caso de uso (Read Slice): Consulta de perfil de usuario multi-tenant con patrón Cache-Aside.

@@ -1,15 +1,15 @@
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { TenantPolicy } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider_port';
-import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
-import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
-import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/register_user/handler';
-import { LoginUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/login_user/handler';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '@identity/application/ports/security/token_provider_port';
+import { InMemoryTenantPolicyRepository } from '@identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
+import { RegisterUserCommandHandler } from '@identity/application/slices/auth_users/commands/register_user/handler';
+import { LoginUserCommandHandler } from '@identity/application/slices/auth_users/commands/login_user/handler';
 
 class InMemoryUserRepo implements UserRepositoryPort {
   private readonly users = new Map<string, User>();

@@ -3,13 +3,13 @@ import request from 'supertest';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { Express } from 'express';
-import { createApp } from '../../../interfaces/http/server';
-import { InMemoryClientApplicationRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { InMemorySecurityAuditLogger } from '../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { GoogleOidcAdapter } from '../../../src/contexts/identity/infrastructure/federation/google_oidc_adapter';
-import { MicrosoftEntraAdapter } from '../../../src/contexts/identity/infrastructure/federation/microsoft_entra_adapter';
-import { FederationStateManager } from '../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
-import { JsonWebKey } from '../../../src/contexts/identity/infrastructure/federation/jwks_token_verifier';
+import { createApp } from '@interfaces/http/server';
+import { InMemoryClientApplicationRepository } from '@identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { GoogleOidcAdapter } from '@identity/infrastructure/federation/google_oidc_adapter';
+import { MicrosoftEntraAdapter } from '@identity/infrastructure/federation/microsoft_entra_adapter';
+import { FederationStateManager } from '@identity/infrastructure/federation/federation_state_manager';
+import { JsonWebKey } from '@identity/infrastructure/federation/jwks_token_verifier';
 
 describe('Feature: External OIDC Provider Connectors (Google & Microsoft Entra ID - US-10)', () => {
   let app: Express;

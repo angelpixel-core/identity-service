@@ -1,4 +1,4 @@
-import { AsymmetricKeyProviderPort } from '../../domain/ports/crypto/asymmetric_key_provider_port';
+import { AsymmetricKeyProviderPort } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
 
 /**
  * Fábrica del cliente HTTP para proveedores OIDC en entornos locales o de prueba.

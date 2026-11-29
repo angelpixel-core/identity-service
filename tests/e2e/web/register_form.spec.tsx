@@ -3,7 +3,7 @@
  */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { RegisterForm } from '../../../interfaces/web/client/contexts/identity/ui/components/RegisterForm';
+import { RegisterForm } from '@interfaces/web/client/contexts/identity/ui/components/RegisterForm';
 
 describe('Web UI Component: RegisterForm (E2E / Integration)', () => {
   let mockApiClient: {

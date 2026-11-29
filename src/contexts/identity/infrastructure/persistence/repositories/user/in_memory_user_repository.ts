@@ -1,7 +1,7 @@
-import { UserRepositoryPort } from '../../../../domain/ports/repositories/user_repository_port';
-import { User } from '../../../../domain/entities/user/aggregate';
-import { Email } from '../../../../domain/value_objects/email/value';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Implementación en memoria del repositorio de usuarios para testing e inicialización desacoplada.

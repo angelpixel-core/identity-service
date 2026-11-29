@@ -1,6 +1,6 @@
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 describe('Domain: Root Tenant & User Roles Governance (ADR-0009)', () => {
   const dummyEmail = Email.create('user@domain.com');

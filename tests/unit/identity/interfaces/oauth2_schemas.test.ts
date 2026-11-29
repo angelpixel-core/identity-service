@@ -1,8 +1,8 @@
 import {
   OAuth2TokenRequestSchema,
   validateOAuth2TokenRequest,
-} from '../../../../interfaces/http/rest/v1/oauth2/oauth2.schemas';
-import { OAuth2AuthenticationError } from '../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+} from '@interfaces/http/rest/v1/oauth2/oauth2.schemas';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 describe('HTTP Interface Schemas: OAuth2TokenRequestSchema & validateOAuth2TokenRequest', () => {
   it('should validate valid client_credentials parameters successfully with Zod schema', () => {

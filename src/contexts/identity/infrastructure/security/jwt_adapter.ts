@@ -2,7 +2,7 @@ import jwt, { JwtPayload, SignOptions } from 'jsonwebtoken';
 import {
   AuthTokenClaims,
   TokenProviderPort,
-} from '../../application/ports/security/token_provider_port';
+} from '@identity/application/ports/security/token_provider_port';
 
 /**
  * Secondary Adapter: JwtTokenAdapter

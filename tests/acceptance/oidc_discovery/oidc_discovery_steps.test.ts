@@ -1,7 +1,7 @@
 import http from 'http';
 import request from 'supertest';
 import { Express } from 'express';
-import { createApp } from '../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 
 describe('Feature: Cryptographic Keypair Management, JWKS and OpenID Discovery Endpoints', () => {
   let app: Express;

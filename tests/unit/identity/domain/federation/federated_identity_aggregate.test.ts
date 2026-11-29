@@ -1,7 +1,7 @@
-import { FederatedIdentity } from '../../../../../src/contexts/identity/domain/entities/federated_identity/aggregate';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { FederatedIdentity } from '@identity/domain/entities/federated_identity/aggregate';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Aggregate Root: FederatedIdentity (US-11 Unit)', () => {
   const validTenantId = TenantId.create('alpha-corp');

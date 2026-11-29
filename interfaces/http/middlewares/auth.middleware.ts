@@ -2,9 +2,9 @@ import { Request, Response, NextFunction } from 'express';
 import {
   AuthTokenClaims,
   TokenProviderPort,
-} from '../../../src/contexts/identity/application/ports/security/token_provider_port';
-import { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+} from '@identity/application/ports/security/token_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 declare global {
   namespace Express {

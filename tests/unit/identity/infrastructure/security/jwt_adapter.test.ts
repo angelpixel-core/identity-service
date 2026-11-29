@@ -1,8 +1,8 @@
 import {
   AuthTokenClaims,
   TokenProviderPort,
-} from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
-import { JwtTokenAdapter } from '../../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+} from '@identity/application/ports/security/token_provider_port';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Infrastructure Adapter: JwtTokenAdapter', () => {
   const secretKey = 'super-secure-jwt-test-secret-key-12345';

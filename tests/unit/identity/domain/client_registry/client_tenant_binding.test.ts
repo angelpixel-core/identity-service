@@ -1,8 +1,8 @@
-import { ClientTenantBinding } from '../../../../../src/contexts/identity/domain/entities/client_tenant_binding/entity';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { ClientTenantBinding } from '@identity/domain/entities/client_tenant_binding/entity';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Unit: US-29 ClientTenantBinding Domain & Domain Normalization', () => {
   it('should normalize customDomain to lowercase and validate exact redirect_uri and CORS origin matches', () => {

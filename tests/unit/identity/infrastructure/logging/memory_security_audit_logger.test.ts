@@ -1,5 +1,5 @@
-import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { SecurityAuditEvent } from '@identity/application/ports/security/audit_logger_port';
 
 describe('Infrastructure Adapter: InMemorySecurityAuditLogger', () => {
   let logger: InMemorySecurityAuditLogger;

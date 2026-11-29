@@ -3,8 +3,8 @@ import {
   SecurityAuditLoggerPort,
   SecurityAuditQueryFilters,
   matchesAuditFilters,
-} from '../../../../ports/security/audit_logger_port';
-import { resolveBufferCapacity } from '../../services/capabilities';
+} from '@identity/application/ports/security/audit_logger_port';
+import { resolveBufferCapacity } from '@identity/application/slices/governance_security/services/capabilities';
 import type { ListSecurityAuditEventsResult } from './dto';
 
 export type { ListSecurityAuditEventsQuery } from './query';

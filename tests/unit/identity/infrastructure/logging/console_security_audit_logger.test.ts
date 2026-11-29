@@ -1,6 +1,6 @@
 import { Writable } from 'stream';
-import { ConsoleSecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/console_security_audit_logger';
-import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
+import { ConsoleSecurityAuditLogger } from '@identity/infrastructure/logging/console_security_audit_logger';
+import { SecurityAuditEvent } from '@identity/application/ports/security/audit_logger_port';
 
 class MockWritableStream extends Writable {
   public readonly lines: string[] = [];

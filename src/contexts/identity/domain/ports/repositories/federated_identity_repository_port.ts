@@ -1,6 +1,6 @@
-import { FederatedIdentity } from '../../entities/federated_identity/aggregate';
+import { FederatedIdentity } from '@identity/domain/entities/federated_identity/aggregate';
 import { FederatedProviderId } from '../federation/external_identity_provider_port';
-import { TenantId } from '../../value_objects/tenant_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Secondary Port (SPI): FederatedIdentityRepositoryPort

@@ -1,16 +1,16 @@
 import crypto from 'crypto';
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { HashProviderPort } from '../../../../ports/security/hash_provider_port';
-import { TokenProviderPort } from '../../../../ports/security/token_provider_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
-import { ClientSecret } from '../../../../../domain/value_objects/client_secret/value';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '@identity/application/ports/security/token_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { ClientSecret } from '@identity/domain/value_objects/client_secret/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 import { AuthenticateClientM2MCommand } from './command';
-import { OAuth2TokenResponseDTO } from '../../dtos/oauth2_token/dto';
-import { MetricsPort } from '../../../../../../shared/domain/telemetry/metrics_port';
+import { OAuth2TokenResponseDTO } from '@identity/application/slices/clients/dtos/oauth2_token/dto';
+import { MetricsPort } from '@shared/domain/telemetry/metrics_port';
 
 export interface AuthenticateClientM2MConfig {
   defaultExpiresInSeconds?: number;

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { randomUUID } from 'crypto';
-import { TraceContext } from '../../../src/contexts/shared/domain/tracing/trace_context';
-import { CorrelationContextStorage } from '../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
+import { TraceContext } from '@shared/domain/tracing/trace_context';
+import { CorrelationContextStorage } from '@shared/infrastructure/tracing/correlation_context_storage';
 
 declare global {
   namespace Express {

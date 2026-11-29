@@ -1,5 +1,5 @@
-import { TenantPolicy } from '../../entities/tenant_policy/entity';
-import { TenantId } from '../../value_objects/tenant_id/value';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Secondary Port: TenantPolicyRepositoryPort (US-30)

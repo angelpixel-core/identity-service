@@ -1,5 +1,5 @@
-import { SecurityConfigurationError } from '../../../../../infrastructure/persistence/database/postgres_ssl_config';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
+import { SecurityConfigurationError } from '@identity/infrastructure/persistence/database/postgres_ssl_config';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 import type { RotateDbCredentialsCommand, RotateDbCredentialsDeps } from './command';
 import type { RotateDbCredentialsResult } from './dto';
 

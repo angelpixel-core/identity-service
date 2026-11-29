@@ -1,7 +1,7 @@
-import { TenantSessionContext } from '../../../../../src/contexts/identity/domain/value_objects/tenant_session_context/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { CrossTenantContextViolationError } from '../../../../../src/contexts/identity/domain/exceptions/security/error';
+import { TenantSessionContext } from '@identity/domain/value_objects/tenant_session_context/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { CrossTenantContextViolationError } from '@identity/domain/exceptions/security/error';
 
 describe('Value Object: TenantSessionContext (ADR-0005 & US-05 Refactoring)', () => {
   const validTenantSlug = 'alpha-corp';

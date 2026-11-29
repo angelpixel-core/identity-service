@@ -1,6 +1,6 @@
 import { Express } from 'express';
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 
 describe('Integration API: GET /api/v1/auth/me', () => {
   let app: Express;

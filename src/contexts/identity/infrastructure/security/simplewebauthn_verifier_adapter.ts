@@ -15,7 +15,7 @@ import {
   WebAuthnVerifiedAuthentication,
   WebAuthnVerifiedRegistration,
   WebAuthnVerifierPort,
-} from '../../application/ports/security/webauthn_verifier_port';
+} from '@identity/application/ports/security/webauthn_verifier_port';
 
 /**
  * Secondary Adapter: SimpleWebAuthnVerifierAdapter (US-35)

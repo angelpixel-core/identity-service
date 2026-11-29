@@ -1,11 +1,11 @@
 import request from 'supertest';
 import { Express } from 'express';
-import { createApp } from '../../../../interfaces/http/server';
-import { InMemoryClientApplicationRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { InMemoryRefreshSessionRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
-import { InMemorySecurityAuditLogger } from '../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { RsaKeyAdapter } from '../../../../src/contexts/identity/infrastructure/security/rsa_key_adapter';
-import { RefreshSession } from '../../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
+import { createApp } from '@interfaces/http/server';
+import { InMemoryClientApplicationRepository } from '@identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
+import { InMemoryRefreshSessionRepository } from '@identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { RsaKeyAdapter } from '@identity/infrastructure/security/rsa_key_adapter';
+import { RefreshSession } from '@identity/domain/entities/refresh_session/aggregate';
 
 describe('Integration API: Sliding Session Refresh Token Rotation & Cookie Management (US-09)', () => {
   let app: Express;

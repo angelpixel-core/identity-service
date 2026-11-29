@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from 'crypto';
-import { UserKycVerificationRepositoryPort } from '../../../../../domain/ports/repositories/user_kyc_verification_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
-import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { KycStatusDTO, toKycStatusDTO } from '../../dtos/dto';
+import { UserKycVerificationRepositoryPort } from '@identity/domain/ports/repositories/user_kyc_verification_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { ResourceNotFoundError } from '@identity/domain/exceptions/resource/error';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { KycStatusDTO, toKycStatusDTO } from '@identity/application/slices/kyc/dtos/dto';
 import { ProcessKycWebhookCommand } from './command';
 
 export type { ProcessKycWebhookCommand } from './command';

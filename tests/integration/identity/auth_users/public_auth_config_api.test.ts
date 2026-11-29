@@ -1,7 +1,7 @@
 import { Express } from 'express';
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Integration API: GET /api/v1/auth/config (US-31)', () => {
   let app: Express;

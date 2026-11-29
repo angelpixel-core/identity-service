@@ -1,4 +1,4 @@
-import { ClientType } from '../../../../../domain/entities/client_application/aggregate';
+import { ClientType } from '@identity/domain/entities/client_application/aggregate';
 
 export type ClientValidationErrorCode =
   | 'missing_client_id'

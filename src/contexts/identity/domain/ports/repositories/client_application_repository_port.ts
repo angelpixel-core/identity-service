@@ -1,5 +1,5 @@
-import { ClientApplication } from '../../entities/client_application/aggregate';
-import { ClientId } from '../../value_objects/client_id/value';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
 
 /**
  * Secondary Port: ClientApplicationRepositoryPort

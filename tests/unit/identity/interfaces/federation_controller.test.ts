@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
-import { FederationController } from '../../../../interfaces/http/rest/v1/federation/federation.controller';
-import { GenerateFederatedLoginUrlQueryHandler } from '../../../../src/contexts/identity/application/slices/federation/queries/generate_federated_login_url/handler';
-import { ProcessFederatedCallbackCommandHandler } from '../../../../src/contexts/identity/application/slices/federation/commands/process_federated_callback/handler';
+import { FederationController } from '@interfaces/http/rest/v1/federation/federation.controller';
+import { GenerateFederatedLoginUrlQueryHandler } from '@identity/application/slices/federation/queries/generate_federated_login_url/handler';
+import { ProcessFederatedCallbackCommandHandler } from '@identity/application/slices/federation/commands/process_federated_callback/handler';
 
 describe('Unit: FederationController (HTTP Interface)', () => {
   let mockLoginHandler: jest.Mocked<GenerateFederatedLoginUrlQueryHandler>;

@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
-import { OAuth2SessionController } from '../../../../interfaces/http/rest/v1/oauth2/session.controller';
-import { RotateRefreshTokenCommandHandler } from '../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/rotate_refresh_token/handler';
-import { RevokeSessionCommandHandler } from '../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
-import { OAuth2AuthenticationError } from '../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { OAuth2SessionController } from '@interfaces/http/rest/v1/oauth2/session.controller';
+import { RotateRefreshTokenCommandHandler } from '@identity/application/slices/oauth2_sessions/commands/rotate_refresh_token/handler';
+import { RevokeSessionCommandHandler } from '@identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 describe('HTTP Interface: OAuth2SessionController', () => {
   let mockRotateHandler: jest.Mocked<RotateRefreshTokenCommandHandler>;

@@ -1,10 +1,10 @@
 import http from 'http';
 import request from 'supertest';
 import { Express } from 'express';
-import { createApp } from '../../../interfaces/http/server';
-import { InMemoryClientApplicationRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { InMemoryAuthorizationCodeRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
-import { RsaKeyAdapter } from '../../../src/contexts/identity/infrastructure/security/rsa_key_adapter';
+import { createApp } from '@interfaces/http/server';
+import { InMemoryClientApplicationRepository } from '@identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
+import { InMemoryAuthorizationCodeRepository } from '@identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
+import { RsaKeyAdapter } from '@identity/infrastructure/security/rsa_key_adapter';
 
 describe('Feature: OAuth2 Authorization Code Flow with PKCE (RFC 7636)', () => {
   let app: Express;

@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { GoogleOidcAdapter } from '../../../../../src/contexts/identity/infrastructure/federation/google_oidc_adapter';
-import { JsonWebKey } from '../../../../../src/contexts/identity/infrastructure/federation/jwks_token_verifier';
+import { GoogleOidcAdapter } from '@identity/infrastructure/federation/google_oidc_adapter';
+import { JsonWebKey } from '@identity/infrastructure/federation/jwks_token_verifier';
 
 describe('Integration: GoogleOidcAdapter (US-10)', () => {
   let adapter: GoogleOidcAdapter;

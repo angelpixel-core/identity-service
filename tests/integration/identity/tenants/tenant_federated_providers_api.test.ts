@@ -1,10 +1,10 @@
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
-import { InMemorySecurityAuditLogger } from '../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { InMemoryTenantFederatedProviderRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
-import { AesGcmSecretCipher } from '../../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
-import { TenantId } from '../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { InMemoryTenantFederatedProviderRepository } from '@identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
+import { AesGcmSecretCipher } from '@identity/infrastructure/security/aes_gcm_secret_cipher';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 describe('Integration API: /api/v1/tenants/:tenantId/federation/providers (US-33)', () => {
   let tokenProvider: JwtTokenAdapter;

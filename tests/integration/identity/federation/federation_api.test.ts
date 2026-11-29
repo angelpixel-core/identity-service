@@ -2,11 +2,11 @@ import request from 'supertest';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { Express } from 'express';
-import { createApp } from '../../../../interfaces/http/server';
-import { GoogleOidcAdapter } from '../../../../src/contexts/identity/infrastructure/federation/google_oidc_adapter';
-import { MicrosoftEntraAdapter } from '../../../../src/contexts/identity/infrastructure/federation/microsoft_entra_adapter';
-import { FederationStateManager } from '../../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
-import { JsonWebKey } from '../../../../src/contexts/identity/infrastructure/federation/jwks_token_verifier';
+import { createApp } from '@interfaces/http/server';
+import { GoogleOidcAdapter } from '@identity/infrastructure/federation/google_oidc_adapter';
+import { MicrosoftEntraAdapter } from '@identity/infrastructure/federation/microsoft_entra_adapter';
+import { FederationStateManager } from '@identity/infrastructure/federation/federation_state_manager';
+import { JsonWebKey } from '@identity/infrastructure/federation/jwks_token_verifier';
 
 describe('Integration API: /api/v1/auth/federation Endpoints (US-10)', () => {
   let app: Express;

@@ -4,7 +4,7 @@ import {
   FederatedProviderId,
   FederatedUserProfile,
   GenerateAuthUrlParams,
-} from '../../domain/ports/federation/external_identity_provider_port';
+} from '@identity/domain/ports/federation/external_identity_provider_port';
 import { HttpFetchFn, JwksTokenVerifier } from './jwks_token_verifier';
 
 export interface OidcDiscoveryMetadata {

@@ -1,7 +1,7 @@
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Feature: Client Lifecycle Management and Dual-Grace Secret Rotation (US-28)', () => {
   let server: http.Server;

@@ -1,14 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
-import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/register_user/handler';
-import { LoginUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/login_user/handler';
-import { GetUserProfileQueryHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/queries/get_user_profile/handler';
-import { GetPublicAuthConfigQueryHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/queries/get_public_auth_config/handler';
+import { RegisterUserCommandHandler } from '@identity/application/slices/auth_users/commands/register_user/handler';
+import { LoginUserCommandHandler } from '@identity/application/slices/auth_users/commands/login_user/handler';
+import { GetUserProfileQueryHandler } from '@identity/application/slices/auth_users/queries/get_user_profile/handler';
+import { GetPublicAuthConfigQueryHandler } from '@identity/application/slices/auth_users/queries/get_public_auth_config/handler';
 import { LoginUserSchema, RegisterUserSchema } from './identity.schemas';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 import {
   DomainValidationError,
   ConflictError,
-} from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+} from '@identity/domain/exceptions/user/error';
 
 /**
  * REST Driver Controller: AuthController

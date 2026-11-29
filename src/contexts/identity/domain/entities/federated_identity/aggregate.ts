@@ -1,7 +1,7 @@
-import { Email } from '../../value_objects/email/value';
-import { TenantId } from '../../value_objects/tenant_id/value';
-import { DomainValidationError } from '../../exceptions/user/error';
-import { FederatedProviderId } from '../../ports/federation/external_identity_provider_port';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { FederatedProviderId } from '@identity/domain/ports/federation/external_identity_provider_port';
 
 export interface CreateFederatedIdentityProps {
   id?: string;

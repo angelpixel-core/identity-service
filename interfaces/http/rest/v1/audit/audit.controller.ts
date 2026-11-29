@@ -3,8 +3,8 @@ import type {
   CanonicalSecurityAuditEvent,
   SecurityAuditQueryFilters,
   SecurityAuditSeverity,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import type { ListSecurityAuditEventsQueryHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/queries/list_security_audit_events/handler';
+} from '@identity/application/ports/security/audit_logger_port';
+import type { ListSecurityAuditEventsQueryHandler } from '@identity/application/slices/governance_security/queries/list_security_audit_events/handler';
 import {
   ALLOWED_AUDIT_FORMATS,
   ALLOWED_AUDIT_SEVERITIES,

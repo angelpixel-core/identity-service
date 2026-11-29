@@ -1,9 +1,9 @@
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { AuthorizationCodeRepositoryPort } from '../../../../../domain/ports/repositories/authorization_code_repository_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
-import { AuthorizationCode } from '../../../../../domain/entities/authorization_code/entity';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { AuthorizationCodeRepositoryPort } from '@identity/domain/ports/repositories/authorization_code_repository_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { AuthorizationCode } from '@identity/domain/entities/authorization_code/entity';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 import { IssueAuthorizationCodeCommand } from './command';
 import { IssueAuthorizationCodeResultDto } from './dto';
 

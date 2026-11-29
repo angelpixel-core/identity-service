@@ -1,10 +1,10 @@
 import express, { Request, Response } from 'express';
 import request from 'supertest';
-import { createClientAuthorizationGuard as clientAuthorizationMiddleware } from '../../../../interfaces/http/guards/client_authorization.guard';
-import { ClientApplicationRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
-import { ClientApplication } from '../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
+import { createClientAuthorizationGuard as clientAuthorizationMiddleware } from '@interfaces/http/guards/client_authorization.guard';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
 
 describe('Integration Middleware: clientAuthorizationMiddleware', () => {
   let app: express.Express;

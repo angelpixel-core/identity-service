@@ -1,11 +1,11 @@
-import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
-import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { TenantPolicy } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { GetTenantPolicyQueryHandler } from '../../../../../src/contexts/identity/application/slices/tenants/queries/get_tenant_policy/handler';
-import { UpsertTenantPolicyCommandHandler } from '../../../../../src/contexts/identity/application/slices/tenants/commands/upsert_tenant_policy/handler';
-import { CacheProviderPort } from '../../../../../src/contexts/identity/application/ports/cache/cache_provider_port';
+import { InMemoryTenantPolicyRepository } from '@identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { GetTenantPolicyQueryHandler } from '@identity/application/slices/tenants/queries/get_tenant_policy/handler';
+import { UpsertTenantPolicyCommandHandler } from '@identity/application/slices/tenants/commands/upsert_tenant_policy/handler';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
 
 describe('Unit: US-30 TenantPolicy Application Handlers (Get & Upsert)', () => {
   let policyRepo: InMemoryTenantPolicyRepository;

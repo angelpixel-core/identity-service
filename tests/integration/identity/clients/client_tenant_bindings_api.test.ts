@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { Express } from 'express';
-import { createApp } from '../../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Integration API: US-29 Multi-Tenant Client Bindings & /api/v1/auth/config', () => {
   let tokenProvider: JwtTokenAdapter;

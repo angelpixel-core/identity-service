@@ -1,13 +1,13 @@
-import { TenantPolicy } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { InMemoryWebAuthnCredentialRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/webauthn/in_memory_webauthn_credential_repository';
-import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
-import { MemoryCacheAdapter } from '../../../../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
-import { WebAuthnVerifierPort } from '../../../../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
-import { SecurityAuditEvent, SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { BeginPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/begin_passkey_registration/handler';
-import { VerifyPasskeyRegistrationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/verify_passkey_registration/handler';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { InMemoryWebAuthnCredentialRepository } from '@identity/infrastructure/persistence/repositories/webauthn/in_memory_webauthn_credential_repository';
+import { InMemoryTenantPolicyRepository } from '@identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
+import { MemoryCacheAdapter } from '@identity/infrastructure/cache/memory_cache_adapter';
+import { WebAuthnVerifierPort } from '@identity/application/ports/security/webauthn_verifier_port';
+import { SecurityAuditEvent, SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { BeginPasskeyRegistrationCommandHandler } from '@identity/application/slices/passkeys/commands/begin_passkey_registration/handler';
+import { VerifyPasskeyRegistrationCommandHandler } from '@identity/application/slices/passkeys/commands/verify_passkey_registration/handler';
 
 describe('Unit: US-35 Passkey Registration Handlers', () => {
   const createDeps = () => {

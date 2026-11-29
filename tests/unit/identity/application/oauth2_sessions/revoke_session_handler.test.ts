@@ -1,6 +1,6 @@
-import { RevokeSessionCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
-import { InMemoryRefreshSessionRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
-import { RefreshSession } from '../../../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
+import { RevokeSessionCommandHandler } from '@identity/application/slices/oauth2_sessions/commands/revoke_session/handler';
+import { InMemoryRefreshSessionRepository } from '@identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
+import { RefreshSession } from '@identity/domain/entities/refresh_session/aggregate';
 
 describe('Application Command: RevokeSessionCommandHandler (RFC 7009 & US-09)', () => {
   let sessionRepository: InMemoryRefreshSessionRepository;

@@ -1,9 +1,9 @@
-import { UserRepositoryPort } from '../../../../domain/ports/repositories/user_repository_port';
-import { User } from '../../../../domain/entities/user/aggregate';
-import { Email } from '../../../../domain/value_objects/email/value';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
-import { UserMapper } from '../../mappers/user/mapper';
-import { UserDatabaseModel } from '../../models/user/model';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { UserMapper } from '@identity/infrastructure/persistence/mappers/user/mapper';
+import { UserDatabaseModel } from '@identity/infrastructure/persistence/models/user/model';
 
 /**
  * Interfaz genérica para clientes de base de datos relacionales (pg.Pool, pg.Client).

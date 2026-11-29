@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
-import { ValidateClientOriginQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/validate_client_origin/handler';
-import { ListClientsQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/list_clients/handler';
-import { ClientValidationResultDTO } from '../../../../../src/contexts/identity/application/slices/clients/dtos/client_validation/dto';
-import { RegisterClientCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/register_client/handler';
-import { UpdateClientCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/update_client/handler';
-import { RotateClientSecretCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/rotate_client_secret/handler';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { ValidateClientOriginQueryHandler } from '@identity/application/slices/clients/queries/validate_client_origin/handler';
+import { ListClientsQueryHandler } from '@identity/application/slices/clients/queries/list_clients/handler';
+import { ClientValidationResultDTO } from '@identity/application/slices/clients/dtos/client_validation/dto';
+import { RegisterClientCommandHandler } from '@identity/application/slices/clients/commands/register_client/handler';
+import { UpdateClientCommandHandler } from '@identity/application/slices/clients/commands/update_client/handler';
+import { RotateClientSecretCommandHandler } from '@identity/application/slices/clients/commands/rotate_client_secret/handler';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 import { getCallerContext } from '../shared/caller_context';
 import {
   extractClientValidationParams,

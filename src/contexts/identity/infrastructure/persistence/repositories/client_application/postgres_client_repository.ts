@@ -1,12 +1,12 @@
-import { ClientApplicationRepositoryPort } from '../../../../domain/ports/repositories/client_application_repository_port';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
 import {
   ClientApplication,
   ClientProfile,
   ClientStatus,
   ClientType,
-} from '../../../../domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../domain/value_objects/origin_domain/value';
+} from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
 
 export interface DatabaseClient {
   query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }>;

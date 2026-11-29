@@ -1,9 +1,9 @@
 import {
   FederatedProviderProtocol,
   TenantFederatedProvider,
-} from '../../../../domain/entities/tenant_federated_provider/entity';
-import { TenantFederatedProviderRepositoryPort } from '../../../../domain/ports/repositories/tenant_federated_provider_repository_port';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+} from '@identity/domain/entities/tenant_federated_provider/entity';
+import { TenantFederatedProviderRepositoryPort } from '@identity/domain/ports/repositories/tenant_federated_provider_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 import { DatabaseClient } from '../client_application/postgres_client_repository';
 
 interface TenantFederatedProviderRow {

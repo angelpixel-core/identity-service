@@ -1,8 +1,8 @@
-import { DomainError, DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { DomainError, DomainValidationError } from '@identity/domain/exceptions/user/error';
 import {
   ResourceNotFoundError,
   ResourceConflictError,
-} from '../../../../../src/contexts/identity/domain/exceptions/resource/error';
+} from '@identity/domain/exceptions/resource/error';
 
 describe('Domain Exceptions: Resource Errors (Clean Architecture & Typed Status Codes)', () => {
   describe('ResourceNotFoundError', () => {

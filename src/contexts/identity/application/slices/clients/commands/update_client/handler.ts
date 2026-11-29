@@ -1,11 +1,11 @@
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../../domain/value_objects/origin_domain/value';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
-import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { ResourceNotFoundError } from '@identity/domain/exceptions/resource/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
 import { ClientSafeViewDTO, toClientSafeViewDTO } from '../register_client/handler';
 import { UpdateClientCommand } from './command';
 

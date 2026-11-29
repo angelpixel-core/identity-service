@@ -1,13 +1,13 @@
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../../domain/value_objects/origin_domain/value';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 import { ValidateClientOriginQuery } from './query';
 import {
   CachedRegisteredClientDTO,
   ClientValidationResultDTO,
-} from '../../dtos/client_validation/dto';
+} from '@identity/application/slices/clients/dtos/client_validation/dto';
 
 /**
  * Caso de uso (Read Slice): Validación de aplicación cliente registrada y origen permitido con patrón Cache-Aside.

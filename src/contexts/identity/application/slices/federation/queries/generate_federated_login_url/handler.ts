@@ -1,9 +1,9 @@
 import {
   ExternalIdentityProviderPort,
   FederatedProviderId,
-} from '../../../../../domain/ports/federation/external_identity_provider_port';
-import { FederationStateManager } from '../../../../../infrastructure/federation/federation_state_manager';
-import { TenantFederatedProviderResolver } from '../../services/tenant_federated_provider_resolver';
+} from '@identity/domain/ports/federation/external_identity_provider_port';
+import { FederationStateManager } from '@identity/infrastructure/federation/federation_state_manager';
+import { TenantFederatedProviderResolver } from '@identity/application/slices/federation/services/tenant_federated_provider_resolver';
 import { GenerateFederatedLoginUrlQuery } from './query';
 
 export interface GenerateFederatedLoginUrlResult {

@@ -1,8 +1,8 @@
 import { createHmac } from 'crypto';
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Feature: KYC Verification Adapter (KycVerificationPort) & RFC 9068 JWT Claims (US-37)', () => {
   const kycWebhookSecret = 'bdd_kyc_webhook_secret_32_chars!';

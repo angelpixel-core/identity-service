@@ -5,11 +5,11 @@ import crypto from 'crypto';
 import request from 'supertest';
 import { Express } from 'express';
 import { Pool } from 'pg';
-import { createApp } from '../../../../interfaces/http/server';
-import { DynamicPostgresPoolManager } from '../../../../src/contexts/identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
-import { SecretWatcherService } from '../../../../src/contexts/identity/infrastructure/security/secret_watcher_service';
-import { InMemorySecurityAuditLogger } from '../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { JwksResponseDto } from '../../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
+import { createApp } from '@interfaces/http/server';
+import { DynamicPostgresPoolManager } from '@identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
+import { SecretWatcherService } from '@identity/infrastructure/security/secret_watcher_service';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { JwksResponseDto } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
 
 const waitFor = async (
   predicate: () => boolean | Promise<boolean>,

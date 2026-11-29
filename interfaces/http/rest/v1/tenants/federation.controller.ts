@@ -1,9 +1,9 @@
 import { NextFunction, Request, Response } from 'express';
-import { RegisterTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/register_tenant_federated_provider/handler';
-import { RemoveTenantFederatedProviderCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/remove_tenant_federated_provider/handler';
-import { ListTenantFederatedProvidersQueryHandler } from '../../../../../src/contexts/identity/application/slices/federation/queries/list_tenant_federated_providers/handler';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { RegisterTenantFederatedProviderCommandHandler } from '@identity/application/slices/federation/commands/register_tenant_federated_provider/handler';
+import { RemoveTenantFederatedProviderCommandHandler } from '@identity/application/slices/federation/commands/remove_tenant_federated_provider/handler';
+import { ListTenantFederatedProvidersQueryHandler } from '@identity/application/slices/federation/queries/list_tenant_federated_providers/handler';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 import { getCallerContext, paramStr, parseBodyWithSchema } from '../shared/caller_context';
 import { UpsertTenantFederatedProviderSchema } from './tenants.schemas';
 

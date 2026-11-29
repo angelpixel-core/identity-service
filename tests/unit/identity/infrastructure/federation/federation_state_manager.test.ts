@@ -1,5 +1,5 @@
 import util from 'util';
-import { FederationStateManager } from '../../../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
+import { FederationStateManager } from '@identity/infrastructure/federation/federation_state_manager';
 
 describe('Unit: FederationStateManager (Crypto & Anti-CSRF)', () => {
   let stateManager: FederationStateManager;

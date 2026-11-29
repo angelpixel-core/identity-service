@@ -3,9 +3,9 @@ import {
   resolveRetainedKeysCount,
   hasBufferCapacityCapability,
   resolveBufferCapacity,
-} from '../../../../../src/contexts/identity/application/slices/governance_security/services/capabilities';
-import type { AsymmetricKeyProviderPort } from '../../../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
-import type { SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
+} from '@identity/application/slices/governance_security/services/capabilities';
+import type { AsymmetricKeyProviderPort } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
+import type { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
 
 describe('Governance & Security: Capabilities Service (Type Guards & Safe Fallbacks)', () => {
   describe('hasRetainedKeysCapability & resolveRetainedKeysCount', () => {

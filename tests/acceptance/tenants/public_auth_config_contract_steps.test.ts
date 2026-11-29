@@ -1,7 +1,7 @@
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Feature: Public Dynamic Auth Config Contract (US-31)', () => {
   let server: http.Server;

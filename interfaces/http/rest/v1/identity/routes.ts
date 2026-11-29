@@ -1,6 +1,6 @@
 import type { Express } from 'express';
-import type { HttpContainer } from '../../../container';
-import { tenantContextMiddleware } from '../../../middlewares/tenant_context.middleware';
+import type { HttpContainer } from '@interfaces/http/container';
+import { tenantContextMiddleware } from '@interfaces/http/middlewares/tenant_context.middleware';
 
 export function registerIdentityRoutes(app: Express, container: HttpContainer): void {
   const { authController, passkeyController, kycController, userController } = container.controllers;

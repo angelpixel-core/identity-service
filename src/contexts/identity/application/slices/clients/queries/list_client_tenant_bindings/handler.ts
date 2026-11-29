@@ -1,9 +1,9 @@
-import { ClientTenantBindingRepositoryPort } from '../../../../../domain/ports/repositories/client_tenant_binding_repository_port';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
+import { ClientTenantBindingRepositoryPort } from '@identity/domain/ports/repositories/client_tenant_binding_repository_port';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
 import {
   ClientTenantBindingDTO,
   toClientTenantBindingDTO,
-} from '../../dtos/client_tenant_binding/dto';
+} from '@identity/application/slices/clients/dtos/client_tenant_binding/dto';
 
 import type { ListClientTenantBindingsQuery } from './query';
 

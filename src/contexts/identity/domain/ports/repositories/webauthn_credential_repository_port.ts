@@ -1,5 +1,5 @@
-import { WebAuthnCredential } from '../../entities/webauthn_credential/entity';
-import { TenantId } from '../../value_objects/tenant_id/value';
+import { WebAuthnCredential } from '@identity/domain/entities/webauthn_credential/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Secondary Port (SPI): WebAuthnCredentialRepositoryPort (US-35 / US-36)

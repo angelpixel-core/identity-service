@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
-import { ListClientTenantBindingsQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/list_client_tenant_bindings/handler';
-import { CreateClientTenantBindingCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/create_client_tenant_binding/handler';
-import { UpdateClientTenantBindingCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/update_client_tenant_binding/handler';
-import { RevokeClientTenantBindingCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/revoke_client_tenant_binding/handler';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { ListClientTenantBindingsQueryHandler } from '@identity/application/slices/clients/queries/list_client_tenant_bindings/handler';
+import { CreateClientTenantBindingCommandHandler } from '@identity/application/slices/clients/commands/create_client_tenant_binding/handler';
+import { UpdateClientTenantBindingCommandHandler } from '@identity/application/slices/clients/commands/update_client_tenant_binding/handler';
+import { RevokeClientTenantBindingCommandHandler } from '@identity/application/slices/clients/commands/revoke_client_tenant_binding/handler';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 import { getCallerContext, paramStr } from '../shared/caller_context';
 

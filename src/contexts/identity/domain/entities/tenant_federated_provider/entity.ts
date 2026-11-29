@@ -1,5 +1,5 @@
-import { TenantId } from '../../value_objects/tenant_id/value';
-import { DomainValidationError } from '../../exceptions/user/error';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 export type FederatedProviderProtocol = 'oidc' | 'oauth2';
 

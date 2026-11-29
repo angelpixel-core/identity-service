@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import type { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 import { extractRequestTrace } from '../rest/v1/shared/request_trace';
 
 async function logGovernanceDenied(

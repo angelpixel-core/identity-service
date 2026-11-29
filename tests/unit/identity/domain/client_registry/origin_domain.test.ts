@@ -1,5 +1,5 @@
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Value Object: OriginDomain', () => {
   describe('Valid OriginDomain Instantiation', () => {

@@ -4,8 +4,8 @@ import {
   SecurityAuditSeverity,
   SecurityAuditStatus,
 } from '../ports/security/audit_logger_port';
-import { sanitizeAuditDetails } from '../../domain/services/audit_sanitizer';
-import type { TraceContextReaderPort } from '../../../shared/domain/tracing/trace_context_reader_port';
+import { sanitizeAuditDetails } from '@identity/domain/services/audit_sanitizer';
+import type { TraceContextReaderPort } from '@shared/domain/tracing/trace_context_reader_port';
 
 /**
  * Mapeo canónico de eventos legacy en snake_case a tipos bancarios en mayúsculas.

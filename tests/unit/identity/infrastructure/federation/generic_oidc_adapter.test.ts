@@ -1,11 +1,11 @@
 import crypto from 'crypto';
-import { GenericOidcAdapter } from '../../../../../src/contexts/identity/infrastructure/federation/generic_oidc_adapter';
-import { TenantFederatedProviderResolver } from '../../../../../src/contexts/identity/application/slices/federation/services/tenant_federated_provider_resolver';
-import { InMemoryTenantFederatedProviderRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
-import { AesGcmSecretCipher } from '../../../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
-import { TenantFederatedProvider } from '../../../../../src/contexts/identity/domain/entities/tenant_federated_provider/entity';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { ExternalIdentityProviderPort } from '../../../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
+import { GenericOidcAdapter } from '@identity/infrastructure/federation/generic_oidc_adapter';
+import { TenantFederatedProviderResolver } from '@identity/application/slices/federation/services/tenant_federated_provider_resolver';
+import { InMemoryTenantFederatedProviderRepository } from '@identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
+import { AesGcmSecretCipher } from '@identity/infrastructure/security/aes_gcm_secret_cipher';
+import { TenantFederatedProvider } from '@identity/domain/entities/tenant_federated_provider/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { ExternalIdentityProviderPort } from '@identity/domain/ports/federation/external_identity_provider_port';
 
 function createSignedIdToken(params: {
   privateKey: crypto.KeyObject;

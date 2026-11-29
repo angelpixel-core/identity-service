@@ -1,10 +1,10 @@
 import request from 'supertest';
-import { createApp, AppDependencies } from '../../../../interfaces/http/server';
-import { TenantTransactionRunnerPort } from '../../../../src/contexts/identity/application/ports/database/tenant_transaction_runner_port';
-import { TenantSessionContext } from '../../../../src/contexts/identity/domain/value_objects/tenant_session_context/value';
-import { UserRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { ClientApplicationRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
-import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
+import { createApp, AppDependencies } from '@interfaces/http/server';
+import { TenantTransactionRunnerPort } from '@identity/application/ports/database/tenant_transaction_runner_port';
+import { TenantSessionContext } from '@identity/domain/value_objects/tenant_session_context/value';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { DatabaseClient } from '@identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 
 describe('Server Dependency Injection & Container Integration', () => {
   it('should initialize default in-memory dependencies and store them in app.locals', () => {

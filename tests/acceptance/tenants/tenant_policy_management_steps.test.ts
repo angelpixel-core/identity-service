@@ -1,11 +1,11 @@
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 import {
   SecurityAuditLoggerPort,
   SecurityAuditEvent,
-} from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
+} from '@identity/application/ports/security/audit_logger_port';
 
 describe('Feature: TenantPolicy Aggregate & Configurable Capabilities Management (US-30)', () => {
   let server: http.Server;

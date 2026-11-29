@@ -1,14 +1,14 @@
-import { UserRepositoryPort } from '../../../../../domain/ports/repositories/user_repository_port';
-import { FederatedIdentityRepositoryPort } from '../../../../../domain/ports/repositories/federated_identity_repository_port';
-import { TokenProviderPort } from '../../../../ports/security/token_provider_port';
-import { RefreshSessionRepositoryPort } from '../../../../../domain/ports/repositories/refresh_session_repository_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { KycClaimsResolver } from '../../../kyc/services/kyc_claims_resolver';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { Email } from '../../../../../domain/value_objects/email/value';
-import { User } from '../../../../../domain/entities/user/aggregate';
-import { FederatedIdentity } from '../../../../../domain/entities/federated_identity/aggregate';
-import { RefreshSession } from '../../../../../domain/entities/refresh_session/aggregate';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { FederatedIdentityRepositoryPort } from '@identity/domain/ports/repositories/federated_identity_repository_port';
+import { TokenProviderPort } from '@identity/application/ports/security/token_provider_port';
+import { RefreshSessionRepositoryPort } from '@identity/domain/ports/repositories/refresh_session_repository_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { KycClaimsResolver } from '@identity/application/slices/kyc/services/kyc_claims_resolver';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { FederatedIdentity } from '@identity/domain/entities/federated_identity/aggregate';
+import { RefreshSession } from '@identity/domain/entities/refresh_session/aggregate';
 import { LinkOrProvisionFederatedUserCommand } from './command';
 import { FederatedUserSessionResultDTO } from './dto';
 

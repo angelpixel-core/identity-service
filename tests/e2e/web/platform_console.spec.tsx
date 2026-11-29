@@ -3,7 +3,7 @@
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { App } from '../../../interfaces/web/client/App';
+import { App } from '@interfaces/web/client/App';
 
 function mockJsonResponse(data: unknown, status = 200) {
   return {

@@ -1,11 +1,11 @@
-import { GenerateFederatedLoginUrlQueryHandler } from '../../../../../src/contexts/identity/application/slices/federation/queries/generate_federated_login_url/handler';
-import { ProcessFederatedCallbackCommandHandler } from '../../../../../src/contexts/identity/application/slices/federation/commands/process_federated_callback/handler';
-import { FederationStateManager } from '../../../../../src/contexts/identity/infrastructure/federation/federation_state_manager';
-import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
+import { GenerateFederatedLoginUrlQueryHandler } from '@identity/application/slices/federation/queries/generate_federated_login_url/handler';
+import { ProcessFederatedCallbackCommandHandler } from '@identity/application/slices/federation/commands/process_federated_callback/handler';
+import { FederationStateManager } from '@identity/infrastructure/federation/federation_state_manager';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
 import {
   ExternalIdentityProviderPort,
   FederatedUserProfile,
-} from '../../../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
+} from '@identity/domain/ports/federation/external_identity_provider_port';
 
 describe('Unit: Federated Application Handlers (US-10)', () => {
   let stateManager: FederationStateManager;

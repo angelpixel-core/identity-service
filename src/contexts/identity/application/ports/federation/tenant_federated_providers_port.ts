@@ -1,6 +1,6 @@
-import { ExternalIdentityProviderPort } from '../../../domain/ports/federation/external_identity_provider_port';
-import { TenantFederatedProviderRepositoryPort } from '../../../domain/ports/repositories/tenant_federated_provider_repository_port';
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
+import { ExternalIdentityProviderPort } from '@identity/domain/ports/federation/external_identity_provider_port';
+import { TenantFederatedProviderRepositoryPort } from '@identity/domain/ports/repositories/tenant_federated_provider_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 export interface FederatedProviderSummary {
   readonly id: string;

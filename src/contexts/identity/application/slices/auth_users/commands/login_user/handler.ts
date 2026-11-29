@@ -1,14 +1,14 @@
-import { UserRepositoryPort } from '../../../../../domain/ports/repositories/user_repository_port';
-import { HashProviderPort } from '../../../../ports/security/hash_provider_port';
-import { TokenProviderPort } from '../../../../ports/security/token_provider_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { Email } from '../../../../../domain/value_objects/email/value';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { KycClaimsResolver } from '../../../kyc/services/kyc_claims_resolver';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '@identity/application/ports/security/token_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { KycClaimsResolver } from '@identity/application/slices/kyc/services/kyc_claims_resolver';
 import type { LoginUserCommand } from './command';
 import type { LoginUserResponseDTO } from './dto';
 

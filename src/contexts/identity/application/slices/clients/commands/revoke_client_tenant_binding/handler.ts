@@ -1,10 +1,10 @@
-import { ClientTenantBindingRepositoryPort } from '../../../../../domain/ports/repositories/client_tenant_binding_repository_port';
-import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { invalidateAuthConfigCacheForTenant } from '../../../auth_users/queries/get_public_auth_config/handler';
+import { ClientTenantBindingRepositoryPort } from '@identity/domain/ports/repositories/client_tenant_binding_repository_port';
+import { ResourceNotFoundError } from '@identity/domain/exceptions/resource/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { invalidateAuthConfigCacheForTenant } from '@identity/application/slices/auth_users/queries/get_public_auth_config/handler';
 
 import type { RevokeClientTenantBindingCommand } from './command';
 

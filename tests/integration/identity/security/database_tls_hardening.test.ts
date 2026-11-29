@@ -4,13 +4,13 @@ import os from 'os';
 import request from 'supertest';
 import { Express } from 'express';
 import { Pool } from 'pg';
-import { createApp } from '../../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 import {
   DynamicPostgresPoolManager,
   PostgresSslOptions,
-} from '../../../../src/contexts/identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
-import { SecretWatcherService } from '../../../../src/contexts/identity/infrastructure/security/secret_watcher_service';
-import { InMemorySecurityAuditLogger } from '../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
+} from '@identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
+import { SecretWatcherService } from '@identity/infrastructure/security/secret_watcher_service';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
 
 const waitFor = async (
   predicate: () => boolean | Promise<boolean>,

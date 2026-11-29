@@ -1,5 +1,5 @@
-import { TenantAwareTransactionRunner } from '../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
-import { DatabaseClient } from '../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
+import { TenantAwareTransactionRunner } from '@identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
+import { DatabaseClient } from '@identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 
 /**
  * Interface compatible with pg.Pool and pg.PoolClient for transaction orchestration

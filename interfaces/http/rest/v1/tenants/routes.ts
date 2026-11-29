@@ -1,6 +1,6 @@
 import type { Express } from 'express';
-import type { HttpContainer } from '../../../container';
-import { tenantContextMiddleware } from '../../../middlewares/tenant_context.middleware';
+import type { HttpContainer } from '@interfaces/http/container';
+import { tenantContextMiddleware } from '@interfaces/http/middlewares/tenant_context.middleware';
 
 export function registerTenantRoutes(app: Express, container: HttpContainer): void {
   const { tenantPolicyController, tenantFederationController } = container.controllers;

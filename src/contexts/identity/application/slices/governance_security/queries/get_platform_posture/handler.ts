@@ -1,5 +1,5 @@
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { resolveRetainedKeysCount, resolveBufferCapacity } from '../../services/capabilities';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { resolveRetainedKeysCount, resolveBufferCapacity } from '@identity/application/slices/governance_security/services/capabilities';
 import type { GetPlatformPostureDeps, GetPlatformPostureQuery } from './query';
 
 export type { GetPlatformPostureDeps, GetPlatformPostureQuery } from './query';

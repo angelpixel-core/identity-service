@@ -2,16 +2,16 @@ import crypto from 'crypto';
 import {
   TenantFederatedProvider,
   normalizeProviderKey,
-} from '../../../../../domain/entities/tenant_federated_provider/entity';
-import { DomainValidationError } from '../../../../../domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { TenantFederatedProviderRepositoryPort } from '../../../../../domain/ports/repositories/tenant_federated_provider_repository_port';
-import { SecretCipherPort } from '../../../../../domain/ports/security/secret_cipher_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { invalidateAuthConfigCacheForTenant } from '../../../auth_users/queries/get_public_auth_config/handler';
+} from '@identity/domain/entities/tenant_federated_provider/entity';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { TenantFederatedProviderRepositoryPort } from '@identity/domain/ports/repositories/tenant_federated_provider_repository_port';
+import { SecretCipherPort } from '@identity/domain/ports/security/secret_cipher_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { invalidateAuthConfigCacheForTenant } from '@identity/application/slices/auth_users/queries/get_public_auth_config/handler';
 import { RegisterTenantFederatedProviderCommand } from './command';
 import { RegisterTenantFederatedProviderResult } from './dto';
 

@@ -1,4 +1,4 @@
-import { KycLevel } from '../../../domain/entities/kyc_verification/entity';
+import { KycLevel } from '@identity/domain/entities/kyc_verification/entity';
 
 export interface StartKycSessionInput {
   readonly userId: string;

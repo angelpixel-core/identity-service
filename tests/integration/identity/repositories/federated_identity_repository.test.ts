@@ -1,9 +1,9 @@
-import { PostgresFederatedIdentityRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/federated_identity/postgres_federated_identity_repository';
-import { InMemoryFederatedIdentityRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/federated_identity/in_memory_federated_identity_repository';
-import { FederatedIdentity } from '../../../../src/contexts/identity/domain/entities/federated_identity/aggregate';
-import { TenantId } from '../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { Email } from '../../../../src/contexts/identity/domain/value_objects/email/value';
-import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
+import { PostgresFederatedIdentityRepository } from '@identity/infrastructure/persistence/repositories/federated_identity/postgres_federated_identity_repository';
+import { InMemoryFederatedIdentityRepository } from '@identity/infrastructure/persistence/repositories/federated_identity/in_memory_federated_identity_repository';
+import { FederatedIdentity } from '@identity/domain/entities/federated_identity/aggregate';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { DatabaseClient } from '@identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 
 describe('Integration: Federated Identity Repositories (US-11)', () => {
   describe('InMemoryFederatedIdentityRepository', () => {

@@ -1,11 +1,11 @@
 import crypto from 'crypto';
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
-import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { HashProviderPort } from '../../../../ports/security/hash_provider_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { ResourceNotFoundError } from '@identity/domain/exceptions/resource/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
 import { RotateClientSecretCommand } from './command';
 
 export interface RotateClientSecretResultDTO {

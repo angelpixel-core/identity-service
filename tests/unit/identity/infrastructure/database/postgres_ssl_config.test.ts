@@ -4,7 +4,7 @@ import os from 'os';
 import {
   createSecurePostgresConfig,
   SecurityConfigurationError,
-} from '../../../../../src/contexts/identity/infrastructure/persistence/database/postgres_ssl_config';
+} from '@identity/infrastructure/persistence/database/postgres_ssl_config';
 
 describe('Unit: PostgresSslConfigFactory (PCI-DSS v4.0 Req 4.1 & SOC 2 CC6.7 Hardening)', () => {
   let tempDir: string;

@@ -1,8 +1,8 @@
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { InMemoryHealthAdapter } from '../../../src/contexts/shared/infrastructure/health/in_memory_health_adapter';
-import { DependencyProbe } from '../../../src/contexts/shared/domain/health/dependency_probe';
-import { ProbeResult } from '../../../src/contexts/shared/domain/health/health_types';
+import { createApp } from '@interfaces/http/server';
+import { InMemoryHealthAdapter } from '@shared/infrastructure/health/in_memory_health_adapter';
+import { DependencyProbe } from '@shared/domain/health/dependency_probe';
+import { ProbeResult } from '@shared/domain/health/health_types';
 
 describe('Feature: Infrastructure Health and Readiness Probes (US-22)', () => {
   describe('Scenario: Liveness probe succeeds while application loop is healthy', () => {

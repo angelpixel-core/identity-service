@@ -1,4 +1,4 @@
-import type { CanonicalSecurityAuditEvent } from '../../../../ports/security/audit_logger_port';
+import type { CanonicalSecurityAuditEvent } from '@identity/application/ports/security/audit_logger_port';
 
 export interface ListSecurityAuditEventsResult {
   readonly events: CanonicalSecurityAuditEvent[];

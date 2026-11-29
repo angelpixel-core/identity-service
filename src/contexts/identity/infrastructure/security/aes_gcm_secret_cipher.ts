@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { SecretCipherPort } from '../../domain/ports/security/secret_cipher_port';
+import { SecretCipherPort } from '@identity/domain/ports/security/secret_cipher_port';
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12;

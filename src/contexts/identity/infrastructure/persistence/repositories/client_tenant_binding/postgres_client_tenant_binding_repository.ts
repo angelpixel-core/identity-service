@@ -1,11 +1,11 @@
-import { ClientTenantBindingRepositoryPort } from '../../../../domain/ports/repositories/client_tenant_binding_repository_port';
+import { ClientTenantBindingRepositoryPort } from '@identity/domain/ports/repositories/client_tenant_binding_repository_port';
 import {
   ClientTenantBinding,
   normalizeCustomDomain,
-} from '../../../../domain/entities/client_tenant_binding/entity';
-import { ClientId } from '../../../../domain/value_objects/client_id/value';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
-import { OriginDomain } from '../../../../domain/value_objects/origin_domain/value';
+} from '@identity/domain/entities/client_tenant_binding/entity';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
 import { DatabaseClient } from '../client_application/postgres_client_repository';
 
 interface ClientTenantBindingRow {

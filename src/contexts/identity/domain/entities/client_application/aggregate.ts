@@ -1,10 +1,10 @@
-import { ClientId } from '../../value_objects/client_id/value';
-import { ClientSecret } from '../../value_objects/client_secret/value';
-import { OriginDomain } from '../../value_objects/origin_domain/value';
-import { GrantType } from '../../value_objects/grant_type/value';
-import { Scope } from '../../value_objects/scope/value';
-import { DomainValidationError } from '../../exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../exceptions/oauth2/error';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { ClientSecret } from '@identity/domain/value_objects/client_secret/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { GrantType } from '@identity/domain/value_objects/grant_type/value';
+import { Scope } from '@identity/domain/value_objects/scope/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 export type ClientType = 'confidential' | 'public';
 export type ClientProfile = 'spa' | 'web' | 'native' | 'm2m';

@@ -14,7 +14,7 @@ import {
   PrometheusSerializer,
 } from '@opentelemetry/exporter-prometheus';
 import { monitorEventLoopDelay } from 'perf_hooks';
-import { MetricsPort } from '../../domain/telemetry/metrics_port';
+import { MetricsPort } from '@shared/domain/telemetry/metrics_port';
 import {
   HttpRequestMetricLabels,
   HttpErrorMetricLabels,
@@ -22,7 +22,7 @@ import {
   TokenMetricLabels,
   DatabaseMetricLabels,
   DEFAULT_LATENCY_BUCKETS,
-} from '../../domain/telemetry/metric_types';
+} from '@shared/domain/telemetry/metric_types';
 
 /**
  * Production-ready OpenTelemetry SDK implementation of MetricsPort (US-21).

@@ -1,5 +1,5 @@
-import { AuthorizationCode } from '../../../../domain/entities/authorization_code/entity';
-import { AuthorizationCodeRepositoryPort } from '../../../../domain/ports/repositories/authorization_code_repository_port';
+import { AuthorizationCode } from '@identity/domain/entities/authorization_code/entity';
+import { AuthorizationCodeRepositoryPort } from '@identity/domain/ports/repositories/authorization_code_repository_port';
 
 /**
  * Secondary Adapter: InMemoryAuthorizationCodeRepository

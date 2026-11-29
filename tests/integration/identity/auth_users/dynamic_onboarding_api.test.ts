@@ -1,7 +1,7 @@
 import { Express } from 'express';
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Integration API: US-32 Dynamic Onboarding, Phone E.164 & Password Policy Enforcement', () => {
   let app: Express;

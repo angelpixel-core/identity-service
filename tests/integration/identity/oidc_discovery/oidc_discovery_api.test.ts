@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { Express } from 'express';
 import jwt from 'jsonwebtoken';
-import { createApp } from '../../../../interfaces/http/server';
-import { AsymmetricKeyProviderPort, JwksResponseDto } from '../../../../src/contexts/identity/domain/ports/crypto/asymmetric_key_provider_port';
+import { createApp } from '@interfaces/http/server';
+import { AsymmetricKeyProviderPort, JwksResponseDto } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
 
 describe('Integration API: OIDC Discovery & JWKS Endpoints (US-07 & RFC 8414 / RFC 7517)', () => {
   let app: Express;

@@ -1,8 +1,8 @@
-import { KycStatus } from '../../../../domain/entities/kyc_verification/entity';
-import { UserKycVerificationRepositoryPort } from '../../../../domain/ports/repositories/user_kyc_verification_repository_port';
-import { TenantPolicy } from '../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+import { KycStatus } from '@identity/domain/entities/kyc_verification/entity';
+import { UserKycVerificationRepositoryPort } from '@identity/domain/ports/repositories/user_kyc_verification_repository_port';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Servicio de aplicación para proyectar claims KYC (kyc_verified, kyc_status) en JWT RFC 9068.

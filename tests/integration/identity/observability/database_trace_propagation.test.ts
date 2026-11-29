@@ -1,7 +1,7 @@
-import { TenantAwareTransactionRunner } from '../../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
-import { DatabaseClient } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
-import { TraceContext } from '../../../../src/contexts/shared/domain/tracing/trace_context';
-import { CorrelationContextStorage } from '../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
+import { TenantAwareTransactionRunner } from '@identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
+import { DatabaseClient } from '@identity/infrastructure/persistence/repositories/user/postgres_user_repository';
+import { TraceContext } from '@shared/domain/tracing/trace_context';
+import { CorrelationContextStorage } from '@shared/infrastructure/tracing/correlation_context_storage';
 
 interface MockPoolClient extends DatabaseClient {
   query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }>;

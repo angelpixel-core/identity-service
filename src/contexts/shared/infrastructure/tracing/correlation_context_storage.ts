@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from 'async_hooks';
-import { TraceContext } from '../../domain/tracing/trace_context';
+import { TraceContext } from '@shared/domain/tracing/trace_context';
 import {
   ActiveTraceContextSnapshot,
   TraceContextReaderPort,
-} from '../../domain/tracing/trace_context_reader_port';
+} from '@shared/domain/tracing/trace_context_reader_port';
 
 /**
  * Infrastructure adapter encapsulating Node.js AsyncLocalStorage for distributed tracing.

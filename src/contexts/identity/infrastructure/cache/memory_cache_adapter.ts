@@ -1,4 +1,4 @@
-import { CacheProviderPort } from '../../application/ports/cache/cache_provider_port';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
 
 interface CacheEntry<T> {
   value: T;

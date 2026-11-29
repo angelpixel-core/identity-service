@@ -1,8 +1,8 @@
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
-import { InMemoryTenantFederatedProviderRepository } from '../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
-import { AesGcmSecretCipher } from '../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
+import { InMemoryTenantFederatedProviderRepository } from '@identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
+import { AesGcmSecretCipher } from '@identity/infrastructure/security/aes_gcm_secret_cipher';
 
 describe('Feature: Per-Tenant Federated Provider Registry (US-33)', () => {
   let tokenProvider: JwtTokenAdapter;

@@ -1,4 +1,4 @@
-import { ClientTenantBinding } from '../../../../../domain/entities/client_tenant_binding/entity';
+import { ClientTenantBinding } from '@identity/domain/entities/client_tenant_binding/entity';
 
 export interface ClientTenantBindingDTO {
   readonly id: string;

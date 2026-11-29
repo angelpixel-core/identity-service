@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import type { HttpContainer } from '../../../container';
+import type { HttpContainer } from '@interfaces/http/container';
 
 export function registerSecretsRoutes(app: Express, container: HttpContainer): void {
   const { secretsController } = container.controllers;

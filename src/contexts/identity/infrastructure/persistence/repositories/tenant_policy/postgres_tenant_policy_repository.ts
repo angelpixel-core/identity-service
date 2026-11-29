@@ -1,11 +1,11 @@
-import { TenantPolicyRepositoryPort } from '../../../../domain/ports/repositories/tenant_policy_repository_port';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
 import {
   TenantAllowedAuthMethods,
   TenantKycPolicy,
   TenantPolicy,
   TenantRequiredAttributes,
-} from '../../../../domain/entities/tenant_policy/entity';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+} from '@identity/domain/entities/tenant_policy/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 import { DatabaseClient } from '../client_application/postgres_client_repository';
 
 interface TenantPolicyRow {

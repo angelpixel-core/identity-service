@@ -1,7 +1,7 @@
-import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 import { GetTenantPolicyQuery } from './query';
 import { TenantPolicyDTO, toTenantPolicyDTO } from './dto';
 

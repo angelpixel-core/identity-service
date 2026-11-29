@@ -1,5 +1,5 @@
-import { InMemoryRefreshSessionRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
-import { RefreshSession } from '../../../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
+import { InMemoryRefreshSessionRepository } from '@identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
+import { RefreshSession } from '@identity/domain/entities/refresh_session/aggregate';
 
 describe('Infrastructure Repository: InMemoryRefreshSessionRepository', () => {
   let repository: InMemoryRefreshSessionRepository;

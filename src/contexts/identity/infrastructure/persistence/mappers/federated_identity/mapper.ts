@@ -1,8 +1,8 @@
-import { FederatedIdentity } from '../../../../domain/entities/federated_identity/aggregate';
-import { FederatedProviderId } from '../../../../domain/ports/federation/external_identity_provider_port';
-import { Email } from '../../../../domain/value_objects/email/value';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
-import { FederatedIdentityDatabaseModel } from '../../models/federated_identity/model';
+import { FederatedIdentity } from '@identity/domain/entities/federated_identity/aggregate';
+import { FederatedProviderId } from '@identity/domain/ports/federation/external_identity_provider_port';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { FederatedIdentityDatabaseModel } from '@identity/infrastructure/persistence/models/federated_identity/model';
 
 export class FederatedIdentityMapper {
   public static toDomain(raw: FederatedIdentityDatabaseModel): FederatedIdentity {

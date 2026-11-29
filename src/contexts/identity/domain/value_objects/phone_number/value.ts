@@ -1,4 +1,4 @@
-import { DomainValidationError } from '../../exceptions/user/error';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 const E164_REGEX = /^\+[1-9]\d{6,14}$/;
 

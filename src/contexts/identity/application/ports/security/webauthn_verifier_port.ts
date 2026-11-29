@@ -1,4 +1,4 @@
-import { WebAuthnDeviceType } from '../../../domain/entities/webauthn_credential/entity';
+import { WebAuthnDeviceType } from '@identity/domain/entities/webauthn_credential/entity';
 
 export interface WebAuthnRegistrationOptionsInput {
   readonly rpName: string;

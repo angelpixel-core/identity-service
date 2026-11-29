@@ -1,7 +1,7 @@
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 describe('Feature: Multi-Tenant / Multi-Domain Client Bindings and Explicit Tenant Resolution (US-29)', () => {
   let server: http.Server;

@@ -3,7 +3,7 @@ import {
   DEFAULT_LATENCY_BUCKETS,
   HttpRequestMetricLabels,
   HttpErrorMetricLabels,
-} from '../../../../../src/contexts/shared/domain/telemetry/metric_types';
+} from '@shared/domain/telemetry/metric_types';
 
 describe('Telemetry Domain: Metric Types & Route Normalizer (US-21)', () => {
   describe('DEFAULT_LATENCY_BUCKETS', () => {

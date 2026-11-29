@@ -4,7 +4,7 @@ import {
   FederatedUserProfile,
   GenerateAuthUrlParams,
   ExchangeCallbackParams,
-} from '../../domain/ports/federation/external_identity_provider_port';
+} from '@identity/domain/ports/federation/external_identity_provider_port';
 import { JwksTokenVerifier, HttpFetchFn } from './jwks_token_verifier';
 
 export interface MicrosoftEntraAdapterOptions {

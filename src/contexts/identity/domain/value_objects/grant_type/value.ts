@@ -1,4 +1,4 @@
-import { DomainValidationError } from '../../exceptions/user/error';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 export type AllowedGrantTypeValue = 'authorization_code' | 'refresh_token' | 'client_credentials';
 

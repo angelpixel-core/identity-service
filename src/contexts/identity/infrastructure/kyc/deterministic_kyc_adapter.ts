@@ -3,7 +3,7 @@ import {
   KycVerificationPort,
   StartKycSessionInput,
   StartKycSessionResult,
-} from '../../application/ports/kyc/kyc_verification_port';
+} from '@identity/application/ports/kyc/kyc_verification_port';
 
 /**
  * Secondary Adapter: DeterministicKycAdapter (US-37)

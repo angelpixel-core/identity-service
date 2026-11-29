@@ -1,9 +1,9 @@
-import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { ClientSecret } from '../../../../../src/contexts/identity/domain/value_objects/client_secret/value';
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { ClientSecret } from '@identity/domain/value_objects/client_secret/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 describe('Aggregate Root: ClientApplication', () => {
   const validClientId = ClientId.create('portal-web');

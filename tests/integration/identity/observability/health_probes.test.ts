@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 
 describe('Integration API: Health Probes & Reverse Proxy Support (US-13 & US-14)', () => {
   const app = createApp();

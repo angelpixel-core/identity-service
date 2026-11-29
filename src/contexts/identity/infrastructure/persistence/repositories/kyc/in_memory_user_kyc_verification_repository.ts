@@ -1,6 +1,6 @@
-import { UserKycVerification } from '../../../../domain/entities/kyc_verification/entity';
-import { UserKycVerificationRepositoryPort } from '../../../../domain/ports/repositories/user_kyc_verification_repository_port';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+import { UserKycVerification } from '@identity/domain/entities/kyc_verification/entity';
+import { UserKycVerificationRepositoryPort } from '@identity/domain/ports/repositories/user_kyc_verification_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 export class InMemoryUserKycVerificationRepository implements UserKycVerificationRepositoryPort {
   private readonly items = new Map<string, UserKycVerification>();

@@ -2,15 +2,15 @@ import { randomUUID } from 'crypto';
 import {
   KycLevel,
   UserKycVerification,
-} from '../../../../../domain/entities/kyc_verification/entity';
-import { UserKycVerificationRepositoryPort } from '../../../../../domain/ports/repositories/user_kyc_verification_repository_port';
-import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { KycVerificationPort } from '../../../../ports/kyc/kyc_verification_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { toKycStatusDTO } from '../../dtos/dto';
+} from '@identity/domain/entities/kyc_verification/entity';
+import { UserKycVerificationRepositoryPort } from '@identity/domain/ports/repositories/user_kyc_verification_repository_port';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { KycVerificationPort } from '@identity/application/ports/kyc/kyc_verification_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { toKycStatusDTO } from '@identity/application/slices/kyc/dtos/dto';
 import { StartKycSessionCommand } from './command';
 import { StartKycSessionResponseDTO } from './dto';
 

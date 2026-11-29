@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { HashProviderPort } from '../../application/ports/security/hash_provider_port';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
 
 /**
  * Infrastructure Adapter: BcryptAdapter

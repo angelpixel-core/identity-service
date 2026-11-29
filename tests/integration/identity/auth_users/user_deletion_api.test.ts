@@ -1,6 +1,6 @@
 import { Express } from 'express';
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 
 describe('Integration API: DELETE /api/v1/users/:userId and Ops Reseed', () => {
   let app: Express;

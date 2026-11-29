@@ -1,7 +1,7 @@
-import { InMemoryFederatedIdentityRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/federated_identity/in_memory_federated_identity_repository';
-import { FederatedIdentity } from '../../../../../src/contexts/identity/domain/entities/federated_identity/aggregate';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
+import { InMemoryFederatedIdentityRepository } from '@identity/infrastructure/persistence/repositories/federated_identity/in_memory_federated_identity_repository';
+import { FederatedIdentity } from '@identity/domain/entities/federated_identity/aggregate';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { Email } from '@identity/domain/value_objects/email/value';
 
 describe('Infrastructure Persistence: InMemoryFederatedIdentityRepository (US-11 Unit)', () => {
   let repository: InMemoryFederatedIdentityRepository;

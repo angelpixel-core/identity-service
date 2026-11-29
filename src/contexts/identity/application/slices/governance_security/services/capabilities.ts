@@ -1,5 +1,5 @@
-import type { AsymmetricKeyProviderPort } from '../../../../domain/ports/crypto/asymmetric_key_provider_port';
-import type { SecurityAuditLoggerPort } from '../../../ports/security/audit_logger_port';
+import type { AsymmetricKeyProviderPort } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
+import type { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
 
 /**
  * Capacidad opcional: proveedor criptográfico con conteo de claves retenidas en ventana de gracia (US-16).

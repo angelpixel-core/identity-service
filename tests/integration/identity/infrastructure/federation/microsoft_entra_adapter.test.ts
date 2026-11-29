@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { MicrosoftEntraAdapter } from '../../../../../src/contexts/identity/infrastructure/federation/microsoft_entra_adapter';
-import { JsonWebKey } from '../../../../../src/contexts/identity/infrastructure/federation/jwks_token_verifier';
+import { MicrosoftEntraAdapter } from '@identity/infrastructure/federation/microsoft_entra_adapter';
+import { JsonWebKey } from '@identity/infrastructure/federation/jwks_token_verifier';
 
 describe('Integration: MicrosoftEntraAdapter (US-10)', () => {
   let adapter: MicrosoftEntraAdapter;

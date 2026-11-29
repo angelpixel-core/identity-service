@@ -1,7 +1,7 @@
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { InMemoryMetricsAdapter } from '../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
-import { OpenTelemetryMetricsAdapter } from '../../../src/contexts/shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
+import { createApp } from '@interfaces/http/server';
+import { InMemoryMetricsAdapter } from '@shared/infrastructure/telemetry/in_memory_metrics_adapter';
+import { OpenTelemetryMetricsAdapter } from '@shared/infrastructure/telemetry/opentelemetry_metrics_adapter';
 
 describe('Feature: OpenTelemetry SDK Integration & Structured Metrics (Golden Signals - US-21)', () => {
   describe('Scenario: Exposición del endpoint de métricas Prometheus con Content-Type canónico', () => {

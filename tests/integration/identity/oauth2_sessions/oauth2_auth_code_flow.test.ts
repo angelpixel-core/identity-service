@@ -1,13 +1,13 @@
 import request from 'supertest';
 import { Express } from 'express';
-import { createApp } from '../../../../interfaces/http/server';
-import { InMemoryClientApplicationRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { InMemoryAuthorizationCodeRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
-import { RsaKeyAdapter } from '../../../../src/contexts/identity/infrastructure/security/rsa_key_adapter';
-import { ClientApplication } from '../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { BcryptAdapter } from '../../../../src/contexts/identity/infrastructure/security/bcrypt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { InMemoryClientApplicationRepository } from '@identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
+import { InMemoryAuthorizationCodeRepository } from '@identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
+import { RsaKeyAdapter } from '@identity/infrastructure/security/rsa_key_adapter';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { BcryptAdapter } from '@identity/infrastructure/security/bcrypt_adapter';
 
 describe('Integration API: OAuth2 Authorization Code Flow with PKCE (RFC 6749 & RFC 7636)', () => {
   let app: Express;

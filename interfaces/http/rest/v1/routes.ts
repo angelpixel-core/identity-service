@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import type { HttpContainer } from '../../container';
+import type { HttpContainer } from '@interfaces/http/container';
 import { registerHealthRoutes } from './health/routes';
 import { registerOidcRoutes } from './oidc/routes';
 import { registerIdentityRoutes } from './identity/routes';

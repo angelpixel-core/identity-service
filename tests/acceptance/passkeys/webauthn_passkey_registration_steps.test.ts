@@ -1,8 +1,8 @@
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../src/contexts/identity/infrastructure/security/jwt_adapter';
-import { WebAuthnVerifierPort } from '../../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
+import { WebAuthnVerifierPort } from '@identity/application/ports/security/webauthn_verifier_port';
 
 describe('Feature: WebAuthn / FIDO2 Passkey Registration (US-35)', () => {
   let server: http.Server;

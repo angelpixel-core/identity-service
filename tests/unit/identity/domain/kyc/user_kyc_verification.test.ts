@@ -1,6 +1,6 @@
-import { UserKycVerification } from '../../../../../src/contexts/identity/domain/entities/kyc_verification/entity';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { UserKycVerification } from '@identity/domain/entities/kyc_verification/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Unit: US-37 UserKycVerification State Machine & Expiration', () => {
   it('should transition UNVERIFIED -> PENDING -> VERIFIED and project JWT claims accurately', () => {

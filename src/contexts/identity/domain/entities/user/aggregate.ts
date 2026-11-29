@@ -1,8 +1,8 @@
 import crypto from 'crypto';
-import { Email } from '../../value_objects/email/value';
-import { PhoneNumber } from '../../value_objects/phone_number/value';
-import { TenantId } from '../../value_objects/tenant_id/value';
-import { DomainValidationError } from '../../exceptions/user/error';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { PhoneNumber } from '@identity/domain/value_objects/phone_number/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 export interface UserCreateProps {
   id: string;

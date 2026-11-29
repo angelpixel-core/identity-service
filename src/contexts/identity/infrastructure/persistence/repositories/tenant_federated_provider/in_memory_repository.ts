@@ -1,6 +1,6 @@
-import { TenantFederatedProvider } from '../../../../domain/entities/tenant_federated_provider/entity';
-import { TenantFederatedProviderRepositoryPort } from '../../../../domain/ports/repositories/tenant_federated_provider_repository_port';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+import { TenantFederatedProvider } from '@identity/domain/entities/tenant_federated_provider/entity';
+import { TenantFederatedProviderRepositoryPort } from '@identity/domain/ports/repositories/tenant_federated_provider_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Secondary Adapter: InMemoryTenantFederatedProviderRepository (US-33)

@@ -2,21 +2,21 @@ import crypto from 'crypto';
 import {
   ClientTenantBinding,
   normalizeCustomDomain,
-} from '../../../../../domain/entities/client_tenant_binding/entity';
-import { ClientTenantBindingRepositoryPort } from '../../../../../domain/ports/repositories/client_tenant_binding_repository_port';
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { ResourceNotFoundError, ResourceConflictError } from '../../../../../domain/exceptions/resource/error';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { invalidateAuthConfigCacheForTenant } from '../../../auth_users/queries/get_public_auth_config/handler';
+} from '@identity/domain/entities/client_tenant_binding/entity';
+import { ClientTenantBindingRepositoryPort } from '@identity/domain/ports/repositories/client_tenant_binding_repository_port';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { ResourceNotFoundError, ResourceConflictError } from '@identity/domain/exceptions/resource/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { invalidateAuthConfigCacheForTenant } from '@identity/application/slices/auth_users/queries/get_public_auth_config/handler';
 import {
   ClientTenantBindingDTO,
   toClientTenantBindingDTO,
-} from '../../dtos/client_tenant_binding/dto';
+} from '@identity/application/slices/clients/dtos/client_tenant_binding/dto';
 
 import type { CreateClientTenantBindingCommand } from './command';
 

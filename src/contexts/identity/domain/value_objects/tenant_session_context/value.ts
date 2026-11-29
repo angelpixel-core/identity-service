@@ -1,6 +1,6 @@
 import { TenantId } from '../tenant_id/value';
-import { DomainValidationError } from '../../exceptions/user/error';
-import { CrossTenantContextViolationError } from '../../exceptions/security/error';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { CrossTenantContextViolationError } from '@identity/domain/exceptions/security/error';
 
 /**
  * Value Object: TenantSessionContext

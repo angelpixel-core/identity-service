@@ -1,17 +1,17 @@
 import { createHmac } from 'crypto';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { TenantPolicy } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { InMemoryUserKycVerificationRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/kyc/in_memory_user_kyc_verification_repository';
-import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
-import { DeterministicKycAdapter } from '../../../../../src/contexts/identity/infrastructure/kyc/deterministic_kyc_adapter';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { InMemoryUserKycVerificationRepository } from '@identity/infrastructure/persistence/repositories/kyc/in_memory_user_kyc_verification_repository';
+import { InMemoryTenantPolicyRepository } from '@identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
+import { DeterministicKycAdapter } from '@identity/infrastructure/kyc/deterministic_kyc_adapter';
 import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { KycClaimsResolver } from '../../../../../src/contexts/identity/application/slices/kyc/services/kyc_claims_resolver';
-import { ProcessKycWebhookCommandHandler } from '../../../../../src/contexts/identity/application/slices/kyc/commands/process_kyc_webhook/handler';
-import { StartKycVerificationCommandHandler } from '../../../../../src/contexts/identity/application/slices/kyc/commands/start_kyc_verification/handler';
+} from '@identity/application/ports/security/audit_logger_port';
+import { KycClaimsResolver } from '@identity/application/slices/kyc/services/kyc_claims_resolver';
+import { ProcessKycWebhookCommandHandler } from '@identity/application/slices/kyc/commands/process_kyc_webhook/handler';
+import { StartKycVerificationCommandHandler } from '@identity/application/slices/kyc/commands/start_kyc_verification/handler';
 
 describe('Unit: US-37 KYC Verification Handlers & HMAC Fail-Closed', () => {
   const secret = 'unit_kyc_webhook_secret_32_chars!';

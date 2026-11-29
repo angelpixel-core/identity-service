@@ -1,5 +1,5 @@
-import { DomainValidationError } from '../../exceptions/user/error';
-import { TenantId } from '../../value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 export type KycStatus = 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
 export type KycLevel = 'basic' | 'biometric_liveness';

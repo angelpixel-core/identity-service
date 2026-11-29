@@ -1,4 +1,4 @@
-import { FederatedProviderProtocol } from '../../../../../domain/entities/tenant_federated_provider/entity';
+import { FederatedProviderProtocol } from '@identity/domain/entities/tenant_federated_provider/entity';
 
 export interface RegisterTenantFederatedProviderCommand {
   readonly targetTenantId: string;

@@ -1,6 +1,6 @@
-import { WebAuthnCredential } from '../../../../domain/entities/webauthn_credential/entity';
-import { WebAuthnCredentialRepositoryPort } from '../../../../domain/ports/repositories/webauthn_credential_repository_port';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+import { WebAuthnCredential } from '@identity/domain/entities/webauthn_credential/entity';
+import { WebAuthnCredentialRepositoryPort } from '@identity/domain/ports/repositories/webauthn_credential_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 export class InMemoryWebAuthnCredentialRepository implements WebAuthnCredentialRepositoryPort {
   private readonly items = new Map<string, WebAuthnCredential>();

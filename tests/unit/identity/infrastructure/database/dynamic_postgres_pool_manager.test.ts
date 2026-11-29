@@ -2,8 +2,8 @@ import {
   DynamicPostgresPoolManager,
   PostgresSslOptions,
   SecurityConfigurationError,
-} from '../../../../../src/contexts/identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
-import { PoolClientWithRelease } from '../../../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
+} from '@identity/infrastructure/persistence/database/dynamic_postgres_pool_manager';
+import { PoolClientWithRelease } from '@identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
 
 describe('Unit: DynamicPostgresPoolManager (US-16 Zero-Downtime Database Pool Reload)', () => {
   let mockClient: PoolClientWithRelease;

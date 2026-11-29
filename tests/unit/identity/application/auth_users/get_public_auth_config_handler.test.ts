@@ -1,20 +1,20 @@
-import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientTenantBinding } from '../../../../../src/contexts/identity/domain/entities/client_tenant_binding/entity';
-import { TenantPolicy } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { InMemoryClientApplicationRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { InMemoryClientTenantBindingRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/client_tenant_binding/in_memory_client_tenant_binding_repository';
-import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
-import { MemoryCacheAdapter } from '../../../../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
-import { DefaultTenantFederatedProvidersAdapter } from '../../../../../src/contexts/identity/application/ports/federation/tenant_federated_providers_port';
-import { ResolveClientTenantContextQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientTenantBinding } from '@identity/domain/entities/client_tenant_binding/entity';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { InMemoryClientApplicationRepository } from '@identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
+import { InMemoryClientTenantBindingRepository } from '@identity/infrastructure/persistence/repositories/client_tenant_binding/in_memory_client_tenant_binding_repository';
+import { InMemoryTenantPolicyRepository } from '@identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
+import { MemoryCacheAdapter } from '@identity/infrastructure/cache/memory_cache_adapter';
+import { DefaultTenantFederatedProvidersAdapter } from '@identity/application/ports/federation/tenant_federated_providers_port';
+import { ResolveClientTenantContextQueryHandler } from '@identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
 import {
   GetPublicAuthConfigQueryHandler,
   invalidateAuthConfigCacheForTenant,
-} from '../../../../../src/contexts/identity/application/slices/auth_users/queries/get_public_auth_config/handler';
+} from '@identity/application/slices/auth_users/queries/get_public_auth_config/handler';
 
 describe('Unit: US-31 GetPublicAuthConfigQueryHandler', () => {
   const setup = async () => {

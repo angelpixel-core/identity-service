@@ -1,15 +1,15 @@
 import {
   AuditEventBuilder,
   buildCanonicalAuditEvent,
-} from '../../../../../src/contexts/identity/application/services/audit_event_builder';
-import { SecurityAuditEvent } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { REDACTED_VALUE } from '../../../../../src/contexts/identity/domain/services/audit_sanitizer';
-import { TraceContext } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
-import type { TraceContextReaderPort } from '../../../../../src/contexts/shared/domain/tracing/trace_context_reader_port';
+} from '@identity/application/services/audit_event_builder';
+import { SecurityAuditEvent } from '@identity/application/ports/security/audit_logger_port';
+import { REDACTED_VALUE } from '@identity/domain/services/audit_sanitizer';
+import { TraceContext } from '@shared/domain/tracing/trace_context';
+import type { TraceContextReaderPort } from '@shared/domain/tracing/trace_context_reader_port';
 import {
   CorrelationContextStorage,
   correlationTraceContextReader,
-} from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
+} from '@shared/infrastructure/tracing/correlation_context_storage';
 
 describe('Application Security: AuditEventBuilder (US-19 Phase 1 Component 3)', () => {
   const fixedDate = new Date('2026-11-16T12:30:00.000Z');

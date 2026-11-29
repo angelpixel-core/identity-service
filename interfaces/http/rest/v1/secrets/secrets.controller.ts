@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { GetSecretsStatusQueryHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/queries/get_secrets_status/handler';
-import type { RotateSigningKeyCommandHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/commands/rotate_signing_key/handler';
-import type { RotateDbCredentialsCommandHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/commands/rotate_db_credentials/handler';
+import type { GetSecretsStatusQueryHandler } from '@identity/application/slices/governance_security/queries/get_secrets_status/handler';
+import type { RotateSigningKeyCommandHandler } from '@identity/application/slices/governance_security/commands/rotate_signing_key/handler';
+import type { RotateDbCredentialsCommandHandler } from '@identity/application/slices/governance_security/commands/rotate_db_credentials/handler';
 import { parseBodyWithSchema } from '../shared/caller_context';
 import { extractRequestTrace } from '../shared/request_trace';
 import { RotateDbCredentialsSchema, RotateSigningKeySchema } from './secrets.schemas';

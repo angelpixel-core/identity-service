@@ -1,6 +1,6 @@
-import { WebAuthnCredential } from '../../../../../src/contexts/identity/domain/entities/webauthn_credential/entity';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { WebAuthnCredential } from '@identity/domain/entities/webauthn_credential/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Unit: US-35 WebAuthnCredential Domain Entity', () => {
   it('should create a valid WebAuthnCredential and protect publicKeyCose immutability', () => {

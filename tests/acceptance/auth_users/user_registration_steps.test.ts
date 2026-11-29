@@ -1,6 +1,6 @@
 import request from 'supertest';
 // Intentionally importing the Express app which will be implemented in interfaces/http/server.ts
-import { app } from '../../../interfaces/http/server';
+import { app } from '@interfaces/http/server';
 
 describe('Feature: Tenant User Registration', () => {
   describe('Scenario: Successful tenant user registration', () => {

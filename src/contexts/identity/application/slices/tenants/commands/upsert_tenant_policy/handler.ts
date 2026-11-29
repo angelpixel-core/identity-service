@@ -1,14 +1,14 @@
 import {
   TenantPolicy,
-} from '../../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { TenantPolicyDTO, toTenantPolicyDTO } from '../../queries/get_tenant_policy/dto';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { invalidateAuthConfigCacheForTenant } from '../../../auth_users/queries/get_public_auth_config/handler';
+} from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { TenantPolicyDTO, toTenantPolicyDTO } from '@identity/application/slices/tenants/queries/get_tenant_policy/dto';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { invalidateAuthConfigCacheForTenant } from '@identity/application/slices/auth_users/queries/get_public_auth_config/handler';
 import { UpsertTenantPolicyCommand } from './command';
 
 export type { UpsertTenantPolicyCommand } from './command';

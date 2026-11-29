@@ -1,11 +1,11 @@
 import { Express } from 'express';
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 import {
   SecurityAuditLoggerPort,
   SecurityAuditEvent,
-} from '../../../../src/contexts/identity/application/ports/security/audit_logger_port';
+} from '@identity/application/ports/security/audit_logger_port';
 
 describe('Integration API: /api/v1/tenants/:tenantId/policy (US-30)', () => {
   let app: Express;

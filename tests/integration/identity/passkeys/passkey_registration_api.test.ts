@@ -1,11 +1,11 @@
 import { Express } from 'express';
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
-import { WebAuthnVerifierPort } from '../../../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
-import { PostgresWebAuthnCredentialRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/webauthn/postgres_webauthn_credential_repository';
-import { WebAuthnCredential } from '../../../../src/contexts/identity/domain/entities/webauthn_credential/entity';
-import { TenantId } from '../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
+import { WebAuthnVerifierPort } from '@identity/application/ports/security/webauthn_verifier_port';
+import { PostgresWebAuthnCredentialRepository } from '@identity/infrastructure/persistence/repositories/webauthn/postgres_webauthn_credential_repository';
+import { WebAuthnCredential } from '@identity/domain/entities/webauthn_credential/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 describe('Integration API: /api/v1/auth/passkeys/* (US-35)', () => {
   let app: Express;

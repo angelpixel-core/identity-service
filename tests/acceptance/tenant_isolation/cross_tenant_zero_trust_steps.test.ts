@@ -1,12 +1,12 @@
 import http from 'http';
 import request from 'supertest';
 import { Express } from 'express';
-import { createApp } from '../../../interfaces/http/server';
-import { InMemorySecurityAuditLogger } from '../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { User } from '../../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { UserRepositoryPort } from '../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
+import { createApp } from '@interfaces/http/server';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
 
 describe('Feature: Cross-Tenant Zero-Trust Data Access Guard & Audit', () => {
   let app: Express;

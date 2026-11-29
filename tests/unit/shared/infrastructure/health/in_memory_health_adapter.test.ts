@@ -1,6 +1,6 @@
-import { InMemoryHealthAdapter } from '../../../../../src/contexts/shared/infrastructure/health/in_memory_health_adapter';
-import { DependencyProbe } from '../../../../../src/contexts/shared/domain/health/dependency_probe';
-import { ProbeResult } from '../../../../../src/contexts/shared/domain/health/health_types';
+import { InMemoryHealthAdapter } from '@shared/infrastructure/health/in_memory_health_adapter';
+import { DependencyProbe } from '@shared/domain/health/dependency_probe';
+import { ProbeResult } from '@shared/domain/health/health_types';
 
 describe('Health Domain: InMemoryHealthAdapter (US-22)', () => {
   let adapter: InMemoryHealthAdapter;

@@ -1,6 +1,6 @@
-import { WebAuthnCredential } from '../../../../domain/entities/webauthn_credential/entity';
-import { OAuth2AuthenticationError } from '../../../../domain/exceptions/oauth2/error';
-import { ResolveClientTenantContextQueryHandler } from '../../clients/queries/resolve_client_tenant_context/handler';
+import { WebAuthnCredential } from '@identity/domain/entities/webauthn_credential/entity';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { ResolveClientTenantContextQueryHandler } from '@identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
 
 export const WEBAUTHN_CHALLENGE_TTL_SECONDS = 300;
 

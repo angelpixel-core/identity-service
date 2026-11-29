@@ -1,7 +1,7 @@
 import {
   CacheProbe,
   CacheCheckProvider,
-} from '../../../../../src/contexts/shared/infrastructure/health/probes/cache_probe';
+} from '@shared/infrastructure/health/probes/cache_probe';
 
 describe('Infrastructure Health Probe: CacheProbe (US-22)', () => {
   it('should return status OK with isCritical false when cache read succeeds', async () => {

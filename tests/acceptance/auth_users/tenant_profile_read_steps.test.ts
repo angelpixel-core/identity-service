@@ -1,6 +1,6 @@
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 
 describe('Feature: Get Tenant User Profile', () => {
   let server: http.Server;

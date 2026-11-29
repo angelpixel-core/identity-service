@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
-import { GetTenantPolicyQueryHandler } from '../../../../../src/contexts/identity/application/slices/tenants/queries/get_tenant_policy/handler';
-import { UpsertTenantPolicyCommandHandler } from '../../../../../src/contexts/identity/application/slices/tenants/commands/upsert_tenant_policy/handler';
-import { InvalidTenantPolicyError } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { GetTenantPolicyQueryHandler } from '@identity/application/slices/tenants/queries/get_tenant_policy/handler';
+import { UpsertTenantPolicyCommandHandler } from '@identity/application/slices/tenants/commands/upsert_tenant_policy/handler';
+import { InvalidTenantPolicyError } from '@identity/domain/entities/tenant_policy/entity';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 import { getCallerContext, paramStr, parseBodyWithSchema } from '../shared/caller_context';
 import { UpsertTenantPolicySchema } from './tenants.schemas';
 

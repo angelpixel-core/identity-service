@@ -1,6 +1,6 @@
-import { ClientTenantBinding } from '../../entities/client_tenant_binding/entity';
-import { ClientId } from '../../value_objects/client_id/value';
-import { TenantId } from '../../value_objects/tenant_id/value';
+import { ClientTenantBinding } from '@identity/domain/entities/client_tenant_binding/entity';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Secondary Port: ClientTenantBindingRepositoryPort (US-29)

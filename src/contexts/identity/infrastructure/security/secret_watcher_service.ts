@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { SecurityAuditLoggerPort } from '../../application/ports/security/audit_logger_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
 
 export type SecretChangeCallback = (newContent: string, oldHash: string) => Promise<void>;
 

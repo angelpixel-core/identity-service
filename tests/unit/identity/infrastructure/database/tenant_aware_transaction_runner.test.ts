@@ -1,11 +1,11 @@
-import { TenantAwareTransactionRunner } from '../../../../../src/contexts/identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { TenantSessionContext } from '../../../../../src/contexts/identity/domain/value_objects/tenant_session_context/value';
-import { CrossTenantContextViolationError } from '../../../../../src/contexts/identity/domain/exceptions/security/error';
-import { DatabaseClient } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
-import { TraceContext } from '../../../../../src/contexts/shared/domain/tracing/trace_context';
-import { CorrelationContextStorage } from '../../../../../src/contexts/shared/infrastructure/tracing/correlation_context_storage';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
+import { TenantAwareTransactionRunner } from '@identity/infrastructure/persistence/database/tenant_aware_transaction_runner';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { TenantSessionContext } from '@identity/domain/value_objects/tenant_session_context/value';
+import { CrossTenantContextViolationError } from '@identity/domain/exceptions/security/error';
+import { DatabaseClient } from '@identity/infrastructure/persistence/repositories/user/postgres_user_repository';
+import { TraceContext } from '@shared/domain/tracing/trace_context';
+import { CorrelationContextStorage } from '@shared/infrastructure/tracing/correlation_context_storage';
+import { InMemoryMetricsAdapter } from '@shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 interface MockPoolClient extends DatabaseClient {
   query<T = any>(sql: string, params?: any[]): Promise<{ rows: T[] }>;

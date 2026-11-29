@@ -1,8 +1,8 @@
-import { WebAuthnCredentialRepositoryPort } from '../../../../../domain/ports/repositories/webauthn_credential_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { ResourceNotFoundError } from '../../../../../domain/exceptions/resource/error';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
+import { WebAuthnCredentialRepositoryPort } from '@identity/domain/ports/repositories/webauthn_credential_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { ResourceNotFoundError } from '@identity/domain/exceptions/resource/error';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
 import { RevokePasskeyCommand } from './command';
 
 export type { RevokePasskeyCommand } from './command';

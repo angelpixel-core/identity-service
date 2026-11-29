@@ -1,7 +1,7 @@
 import {
   KeyVaultProbe,
   KeyVaultProvider,
-} from '../../../../../src/contexts/shared/infrastructure/health/probes/keyvault_probe';
+} from '@shared/infrastructure/health/probes/keyvault_probe';
 
 describe('Infrastructure Health Probe: KeyVaultProbe (US-22)', () => {
   it('should return status OK when JWKS exposes active cryptographic keys', async () => {

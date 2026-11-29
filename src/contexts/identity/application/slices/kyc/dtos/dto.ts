@@ -2,7 +2,7 @@ import {
   KycLevel,
   KycStatus,
   UserKycVerification,
-} from '../../../../domain/entities/kyc_verification/entity';
+} from '@identity/domain/entities/kyc_verification/entity';
 
 export interface KycStatusDTO {
   readonly userId: string;

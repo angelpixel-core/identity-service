@@ -1,5 +1,5 @@
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Value Object: ClientId', () => {
   describe('Valid ClientId Instantiation', () => {

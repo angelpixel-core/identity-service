@@ -1,9 +1,9 @@
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
-import { InMemoryHealthAdapter } from '../../../../src/contexts/shared/infrastructure/health/in_memory_health_adapter';
-import { PostgresProbe, SqlQueryClient } from '../../../../src/contexts/shared/infrastructure/health/probes/postgres_probe';
-import { CacheProbe, CacheCheckProvider } from '../../../../src/contexts/shared/infrastructure/health/probes/cache_probe';
-import { KeyVaultProbe, KeyVaultProvider } from '../../../../src/contexts/shared/infrastructure/health/probes/keyvault_probe';
+import { createApp } from '@interfaces/http/server';
+import { InMemoryHealthAdapter } from '@shared/infrastructure/health/in_memory_health_adapter';
+import { PostgresProbe, SqlQueryClient } from '@shared/infrastructure/health/probes/postgres_probe';
+import { CacheProbe, CacheCheckProvider } from '@shared/infrastructure/health/probes/cache_probe';
+import { KeyVaultProbe, KeyVaultProvider } from '@shared/infrastructure/health/probes/keyvault_probe';
 
 describe('Integration API: Infrastructure Health & Readiness Endpoints (US-22)', () => {
   let healthAdapter: InMemoryHealthAdapter;

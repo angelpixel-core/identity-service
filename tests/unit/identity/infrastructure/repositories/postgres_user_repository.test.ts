@@ -1,11 +1,11 @@
 import {
   PostgresUserRepository,
   DatabaseClient,
-} from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/user/postgres_user_repository';
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { UserDatabaseModel } from '../../../../../src/contexts/identity/infrastructure/persistence/models/user/model';
+} from '@identity/infrastructure/persistence/repositories/user/postgres_user_repository';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { UserDatabaseModel } from '@identity/infrastructure/persistence/models/user/model';
 
 describe('Infrastructure Repository: PostgresUserRepository', () => {
   let mockDb: jest.Mocked<DatabaseClient>;

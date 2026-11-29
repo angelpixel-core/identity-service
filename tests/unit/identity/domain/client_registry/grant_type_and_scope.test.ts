@@ -1,9 +1,9 @@
-import { GrantType } from '../../../../../src/contexts/identity/domain/value_objects/grant_type/value';
-import { Scope } from '../../../../../src/contexts/identity/domain/value_objects/scope/value';
-import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { GrantType } from '@identity/domain/value_objects/grant_type/value';
+import { Scope } from '@identity/domain/value_objects/scope/value';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Value Objects: GrantType & Scope', () => {
   describe('GrantType Value Object', () => {

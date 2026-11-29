@@ -1,8 +1,8 @@
-import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { ClientSecret } from '../../../../../src/contexts/identity/domain/value_objects/client_secret/value';
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { ClientSecret } from '@identity/domain/value_objects/client_secret/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 const mockVerifier = {
   async compare(plain: string, hashed: string): Promise<boolean> {

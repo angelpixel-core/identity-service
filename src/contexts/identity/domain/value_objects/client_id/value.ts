@@ -1,4 +1,4 @@
-import { DomainValidationError } from '../../exceptions/user/error';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 /**
  * Value Object: ClientId

@@ -1,22 +1,22 @@
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { WebAuthnCredential } from '../../../../../src/contexts/identity/domain/entities/webauthn_credential/entity';
-import { TenantPolicy } from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { InMemoryWebAuthnCredentialRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/webauthn/in_memory_webauthn_credential_repository';
-import { InMemoryTenantPolicyRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
-import { InMemoryRefreshSessionRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
-import { MemoryCacheAdapter } from '../../../../../src/contexts/identity/infrastructure/cache/memory_cache_adapter';
-import { JwtTokenAdapter } from '../../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
-import { WebAuthnVerifierPort } from '../../../../../src/contexts/identity/application/ports/security/webauthn_verifier_port';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { WebAuthnCredential } from '@identity/domain/entities/webauthn_credential/entity';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { InMemoryWebAuthnCredentialRepository } from '@identity/infrastructure/persistence/repositories/webauthn/in_memory_webauthn_credential_repository';
+import { InMemoryTenantPolicyRepository } from '@identity/infrastructure/persistence/repositories/tenant_policy/in_memory_tenant_policy_repository';
+import { InMemoryRefreshSessionRepository } from '@identity/infrastructure/persistence/repositories/refresh_session/in_memory_repository';
+import { MemoryCacheAdapter } from '@identity/infrastructure/cache/memory_cache_adapter';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
+import { WebAuthnVerifierPort } from '@identity/application/ports/security/webauthn_verifier_port';
 import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { BeginPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/begin_passkey_authentication/handler';
-import { VerifyPasskeyAuthenticationCommandHandler } from '../../../../../src/contexts/identity/application/slices/passkeys/commands/verify_passkey_authentication/handler';
+} from '@identity/application/ports/security/audit_logger_port';
+import { BeginPasskeyAuthenticationCommandHandler } from '@identity/application/slices/passkeys/commands/begin_passkey_authentication/handler';
+import { VerifyPasskeyAuthenticationCommandHandler } from '@identity/application/slices/passkeys/commands/verify_passkey_authentication/handler';
 
 class InMemoryUserRepo implements UserRepositoryPort {
   private readonly users = new Map<string, User>();

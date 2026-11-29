@@ -1,13 +1,13 @@
 import { createHash } from 'crypto';
-import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { TenantFederatedProvidersPort } from '../../../../ports/federation/tenant_federated_providers_port';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { TenantFederatedProvidersPort } from '@identity/application/ports/federation/tenant_federated_providers_port';
 import {
   ResolveClientTenantContextQuery,
   ResolveClientTenantContextQueryHandler,
-} from '../../../../slices/clients/queries/resolve_client_tenant_context/handler';
+} from '@identity/application/slices/clients/queries/resolve_client_tenant_context/handler';
 import type { PublicAuthConfigDTO, PublicAuthConfigResult } from './dto';
 
 export type { GetPublicAuthConfigQuery } from './query';

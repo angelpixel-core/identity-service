@@ -1,7 +1,7 @@
 import {
   HealthAggregator,
   ProbeResult,
-} from '../../../../../src/contexts/shared/domain/health/health_types';
+} from '@shared/domain/health/health_types';
 
 describe('Health Domain: Health Types & HealthAggregator (US-22)', () => {
   describe('ProbeResult & HealthReport immutability', () => {

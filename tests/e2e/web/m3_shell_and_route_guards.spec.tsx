@@ -3,12 +3,12 @@
  */
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { App } from '../../../interfaces/web/client/App';
+import { App } from '@interfaces/web/client/App';
 import {
   M3JsonViewer,
   M3TextField,
-} from '../../../interfaces/web/client/design-system/components/M3Primitives';
-import { apiRequest } from '../../../interfaces/web/client/shared/api_client';
+} from '@interfaces/web/client/design-system/components/M3Primitives';
+import { apiRequest } from '@interfaces/web/client/shared/api_client';
 
 describe('Web UI E2E Spec: US-23 Material Design 3 Shell & Bounded Contexts', () => {
   beforeEach(() => {

@@ -4,7 +4,7 @@ import util from 'util';
 import {
   JwksTokenVerifier,
   JsonWebKey,
-} from '../../../../../src/contexts/identity/infrastructure/federation/jwks_token_verifier';
+} from '@identity/infrastructure/federation/jwks_token_verifier';
 
 describe('Unit: JwksTokenVerifier (JWKS Cache, Auto-Refresh & Retry)', () => {
   let testPrivateKeyPem: string;

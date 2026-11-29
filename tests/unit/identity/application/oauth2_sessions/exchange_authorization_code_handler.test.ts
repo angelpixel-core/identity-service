@@ -1,14 +1,14 @@
-import { ExchangeAuthorizationCodeCommandHandler } from '../../../../../src/contexts/identity/application/slices/oauth2_sessions/commands/exchange_authorization_code/handler';
-import { InMemoryClientApplicationRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
-import { InMemoryAuthorizationCodeRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
-import { InMemorySecurityAuditLogger } from '../../../../../src/contexts/identity/infrastructure/logging/memory_security_audit_logger';
-import { RsaKeyAdapter } from '../../../../../src/contexts/identity/infrastructure/security/rsa_key_adapter';
-import { BcryptAdapter } from '../../../../../src/contexts/identity/infrastructure/security/bcrypt_adapter';
-import { AuthorizationCode } from '../../../../../src/contexts/identity/domain/entities/authorization_code/entity';
-import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
+import { ExchangeAuthorizationCodeCommandHandler } from '@identity/application/slices/oauth2_sessions/commands/exchange_authorization_code/handler';
+import { InMemoryClientApplicationRepository } from '@identity/infrastructure/persistence/repositories/client_application/in_memory_client_repository';
+import { InMemoryAuthorizationCodeRepository } from '@identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { RsaKeyAdapter } from '@identity/infrastructure/security/rsa_key_adapter';
+import { BcryptAdapter } from '@identity/infrastructure/security/bcrypt_adapter';
+import { AuthorizationCode } from '@identity/domain/entities/authorization_code/entity';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { InMemoryMetricsAdapter } from '@shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('Application Command: ExchangeAuthorizationCodeCommandHandler (RFC 6749 & RFC 7636)', () => {
   let clientRepository: InMemoryClientApplicationRepository;

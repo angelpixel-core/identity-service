@@ -1,7 +1,7 @@
-import { FederatedIdentity } from '../../../../domain/entities/federated_identity/aggregate';
-import { FederatedProviderId } from '../../../../domain/ports/federation/external_identity_provider_port';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
-import { FederatedIdentityRepositoryPort } from '../../../../domain/ports/repositories/federated_identity_repository_port';
+import { FederatedIdentity } from '@identity/domain/entities/federated_identity/aggregate';
+import { FederatedProviderId } from '@identity/domain/ports/federation/external_identity_provider_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { FederatedIdentityRepositoryPort } from '@identity/domain/ports/repositories/federated_identity_repository_port';
 
 export class InMemoryFederatedIdentityRepository implements FederatedIdentityRepositoryPort {
   private readonly identities: Map<string, FederatedIdentity> = new Map();

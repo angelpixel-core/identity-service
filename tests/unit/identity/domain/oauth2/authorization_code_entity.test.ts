@@ -1,8 +1,8 @@
 import util from 'util';
-import { AuthorizationCode } from '../../../../../src/contexts/identity/domain/entities/authorization_code/entity';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { AuthorizationCode } from '@identity/domain/entities/authorization_code/entity';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Domain Entity: AuthorizationCode (Lifecycle & PKCE Invariants)', () => {
   const validVerifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';

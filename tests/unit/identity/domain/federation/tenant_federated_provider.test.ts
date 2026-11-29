@@ -1,10 +1,10 @@
-import { TenantFederatedProvider } from '../../../../../src/contexts/identity/domain/entities/tenant_federated_provider/entity';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { ExternalIdentityProviderPort } from '../../../../../src/contexts/identity/domain/ports/federation/external_identity_provider_port';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { CompositeTenantFederatedProvidersAdapter } from '../../../../../src/contexts/identity/application/ports/federation/tenant_federated_providers_port';
-import { InMemoryTenantFederatedProviderRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
-import { AesGcmSecretCipher } from '../../../../../src/contexts/identity/infrastructure/security/aes_gcm_secret_cipher';
+import { TenantFederatedProvider } from '@identity/domain/entities/tenant_federated_provider/entity';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
+import { ExternalIdentityProviderPort } from '@identity/domain/ports/federation/external_identity_provider_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { CompositeTenantFederatedProvidersAdapter } from '@identity/application/ports/federation/tenant_federated_providers_port';
+import { InMemoryTenantFederatedProviderRepository } from '@identity/infrastructure/persistence/repositories/tenant_federated_provider/in_memory_repository';
+import { AesGcmSecretCipher } from '@identity/infrastructure/security/aes_gcm_secret_cipher';
 
 describe('Unit: US-33 TenantFederatedProvider, AesGcmSecretCipher & CompositePort', () => {
   it('should normalize providerKey, validate HTTPS issuerUrl and omit secret in toSafeDto()', () => {

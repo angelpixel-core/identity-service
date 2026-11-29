@@ -1,11 +1,11 @@
 import { createHmac } from 'crypto';
 import { Express } from 'express';
 import request from 'supertest';
-import { createApp } from '../../../../interfaces/http/server';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
-import { PostgresUserKycVerificationRepository } from '../../../../src/contexts/identity/infrastructure/persistence/repositories/kyc/postgres_user_kyc_verification_repository';
-import { UserKycVerification } from '../../../../src/contexts/identity/domain/entities/kyc_verification/entity';
-import { TenantId } from '../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { createApp } from '@interfaces/http/server';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
+import { PostgresUserKycVerificationRepository } from '@identity/infrastructure/persistence/repositories/kyc/postgres_user_kyc_verification_repository';
+import { UserKycVerification } from '@identity/domain/entities/kyc_verification/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 describe('Integration API: /api/v1/auth/kyc/* & JWT Claims (US-37)', () => {
   const kycWebhookSecret = 'integration_kyc_hmac_secret_32_ch!';

@@ -4,10 +4,10 @@ import {
   SecurityAuditLoggerPort,
   SecurityAuditQueryFilters,
   matchesAuditFilters,
-} from '../../application/ports/security/audit_logger_port';
-import { buildCanonicalAuditEvent } from '../../application/services/audit_event_builder';
-import type { TraceContextReaderPort } from '../../../shared/domain/tracing/trace_context_reader_port';
-import { correlationTraceContextReader } from '../../../shared/infrastructure/tracing/correlation_context_storage';
+} from '@identity/application/ports/security/audit_logger_port';
+import { buildCanonicalAuditEvent } from '@identity/application/services/audit_event_builder';
+import type { TraceContextReaderPort } from '@shared/domain/tracing/trace_context_reader_port';
+import { correlationTraceContextReader } from '@shared/infrastructure/tracing/correlation_context_storage';
 
 export { matchesAuditFilters };
 

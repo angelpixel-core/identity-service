@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { MetricsPort } from '../../../../../src/contexts/shared/domain/telemetry/metrics_port';
+import { MetricsPort } from '@shared/domain/telemetry/metrics_port';
 
 /**
  * Controlador HTTP para exportación de métricas Prometheus / OpenMetrics (US-21).

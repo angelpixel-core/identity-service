@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction, RequestHandler } from 'express';
-import { MetricsPort } from '../../domain/telemetry/metrics_port';
-import { RouteNormalizer } from '../../domain/telemetry/metric_types';
+import { MetricsPort } from '@shared/domain/telemetry/metrics_port';
+import { RouteNormalizer } from '@shared/domain/telemetry/metric_types';
 
 /**
  * Maps standard HTTP error status codes to canonical error type identifiers.

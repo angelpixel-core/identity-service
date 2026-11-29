@@ -1,6 +1,6 @@
 import util from 'util';
-import { RefreshSession } from '../../../../../src/contexts/identity/domain/entities/refresh_session/aggregate';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { RefreshSession } from '@identity/domain/entities/refresh_session/aggregate';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Domain Aggregate: RefreshSession (Sliding Session & Token Family Lifecycle)', () => {
   const validUserId = 'usr-test-123';

@@ -1,9 +1,9 @@
 import { Writable } from 'stream';
 import request from 'supertest';
 import { Express } from 'express';
-import { createApp } from '../../../../interfaces/http/server';
-import { ConsoleSecurityAuditLogger } from '../../../../src/contexts/identity/infrastructure/logging/console_security_audit_logger';
-import { JwtTokenAdapter } from '../../../../src/contexts/identity/infrastructure/security/jwt_adapter';
+import { createApp } from '@interfaces/http/server';
+import { ConsoleSecurityAuditLogger } from '@identity/infrastructure/logging/console_security_audit_logger';
+import { JwtTokenAdapter } from '@identity/infrastructure/security/jwt_adapter';
 
 class CaptureWritableStream extends Writable {
   public readonly lines: string[] = [];

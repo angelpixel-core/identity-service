@@ -3,7 +3,7 @@ import {
   TenantKycPolicy,
   TenantPolicy,
   TenantRequiredAttributes,
-} from '../../../../../domain/entities/tenant_policy/entity';
+} from '@identity/domain/entities/tenant_policy/entity';
 
 export interface TenantPolicyDTO {
   readonly tenantId: string;

@@ -1,4 +1,4 @@
-import { MetricsPort } from '../../domain/telemetry/metrics_port';
+import { MetricsPort } from '@shared/domain/telemetry/metrics_port';
 import {
   HttpRequestMetricLabels,
   HttpErrorMetricLabels,
@@ -6,7 +6,7 @@ import {
   TokenMetricLabels,
   DatabaseMetricLabels,
   RouteNormalizer,
-} from '../../domain/telemetry/metric_types';
+} from '@shared/domain/telemetry/metric_types';
 
 /**
  * In-Memory Metrics Adapter for hermetic unit testing and decoupling (US-21).

@@ -1,6 +1,6 @@
-import { TenantId } from '../../../domain/value_objects/tenant_id/value';
-import { TenantSessionContext } from '../../../domain/value_objects/tenant_session_context/value';
-import { DatabaseClient } from '../../../infrastructure/persistence/repositories/user/postgres_user_repository';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { TenantSessionContext } from '@identity/domain/value_objects/tenant_session_context/value';
+import { DatabaseClient } from '@identity/infrastructure/persistence/repositories/user/postgres_user_repository';
 
 /**
  * Secondary Port (SPI): TenantTransactionRunnerPort

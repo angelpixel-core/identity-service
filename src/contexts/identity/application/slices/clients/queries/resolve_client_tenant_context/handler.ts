@@ -1,11 +1,11 @@
-import { ClientTenantBindingRepositoryPort } from '../../../../../domain/ports/repositories/client_tenant_binding_repository_port';
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { ClientId } from '../../../../../domain/value_objects/client_id/value';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { ClientTenantBinding } from '../../../../../domain/entities/client_tenant_binding/entity';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
+import { ClientTenantBindingRepositoryPort } from '@identity/domain/ports/repositories/client_tenant_binding_repository_port';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { ClientTenantBinding } from '@identity/domain/entities/client_tenant_binding/entity';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
 
 import type { ResolveClientTenantContextQuery } from './query';
 import type { ResolvedClientTenantContextDTO } from './dto';

@@ -1,14 +1,14 @@
-import { ClientApplicationRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
-import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider_port';
-import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
-import { SecurityAuditLoggerPort } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
-import { ClientApplication } from '../../../../../src/contexts/identity/domain/entities/client_application/aggregate';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { OriginDomain } from '../../../../../src/contexts/identity/domain/value_objects/origin_domain/value';
-import { AuthenticateClientM2MCommand } from '../../../../../src/contexts/identity/application/slices/clients/commands/authenticate_client_m2m/command';
-import { AuthenticateClientM2MCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/authenticate_client_m2m/handler';
-import { OAuth2TokenResponseDTO } from '../../../../../src/contexts/identity/application/slices/clients/dtos/oauth2_token/dto';
-import { InMemoryMetricsAdapter } from '../../../../../src/contexts/shared/infrastructure/telemetry/in_memory_metrics_adapter';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '@identity/application/ports/security/token_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { OriginDomain } from '@identity/domain/value_objects/origin_domain/value';
+import { AuthenticateClientM2MCommand } from '@identity/application/slices/clients/commands/authenticate_client_m2m/command';
+import { AuthenticateClientM2MCommandHandler } from '@identity/application/slices/clients/commands/authenticate_client_m2m/handler';
+import { OAuth2TokenResponseDTO } from '@identity/application/slices/clients/dtos/oauth2_token/dto';
+import { InMemoryMetricsAdapter } from '@shared/infrastructure/telemetry/in_memory_metrics_adapter';
 
 describe('Application Command Handler: AuthenticateClientM2MCommandHandler (RFC 6749 Client Credentials & RFC 7519 JWT)', () => {
   let clientRepository: jest.Mocked<ClientApplicationRepositoryPort>;

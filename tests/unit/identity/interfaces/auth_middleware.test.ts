@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { createAuthMiddleware } from '../../../../interfaces/http/middlewares/auth.middleware';
-import { TokenProviderPort, AuthTokenClaims } from '../../../../src/contexts/identity/application/ports/security/token_provider_port';
-import { SecurityAuditLoggerPort } from '../../../../src/contexts/identity/application/ports/security/audit_logger_port';
+import { createAuthMiddleware } from '@interfaces/http/middlewares/auth.middleware';
+import { TokenProviderPort, AuthTokenClaims } from '@identity/application/ports/security/token_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
 
 describe('HTTP Interface Middleware: createAuthMiddleware', () => {
   let tokenProvider: jest.Mocked<TokenProviderPort>;

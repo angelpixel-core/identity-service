@@ -1,8 +1,8 @@
 import type {
   KycMinLevel,
   TenantAllowedAuthMethods,
-} from '../../../../../domain/entities/tenant_policy/entity';
-import type { FederatedProviderSummary } from '../../../../ports/federation/tenant_federated_providers_port';
+} from '@identity/domain/entities/tenant_policy/entity';
+import type { FederatedProviderSummary } from '@identity/application/ports/federation/tenant_federated_providers_port';
 
 export interface PublicAuthConfigDTO {
   readonly bindingId: string;

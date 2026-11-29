@@ -1,15 +1,15 @@
-import { UserRepositoryPort } from '../../../../../src/contexts/identity/domain/ports/repositories/user_repository_port';
-import { HashProviderPort } from '../../../../../src/contexts/identity/application/ports/security/hash_provider_port';
-import { TokenProviderPort } from '../../../../../src/contexts/identity/application/ports/security/token_provider_port';
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { UserRepositoryPort } from '@identity/domain/ports/repositories/user_repository_port';
+import { HashProviderPort } from '@identity/application/ports/security/hash_provider_port';
+import { TokenProviderPort } from '@identity/application/ports/security/token_provider_port';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 import {
   DomainValidationError,
   ConflictError,
-} from '../../../../../src/contexts/identity/domain/exceptions/user/error';
-import { RegisterUserCommand } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/register_user/command';
-import { RegisterUserCommandHandler } from '../../../../../src/contexts/identity/application/slices/auth_users/commands/register_user/handler';
+} from '@identity/domain/exceptions/user/error';
+import { RegisterUserCommand } from '@identity/application/slices/auth_users/commands/register_user/command';
+import { RegisterUserCommandHandler } from '@identity/application/slices/auth_users/commands/register_user/handler';
 
 describe('Application Command Handler: RegisterUserCommandHandler', () => {
   let userRepository: jest.Mocked<UserRepositoryPort>;

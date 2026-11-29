@@ -1,4 +1,4 @@
-import { AuthorizationCode } from '../../entities/authorization_code/entity';
+import { AuthorizationCode } from '@identity/domain/entities/authorization_code/entity';
 
 /**
  * Secondary Port (SPI): AuthorizationCodeRepositoryPort

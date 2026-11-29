@@ -1,5 +1,5 @@
-import { UserKycVerification } from '../../entities/kyc_verification/entity';
-import { TenantId } from '../../value_objects/tenant_id/value';
+import { UserKycVerification } from '@identity/domain/entities/kyc_verification/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * Secondary Port (SPI): UserKycVerificationRepositoryPort (US-37)

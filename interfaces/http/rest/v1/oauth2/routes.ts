@@ -1,7 +1,7 @@
 import type { Express } from 'express';
-import type { HttpContainer } from '../../../container';
-import { tenantContextMiddleware } from '../../../middlewares/tenant_context.middleware';
-import { createClientAuthorizationGuard } from '../../../guards/client_authorization.guard';
+import type { HttpContainer } from '@interfaces/http/container';
+import { tenantContextMiddleware } from '@interfaces/http/middlewares/tenant_context.middleware';
+import { createClientAuthorizationGuard } from '@interfaces/http/guards/client_authorization.guard';
 
 export function registerOAuth2Routes(app: Express, container: HttpContainer): void {
   const {

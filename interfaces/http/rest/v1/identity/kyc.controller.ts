@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
-import { GetKycStatusQueryHandler } from '../../../../../src/contexts/identity/application/slices/kyc/queries/get_kyc_status/handler';
-import { ProcessKycWebhookCommandHandler } from '../../../../../src/contexts/identity/application/slices/kyc/commands/process_kyc_webhook/handler';
-import { StartKycVerificationCommandHandler } from '../../../../../src/contexts/identity/application/slices/kyc/commands/start_kyc_verification/handler';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { GetKycStatusQueryHandler } from '@identity/application/slices/kyc/queries/get_kyc_status/handler';
+import { ProcessKycWebhookCommandHandler } from '@identity/application/slices/kyc/commands/process_kyc_webhook/handler';
+import { StartKycVerificationCommandHandler } from '@identity/application/slices/kyc/commands/start_kyc_verification/handler';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 import { parseBodyWithSchema } from '../shared/caller_context';
 import { ProcessKycWebhookSchema, StartKycSessionSchema } from './identity.schemas';
 

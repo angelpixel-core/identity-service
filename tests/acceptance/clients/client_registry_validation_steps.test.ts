@@ -1,6 +1,6 @@
 import http from 'http';
 import request from 'supertest';
-import { createApp } from '../../../interfaces/http/server';
+import { createApp } from '@interfaces/http/server';
 
 describe('Feature: Dynamic Client Registry and Origin Validation', () => {
   let server: http.Server;

@@ -4,7 +4,7 @@ if (process.env.NODE_ENV !== 'test' && !process.env.JEST_WORKER_ID) {
 }
 
 import express, { Express, Request, Response, NextFunction } from 'express';
-import { createMetricsMiddleware } from '../../src/contexts/shared/infrastructure/telemetry/metrics_middleware';
+import { createMetricsMiddleware } from '@shared/infrastructure/telemetry/metrics_middleware';
 import { traceContextMiddleware } from './middlewares/trace_context.middleware';
 import { cookiesMiddleware } from './middlewares/cookies.middleware';
 import { createContainer, type AppDependencies } from './container';

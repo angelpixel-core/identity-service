@@ -1,5 +1,5 @@
 import { z, type ZodError } from 'zod';
-import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
 
 const SUPPORTED_GRANT_TYPES = new Set([
   'client_credentials',

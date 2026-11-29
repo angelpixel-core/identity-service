@@ -1,8 +1,8 @@
 import {
   InvalidTenantPolicyError,
   TenantPolicy,
-} from '../../../../../src/contexts/identity/domain/entities/tenant_policy/entity';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+} from '@identity/domain/entities/tenant_policy/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 describe('Unit: US-30 TenantPolicy Domain Aggregate', () => {
   it('should provide a safe default policy via defaultFor() when no custom policy is persisted', () => {

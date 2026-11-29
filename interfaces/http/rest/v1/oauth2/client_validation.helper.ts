@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import type { ClientValidationErrorCode } from '../../../../../src/contexts/identity/application/slices/clients/dtos/client_validation/dto';
+import type { ClientValidationErrorCode } from '@identity/application/slices/clients/dtos/client_validation/dto';
 
 /**
  * Mapa de traducción de códigos de error de aplicación a códigos de estado HTTP estándar OAuth2/OIDC.

@@ -1,6 +1,6 @@
-import { TenantPolicyRepositoryPort } from '../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantPolicy } from '../../../../domain/entities/tenant_policy/entity';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 /**
  * In-Memory Adapter: InMemoryTenantPolicyRepository (US-30)

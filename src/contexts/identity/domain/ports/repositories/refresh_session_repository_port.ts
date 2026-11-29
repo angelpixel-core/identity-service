@@ -1,4 +1,4 @@
-import { RefreshSession } from '../../entities/refresh_session/aggregate';
+import { RefreshSession } from '@identity/domain/entities/refresh_session/aggregate';
 
 /**
  * Secondary Port (SPI): RefreshSessionRepositoryPort

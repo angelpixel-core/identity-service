@@ -1,5 +1,5 @@
-import { DependencyProbe } from '../../../domain/health/dependency_probe';
-import { ProbeResult } from '../../../domain/health/health_types';
+import { DependencyProbe } from '@shared/domain/health/dependency_probe';
+import { ProbeResult } from '@shared/domain/health/health_types';
 
 export interface KeyVaultProvider {
   getJwks(): Promise<{ keys: readonly unknown[] }>;

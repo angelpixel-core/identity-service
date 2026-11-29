@@ -1,7 +1,7 @@
-import { InMemoryAuthorizationCodeRepository } from '../../../../../src/contexts/identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
-import { AuthorizationCode } from '../../../../../src/contexts/identity/domain/entities/authorization_code/entity';
-import { ClientId } from '../../../../../src/contexts/identity/domain/value_objects/client_id/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { InMemoryAuthorizationCodeRepository } from '@identity/infrastructure/persistence/repositories/authorization_code/in_memory_repository';
+import { AuthorizationCode } from '@identity/domain/entities/authorization_code/entity';
+import { ClientId } from '@identity/domain/value_objects/client_id/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
 
 describe('Infrastructure Repository: InMemoryAuthorizationCodeRepository', () => {
   let repository: InMemoryAuthorizationCodeRepository;

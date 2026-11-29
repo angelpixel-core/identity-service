@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { SecretWatcherService } from '../../../../../src/contexts/identity/infrastructure/security/secret_watcher_service';
+import { SecretWatcherService } from '@identity/infrastructure/security/secret_watcher_service';
 import {
   SecurityAuditEvent,
   SecurityAuditLoggerPort,
-} from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
+} from '@identity/application/ports/security/audit_logger_port';
 
 class MockAuditLogger implements SecurityAuditLoggerPort {
   public loggedEvents: SecurityAuditEvent[] = [];

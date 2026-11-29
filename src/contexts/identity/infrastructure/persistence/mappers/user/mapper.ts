@@ -1,8 +1,8 @@
-import { User } from '../../../../domain/entities/user/aggregate';
-import { Email } from '../../../../domain/value_objects/email/value';
-import { PhoneNumber } from '../../../../domain/value_objects/phone_number/value';
-import { TenantId } from '../../../../domain/value_objects/tenant_id/value';
-import { UserDatabaseModel } from '../../models/user/model';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { PhoneNumber } from '@identity/domain/value_objects/phone_number/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { UserDatabaseModel } from '@identity/infrastructure/persistence/models/user/model';
 
 /**
  * Data Mapper: UserMapper

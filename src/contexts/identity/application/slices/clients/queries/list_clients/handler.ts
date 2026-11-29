@@ -1,6 +1,6 @@
-import { ClientApplication } from '../../../../../domain/entities/client_application/aggregate';
-import { ClientApplicationRepositoryPort } from '../../../../../domain/ports/repositories/client_application_repository_port';
-import { ClientSafeViewDTO, toClientSafeViewDTO } from '../../commands/register_client/handler';
+import { ClientApplication } from '@identity/domain/entities/client_application/aggregate';
+import { ClientApplicationRepositoryPort } from '@identity/domain/ports/repositories/client_application_repository_port';
+import { ClientSafeViewDTO, toClientSafeViewDTO } from '@identity/application/slices/clients/commands/register_client/handler';
 
 import type { ListClientsQuery } from './query';
 

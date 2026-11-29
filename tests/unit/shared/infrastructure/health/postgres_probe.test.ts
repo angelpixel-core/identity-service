@@ -1,7 +1,7 @@
 import {
   PostgresProbe,
   SqlQueryClient,
-} from '../../../../../src/contexts/shared/infrastructure/health/probes/postgres_probe';
+} from '@shared/infrastructure/health/probes/postgres_probe';
 
 describe('Infrastructure Health Probe: PostgresProbe (US-22)', () => {
   it('should return status OK when database query succeeds', async () => {

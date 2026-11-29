@@ -1,7 +1,7 @@
-import { Email } from '../../../../../src/contexts/identity/domain/value_objects/email/value';
-import { TenantId } from '../../../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-import { User } from '../../../../../src/contexts/identity/domain/entities/user/aggregate';
-import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
+import { Email } from '@identity/domain/value_objects/email/value';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { User } from '@identity/domain/entities/user/aggregate';
+import { DomainValidationError } from '@identity/domain/exceptions/user/error';
 
 describe('Aggregate Root: User', () => {
   const validId = 'usr-12345678-abcd';

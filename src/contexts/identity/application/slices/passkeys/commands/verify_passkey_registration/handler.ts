@@ -1,15 +1,15 @@
 import { randomUUID } from 'crypto';
-import { WebAuthnCredential } from '../../../../../domain/entities/webauthn_credential/entity';
-import { WebAuthnCredentialRepositoryPort } from '../../../../../domain/ports/repositories/webauthn_credential_repository_port';
-import { TenantPolicy } from '../../../../../domain/entities/tenant_policy/entity';
-import { TenantPolicyRepositoryPort } from '../../../../../domain/ports/repositories/tenant_policy_repository_port';
-import { TenantId } from '../../../../../domain/value_objects/tenant_id/value';
-import { OAuth2AuthenticationError } from '../../../../../domain/exceptions/oauth2/error';
-import { CacheProviderPort } from '../../../../ports/cache/cache_provider_port';
-import { SecurityAuditLoggerPort } from '../../../../ports/security/audit_logger_port';
-import { WebAuthnVerifierPort } from '../../../../ports/security/webauthn_verifier_port';
-import { InMemorySecurityAuditLogger } from '../../../../../infrastructure/logging/memory_security_audit_logger';
-import { PasskeySummaryDTO, toPasskeySummaryDTO } from '../../dtos/dto';
+import { WebAuthnCredential } from '@identity/domain/entities/webauthn_credential/entity';
+import { WebAuthnCredentialRepositoryPort } from '@identity/domain/ports/repositories/webauthn_credential_repository_port';
+import { TenantPolicy } from '@identity/domain/entities/tenant_policy/entity';
+import { TenantPolicyRepositoryPort } from '@identity/domain/ports/repositories/tenant_policy_repository_port';
+import { TenantId } from '@identity/domain/value_objects/tenant_id/value';
+import { OAuth2AuthenticationError } from '@identity/domain/exceptions/oauth2/error';
+import { CacheProviderPort } from '@identity/application/ports/cache/cache_provider_port';
+import { SecurityAuditLoggerPort } from '@identity/application/ports/security/audit_logger_port';
+import { WebAuthnVerifierPort } from '@identity/application/ports/security/webauthn_verifier_port';
+import { InMemorySecurityAuditLogger } from '@identity/infrastructure/logging/memory_security_audit_logger';
+import { PasskeySummaryDTO, toPasskeySummaryDTO } from '@identity/application/slices/passkeys/dtos/dto';
 import { VerifyPasskeyRegistrationCommand } from './command';
 
 export type { VerifyPasskeyRegistrationCommand } from './command';

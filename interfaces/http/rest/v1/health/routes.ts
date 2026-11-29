@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import type { HttpContainer } from '../../../container';
+import type { HttpContainer } from '@interfaces/http/container';
 
 export function registerHealthRoutes(app: Express, container: HttpContainer): void {
   const { healthController, metricsController } = container.controllers;
