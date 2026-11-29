@@ -96,7 +96,7 @@ jobs:
         run: |
           npm run test:sdk
           npm run build:sdk
-          npm --prefix sdks/typescript pack --pack-destination /tmp
+          (cd sdks/typescript && npm pack --pack-destination /tmp)
 
       - name: Quality Gate 3 - Integration Tests
         run: npm run test:integration
