@@ -1,25 +1,26 @@
 import { AsymmetricKeyProviderPort } from '@identity/domain/ports/crypto/asymmetric_key_provider_port';
 
-const DEV_EMAIL_MAP: Record<string, string> = {
-  dev_google_jit_2026: 'valeria.mendoza@acme-corp.com',
-  dev_google_link_2026: 'lead.architect@acme-corp.com',
-  dev_msft_sso_2026: 'carlos.ibanez@acme-corp.com',
-  dev_unverified_2026: 'unverified.attacker@acme-corp.com',
-};
+export interface DevFederationFixture {
+  readonly sub?: string;
+  readonly email?: string;
+  readonly emailVerified?: boolean;
+  readonly name?: string;
+}
 
-const DEV_SUB_MAP: Record<string, string> = {
-  dev_google_jit_2026: 'google-sub-jit-2026',
-  dev_google_link_2026: 'google-sub-linked-2026',
-  dev_msft_sso_2026: 'msft-sub-2026',
-  dev_unverified_2026: 'google-sub-unverified-2026',
-};
+export interface CreateDevFederationHttpClientOptions {
+  readonly fixtures?: Record<string, DevFederationFixture>;
+}
 
-const DEV_NAME_MAP: Record<string, string> = {
-  dev_google_jit_2026: 'Valeria Mendoza (Google SSO)',
-  dev_google_link_2026: 'Sofia Valenzuela (Linked Google)',
-  dev_msft_sso_2026: 'Carlos Ibanez (Microsoft Entra)',
-  dev_unverified_2026: 'Unverified External Account',
-};
+function loadEnvFixtures(): Record<string, DevFederationFixture> {
+  const raw = process.env.DEV_FEDERATION_FIXTURES_JSON;
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, DevFederationFixture>) : {};
+  } catch {
+    return {};
+  }
+}
 
 async function handleDevJwksRequest(
   url: string,
@@ -39,24 +40,33 @@ async function handleDevJwksRequest(
   return localJwks;
 }
 
+function resolveDevFixtureClaims(code: string, fixture?: DevFederationFixture) {
+  const f = fixture ?? {};
+  return {
+    sub: f.sub || `dev-sub-${code}`,
+    email: f.email || `${code}@acme-corp.com`,
+    email_verified: f.emailVerified ?? !code.includes('unverified'),
+    name: f.name || 'Federated Demo User',
+  };
+}
+
 async function handleDevTokenRequest(
   url: string,
   code: string,
   nonce: string | undefined,
-  asymmetricKeyProvider: AsymmetricKeyProviderPort
+  asymmetricKeyProvider: AsymmetricKeyProviderPort,
+  fixtures: Record<string, DevFederationFixture>
 ): Promise<Record<string, unknown>> {
   const isMicrosoft = url.includes('microsoft');
+  const claims = resolveDevFixtureClaims(code, fixtures[code]);
   const idToken = await asymmetricKeyProvider.signToken(
     {
       iss: isMicrosoft ? 'https://login.microsoftonline.com/common/v2.0' : 'https://accounts.google.com',
       aud: isMicrosoft
         ? process.env.MICROSOFT_CLIENT_ID || 'mock-msft-client-id'
         : process.env.GOOGLE_CLIENT_ID || 'mock-google-client-id',
-      sub: DEV_SUB_MAP[code] || `dev-sub-${code}`,
       ...(isMicrosoft ? { oid: `oid-${code}` } : {}),
-      email: DEV_EMAIL_MAP[code] || `${code}@acme-corp.com`,
-      email_verified: code !== 'dev_unverified_2026',
-      name: DEV_NAME_MAP[code] || 'Federated Demo User',
+      ...claims,
       ...(nonce ? { nonce } : {}),
     },
     { expiresIn: 3600 }
@@ -66,14 +76,20 @@ async function handleDevTokenRequest(
 
 /**
  * Fábrica del cliente HTTP para proveedores OIDC en entornos locales o de prueba.
- * Emula respuestas de Google y Microsoft Entra ID para códigos que empiezan con 'dev_'.
+ * Emula respuestas OIDC para códigos `dev_*` usando fixtures inyectables o derivación determinista.
  */
 export function createDevFederationHttpClient(
-  asymmetricKeyProvider: AsymmetricKeyProviderPort
+  asymmetricKeyProvider: AsymmetricKeyProviderPort,
+  options?: CreateDevFederationHttpClientOptions
 ): ((url: string, init?: RequestInit) => Promise<Record<string, unknown>>) | undefined {
   if (process.env.NODE_ENV === 'production') {
     return undefined;
   }
+
+  const fixtures: Record<string, DevFederationFixture> = {
+    ...loadEnvFixtures(),
+    ...(options?.fixtures ?? {}),
+  };
 
   return async (url: string, init?: RequestInit): Promise<Record<string, unknown>> => {
     if (url.includes('certs') || url.includes('keys')) {
@@ -83,7 +99,13 @@ export function createDevFederationHttpClient(
       const params = new URLSearchParams(String(init.body));
       const code = params.get('code') || '';
       if (code.startsWith('dev_')) {
-        return handleDevTokenRequest(url, code, params.get('nonce') || undefined, asymmetricKeyProvider);
+        return handleDevTokenRequest(
+          url,
+          code,
+          params.get('nonce') || undefined,
+          asymmetricKeyProvider,
+          fixtures
+        );
       }
     }
     const res = await fetch(url, init);

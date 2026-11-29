@@ -105,8 +105,9 @@ export class JwksTokenVerifier {
       if (key.kid && key.kty === 'RSA') {
         try {
           newMap.set(key.kid, crypto.createPublicKey({ key, format: 'jwk' }));
-        } catch {
-          // ignore invalid individual keys
+        } catch (err: unknown) {
+          const reason = err instanceof Error ? err.message : String(err);
+          throw new Error(`Invalid RSA JWK for kid "${key.kid}": ${reason}`);
         }
       }
     }

@@ -84,7 +84,7 @@ export class GenericOidcAdapter implements ExternalIdentityProviderPort {
       ((jwksUri, httpClient) => new JwksTokenVerifier({ jwksUri, httpClient }));
   }
 
-  private getExplicitDiscoveryMetadata(): OidcDiscoveryMetadata | null {
+  private getExplicitDiscoveryMetadata(): OidcDiscoveryMetadata | undefined {
     if (this.explicitAuthEndpoint && this.explicitTokenEndpoint && this.explicitJwksUri) {
       return {
         authorization_endpoint: this.explicitAuthEndpoint,
@@ -93,7 +93,7 @@ export class GenericOidcAdapter implements ExternalIdentityProviderPort {
         issuer: this.issuerUrl,
       };
     }
-    return null;
+    return undefined;
   }
 
   private mergeDiscoveryEndpoints(
