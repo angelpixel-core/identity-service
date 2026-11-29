@@ -467,7 +467,7 @@
 │           ├── contexts
 │           │   ├── auth
 │           │   │   ├── data
-│           │   │   │   └── auth_portal_api.ts
+│           │   │   │   └── auth_portal.api.ts
 │           │   │   └── ui
 │           │   │       ├── components
 │           │   │       │   ├── FederationPanel
@@ -477,17 +477,20 @@
 │           │   │       │   │   ├── OidcDiscoveryPanel.tsx
 │           │   │       │   │   └── index.ts
 │           │   │       │   └── PkceAndSessionsPanel
+│           │   │       │       ├── PkceAndSessionsPanel.stories.tsx
 │           │   │       │       ├── PkceAndSessionsPanel.tsx
 │           │   │       │       └── index.ts
 │           │   │       └── views
-│           │   │           ├── AuthPortal.stories.tsx
-│           │   │           └── AuthPortalView.tsx
+│           │   │           └── AuthPortalView
+│           │   │               ├── AuthPortalView.stories.tsx
+│           │   │               ├── AuthPortalView.tsx
+│           │   │               └── index.ts
 │           │   ├── identity
 │           │   │   ├── data
-│           │   │   │   ├── api.ts
-│           │   │   │   ├── client_validation_api.ts
-│           │   │   │   ├── kyc_api.ts
-│           │   │   │   ├── passkeys_api.ts
+│           │   │   │   ├── client_validation.api.ts
+│           │   │   │   ├── identity.api.ts
+│           │   │   │   ├── kyc.api.ts
+│           │   │   │   ├── passkeys.api.ts
 │           │   │   │   └── profile_cache.ts
 │           │   │   ├── domain
 │           │   │   │   └── types.ts
@@ -498,12 +501,15 @@
 │           │   │       │   │   ├── ClientAuthorizationGuard.tsx
 │           │   │       │   │   └── index.ts
 │           │   │       │   ├── KycVerificationPanel
+│           │   │       │   │   ├── KycVerificationPanel.stories.tsx
 │           │   │       │   │   ├── KycVerificationPanel.tsx
 │           │   │       │   │   └── index.ts
 │           │   │       │   ├── LoginForm
+│           │   │       │   │   ├── LoginForm.stories.tsx
 │           │   │       │   │   ├── LoginForm.tsx
 │           │   │       │   │   └── index.ts
 │           │   │       │   ├── PasskeysPanel
+│           │   │       │   │   ├── PasskeysPanel.stories.tsx
 │           │   │       │   │   ├── PasskeysPanel.tsx
 │           │   │       │   │   └── index.ts
 │           │   │       │   ├── RegisterForm
@@ -518,7 +524,7 @@
 │           │   │           └── useUserProfile.ts
 │           │   ├── platform
 │           │   │   ├── data
-│           │   │   │   └── platform_api.ts
+│           │   │   │   └── platform.api.ts
 │           │   │   └── ui
 │           │   │       ├── components
 │           │   │       │   ├── AuditExplorerPanel
@@ -537,23 +543,28 @@
 │           │   │       │   │   ├── TenantPoliciesPanel.tsx
 │           │   │       │   │   └── index.ts
 │           │   │       │   └── VaultAndRotationPanel
+│           │   │       │       ├── VaultAndRotationPanel.stories.tsx
 │           │   │       │       ├── VaultAndRotationPanel.tsx
 │           │   │       │       └── index.ts
 │           │   │       └── views
-│           │   │           ├── PlatformConsole.stories.tsx
-│           │   │           └── PlatformConsoleView.tsx
+│           │   │           └── PlatformConsoleView
+│           │   │               ├── PlatformConsoleView.stories.tsx
+│           │   │               ├── PlatformConsoleView.tsx
+│           │   │               └── index.ts
 │           │   └── tenant
 │           │       ├── data
-│           │       │   └── tenant_api.ts
+│           │       │   └── tenant.api.ts
 │           │       └── ui
 │           │           ├── components
 │           │           │   ├── ClientRegistryPanel
 │           │           │   │   ├── ClientRegistryPanel.tsx
 │           │           │   │   └── index.ts
 │           │           │   ├── M2mPlaygroundPanel
+│           │           │   │   ├── M2mPlaygroundPanel.stories.tsx
 │           │           │   │   ├── M2mPlaygroundPanel.tsx
 │           │           │   │   └── index.ts
 │           │           │   ├── RlsAndCrossTenantLabPanel
+│           │           │   │   ├── RlsAndCrossTenantLabPanel.stories.tsx
 │           │           │   │   ├── RlsAndCrossTenantLabPanel.tsx
 │           │           │   │   └── index.ts
 │           │           │   ├── TenantFederatedProvidersPanel
@@ -563,8 +574,10 @@
 │           │           │       ├── TenantPolicyPanel.tsx
 │           │           │       └── index.ts
 │           │           └── views
-│           │               ├── TenantConsole.stories.tsx
-│           │               └── TenantConsoleView.tsx
+│           │               └── TenantConsoleView
+│           │                   ├── TenantConsoleView.stories.tsx
+│           │                   ├── TenantConsoleView.tsx
+│           │                   └── index.ts
 │           ├── design-system
 │           │   ├── components
 │           │   │   └── M3Primitives
@@ -1308,4 +1321,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-386 directories, 923 files
+389 directories, 933 files
