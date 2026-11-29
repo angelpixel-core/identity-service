@@ -15,6 +15,36 @@ export interface SecurityPosturePanelProps {
   session: AuthSession;
 }
 
+function extractTraceHeaderFromError(err: unknown): string | null | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  return (err as { traceHeader?: string | null }).traceHeader;
+}
+
+function PostureGovernanceStrip({ governance }: { governance: PlatformPosturePayload['governance'] }) {
+  const operatorId = governance.actor.userId ?? 'N/A';
+  return (
+    <section className="m3-governance-strip" aria-label="Gobernanza Root">
+      <div className="m3-governance-meta">
+        <span className="m3-governance-meta__item">
+          <span className="m3-governance-meta__label">Inquilino:</span>
+          <strong>{governance.rootTenantId}</strong>
+        </span>
+        <span className="m3-governance-meta__item">
+          <span className="m3-governance-meta__label">Operador:</span>
+          <code className="m3-mono-truncate" title={operatorId}>
+            {operatorId}
+          </code>
+        </span>
+        <span className="m3-governance-meta__item">
+          <span className="m3-governance-meta__label">Roles:</span>
+          <strong>{governance.actor.roles.join(', ')}</strong>
+        </span>
+      </div>
+      <M3Chip label={governance.adr} tone="primary" />
+    </section>
+  );
+}
+
 /**
  * Panel de Postura de Seguridad y Gobernanza Root (Solo Lectura — US-12 a US-15, US-18).
  */
@@ -32,7 +62,7 @@ export function SecurityPosturePanel({ session }: SecurityPosturePanelProps) {
       setTraceHeader(result.traceHeader);
       setPosture(result.posture);
     } catch (err: unknown) {
-      const traceMaybe = (err as { traceHeader?: string | null } | null)?.traceHeader;
+      const traceMaybe = extractTraceHeaderFromError(err);
       if (traceMaybe) setTraceHeader(traceMaybe);
       setError(err instanceof Error ? err.message : 'Error de red consultando postura');
     } finally {
@@ -69,28 +99,7 @@ export function SecurityPosturePanel({ session }: SecurityPosturePanelProps) {
               <M3Chip label={`DB TLS: ${posture.securityPosture.databaseTls.minVersion}`} tone="primary" />
             </div>
 
-            <section className="m3-governance-strip" aria-label="Gobernanza Root">
-              <div className="m3-governance-meta">
-                <span className="m3-governance-meta__item">
-                  <span className="m3-governance-meta__label">Inquilino:</span>
-                  <strong>{posture.governance.rootTenantId}</strong>
-                </span>
-                <span className="m3-governance-meta__item">
-                  <span className="m3-governance-meta__label">Operador:</span>
-                  <code
-                    className="m3-mono-truncate"
-                    title={posture.governance.actor.userId ?? 'N/A'}
-                  >
-                    {posture.governance.actor.userId ?? 'N/A'}
-                  </code>
-                </span>
-                <span className="m3-governance-meta__item">
-                  <span className="m3-governance-meta__label">Roles:</span>
-                  <strong>{posture.governance.actor.roles.join(', ')}</strong>
-                </span>
-              </div>
-              <M3Chip label={posture.governance.adr} tone="primary" />
-            </section>
+            <PostureGovernanceStrip governance={posture.governance} />
 
             <div className="m3-posture-grid">
               <section className="m3-posture-card" aria-label="Infraestructura Cloud y Entrega">

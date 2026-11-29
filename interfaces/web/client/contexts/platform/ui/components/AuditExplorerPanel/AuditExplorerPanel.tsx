@@ -14,45 +14,19 @@ import {
   M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
+import {
+  appendStreamedEvent,
+  AuditExplorerTable,
+  AuditPaginationFooter,
+  KNOWN_EVENT_TYPES,
+  KNOWN_SEVERITIES,
+} from './AuditExplorerTable';
 
 export type { AuditEventRecord, AuditEventsPayload };
 
 export interface AuditExplorerPanelProps {
   session: AuthSession;
 }
-
-function appendStreamedEvent(
-  prev: readonly AuditEventRecord[],
-  incoming: AuditEventRecord
-): readonly AuditEventRecord[] {
-  const incomingKey = `${incoming.timestamp ?? ''}|${incoming.eventType}|${incoming.traceId ?? incoming.trace?.traceId ?? ''}`;
-  const exists = prev.some(
-    (item) =>
-      `${item.timestamp ?? ''}|${item.eventType}|${item.traceId ?? item.trace?.traceId ?? ''}` ===
-      incomingKey
-  );
-  if (exists) return prev;
-  return [incoming, ...prev].slice(0, 50);
-}
-
-const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50] as const;
-
-const KNOWN_SEVERITIES = ['INFO', 'WARN', 'ERROR', 'ALERT', 'CRITICAL'] as const;
-
-const KNOWN_EVENT_TYPES = [
-  'AUTH_LOGIN_SUCCESS',
-  'AUTH_LOGIN_FAILURE',
-  'TOKEN_ISSUED',
-  'TOKEN_REVOKED',
-  'REFRESH_ROTATED',
-  'CROSS_TENANT_VIOLATION',
-  'CLIENT_ORIGIN_DENIED',
-  'SECRET_ROTATION_SUCCESS',
-  'SECRET_ROTATION_FAILURE',
-  'FEDERATION_CALLBACK_PROCESSED',
-  'FEDERATION_CALLBACK_FAILED',
-  'PLATFORM_OPERATOR_CROSS_TENANT_ACTION',
-] as const;
 
 /**
  * Explorador Forense de Auditoría Estructurada (US-19 & ADR-0009).
@@ -313,151 +287,26 @@ export function AuditExplorerPanel({ session }: AuditExplorerPanelProps) {
         </div>
 
         <div className="m3-stack" data-testid="audit-events-list" style={{ marginTop: '0.85rem' }}>
-          <div className="m3-audit-table-wrap">
-            <table className="m3-audit-table">
-              <thead>
-                <tr>
-                  <th>Severidad</th>
-                  <th>Evento</th>
-                  <th>Estado</th>
-                  <th>Tenant</th>
-                  <th>Trace ID</th>
-                  <th>
-                    <button
-                      type="button"
-                      className="m3-sort-btn"
-                      onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-                      aria-label="Ordenar por Timestamp"
-                    >
-                      <span>Timestamp</span>
-                      <span aria-hidden="true">{sortOrder === 'desc' ? '↓' : '↑'}</span>
-                    </button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleEvents.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="m3-muted" style={{ textAlign: 'center', padding: '1.25rem' }}>
-                      No se encontraron eventos para los filtros actuales.
-                    </td>
-                  </tr>
-                ) : (
-                  visibleEvents.map((ev, index) => {
-                    const traceId = ev.traceId ?? ev.trace?.traceId;
-                    const sevTone =
-                      ev.severity === 'CRITICAL' || ev.severity === 'ALERT'
-                        ? 'error'
-                        : ev.severity === 'WARN'
-                        ? 'warning'
-                        : 'neutral';
-                    const statusTone =
-                      ev.status === 'DENIED' || ev.status === 'FAILURE' ? 'error' : 'success';
+          <AuditExplorerTable
+            visibleEvents={visibleEvents}
+            sortOrder={sortOrder}
+            copiedTraceId={copiedTraceId}
+            onToggleSort={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
+            onCopyTraceId={(traceId) => void handleCopyTraceId(traceId)}
+          />
 
-                    return (
-                      <tr key={`${ev.eventType}-${ev.timestamp ?? index}-${index}`}>
-                        <td>
-                          <M3Chip label={ev.severity} tone={sevTone} />
-                        </td>
-                        <td>
-                          <code>{ev.eventType}</code>
-                        </td>
-                        <td>
-                          <M3Chip label={ev.status} tone={statusTone} />
-                        </td>
-                        <td>{ev.tenantId ?? '—'}</td>
-                        <td>
-                          {traceId ? (
-                            <span className="m3-trace-cell">
-                              <code className="m3-trace-short" title={traceId}>
-                                {traceId}
-                              </code>
-                              <button
-                                type="button"
-                                className="m3-copy-btn"
-                                onClick={() => void handleCopyTraceId(traceId)}
-                                title={copiedTraceId === traceId ? '¡Copiado!' : 'Copiar Trace ID'}
-                                aria-label={`Copiar Trace ID ${traceId}`}
-                              >
-                                {copiedTraceId === traceId ? (
-                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M20 6L9 17l-5-5" />
-                                  </svg>
-                                ) : (
-                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                                  </svg>
-                                )}
-                              </button>
-                            </span>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className="m3-muted">
-                          {ev.timestamp ? ev.timestamp.replace('T', ' ').slice(0, 19) : '—'}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="m3-table-footer">
-            <span>
-              {sortedEvents.length === 0
-                ? 'Mostrando 0 de 0 recientes.'
-                : `Mostrando ${startIdx + 1}–${Math.min(startIdx + pageSize, sortedEvents.length)} de ${sortedEvents.length} recientes.`}
-            </span>
-
-            <div className="m3-pagination">
-              <label htmlFor="audit-page-size">Filas:</label>
-              <select
-                id="audit-page-size"
-                className="m3-page-select"
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-              >
-                {PAGE_SIZE_OPTIONS.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-
-              {pageSize < 50 && (
-                <>
-                  <button
-                    type="button"
-                    className="m3-page-btn"
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={safePage <= 1}
-                    aria-label="Página anterior"
-                  >
-                    ◀
-                  </button>
-                  <span>
-                    {safePage} / {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    className="m3-page-btn"
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={safePage >= totalPages}
-                    aria-label="Página siguiente"
-                  >
-                    ▶
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+          <AuditPaginationFooter
+            totalEvents={sortedEvents.length}
+            startIdx={startIdx}
+            pageSize={pageSize}
+            safePage={safePage}
+            totalPages={totalPages}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+            onPageChange={setCurrentPage}
+          />
 
           <details className="m3-collapsible-json">
             <summary>Ver Payload Forense técnico (JSON — GET /api/v1/audit/events)</summary>
