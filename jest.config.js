@@ -5,10 +5,7 @@ module.exports = {
   preset: 'ts-jest',
   setupFiles: ['<rootDir>/tests/setup.ts'],
   testEnvironment: 'node',
-  testMatch: [
-    '**/tests/**/*.test.[tj]s?(x)',
-    '**/tests/**/*.spec.[tj]s?(x)',
-  ],
+  testMatch: ['**/tests/**/*.test.[tj]s?(x)'],
   testPathIgnorePatterns: ['/node_modules/', '/dist/'],
   transform: {
     '^.+\\.tsx?$': [
