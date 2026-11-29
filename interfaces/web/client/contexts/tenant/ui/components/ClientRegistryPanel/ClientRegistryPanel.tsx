@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   M3AlertBanner,
   M3Button,
-  M3Chip,
-  M3JsonViewer,
   M3TextField,
 } from '../../../../../design-system/components/M3Primitives';
 import {
@@ -18,6 +16,11 @@ import {
 } from '../../../data/tenant.api';
 import { AuthSession } from '../../../../identity/domain/types';
 import { requireWebEnv } from '../../../../../shared/config/web_runtime_config';
+import {
+  ClientOriginProbeSection,
+  ClientRegistryItemCard,
+  OneTimeSecretBanner,
+} from './ClientRegistrySections';
 
 export type { SafeOAuthClient };
 
@@ -203,46 +206,12 @@ export function ClientRegistryPanel({ session, defaultOrigin }: ClientRegistryPa
       {listError && <M3AlertBanner severity="error" title="Error" message={listError} />}
 
       {secretNotice && (
-        <div
-          className="m3-card m3-card--tonal"
-          style={{ padding: '1rem' }}
-          data-testid="client-secret-once-banner"
-        >
-          <div className="m3-panel-header">
-            <div>
-              <strong>{secretNotice.actionLabel}</strong>{' '}
-              <code>({secretNotice.clientId})</code>
-              <p className="m3-workspace-subtitle" style={{ marginTop: '0.25rem' }}>
-                Guarda este <code>client_secret</code> ahora; no volverá a mostrarse en claro.
-                {secretNotice.secretGraceExpiresAt && (
-                  <> Gracia dual hasta {secretNotice.secretGraceExpiresAt}.</>
-                )}
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <M3Button variant="outlined" onClick={handleCopySecret}>
-                {copiedSecret ? 'Copiado' : 'Copiar Secreto'}
-              </M3Button>
-              <M3Button variant="outlined" onClick={() => setSecretNotice(null)}>
-                Ocultar
-              </M3Button>
-            </div>
-          </div>
-          <pre
-            style={{
-              marginTop: '0.6rem',
-              padding: '0.5rem 0.75rem',
-              borderRadius: 'var(--md-sys-shape-corner-small)',
-              background: 'var(--md-sys-color-surface)',
-              border: '1px solid var(--md-sys-color-outline-variant)',
-              overflowX: 'auto',
-              fontFamily: 'var(--md-sys-typescale-font-mono)',
-              fontSize: '0.82rem',
-            }}
-          >
-            {secretNotice.clientSecret}
-          </pre>
-        </div>
+        <OneTimeSecretBanner
+          secretNotice={secretNotice}
+          copiedSecret={copiedSecret}
+          onCopySecret={handleCopySecret}
+          onDismiss={() => setSecretNotice(null)}
+        />
       )}
 
       <details className="m3-lab-details" data-testid="register-client-details">
@@ -310,107 +279,30 @@ export function ClientRegistryPanel({ session, defaultOrigin }: ClientRegistryPa
       </details>
 
       <div className="m3-stack" data-testid="client-registry-list">
-        {clients.map((client) => {
-          const isBusy = actionBusyId === client.clientId;
-          const profileLabel = client.clientProfile ?? client.clientType;
-          return (
-            <div key={client.clientId} className="m3-card m3-card--outlined" style={{ padding: '1rem' }}>
-              <div className="m3-panel-header">
-                <div>
-                  <strong>{client.clientName}</strong>{' '}
-                  <code>({client.clientId})</code>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <M3Chip
-                    label={
-                      client.isActive
-                        ? `${profileLabel} · ACTIVE`
-                        : `${profileLabel} · SUSPENDED`
-                    }
-                    tone={client.isActive ? 'primary' : 'neutral'}
-                  />
-                  <M3Button
-                    variant="outlined"
-                    onClick={() => handleToggleStatus(client)}
-                    disabled={isBusy}
-                    data-testid={`toggle-client-${client.clientId}`}
-                  >
-                    {client.isActive ? 'Suspender' : 'Reactivar'}
-                  </M3Button>
-                  {client.clientType === 'confidential' && (
-                    <M3Button
-                      variant="outlined"
-                      onClick={() => handleRotateSecret(client)}
-                      disabled={isBusy}
-                      data-testid={`rotate-secret-${client.clientId}`}
-                    >
-                      Rotar Secreto
-                    </M3Button>
-                  )}
-                  <M3Button
-                    variant="outlined"
-                    onClick={() => handleInspectBindings(client.clientId)}
-                    data-testid={`view-bindings-${client.clientId}`}
-                  >
-                    Dominios
-                  </M3Button>
-                </div>
-              </div>
-              <p className="m3-workspace-subtitle" style={{ marginTop: '0.35rem' }}>
-                Origins: {client.allowedOrigins.join(', ') || '—'} · Scopes: {client.scopes.join(' ')}
-              </p>
-              {bindingsByClient[client.clientId] && (
-                <div
-                  className="m3-workspace-subtitle"
-                  style={{ marginTop: '0.35rem' }}
-                  data-testid={`tenant-bindings-${client.clientId}`}
-                >
-                  Bindings ({session.tenantId}):{' '}
-                  {(bindingsByClient[client.clientId]?.length ?? 0) === 0
-                    ? 'Ninguno'
-                    : (bindingsByClient[client.clientId] ?? [])
-                        .map((b) => `${b.customDomain ?? b.tenantId} (${b.isActive ? 'activo' : 'inactivo'})`)
-                        .join(', ')}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {clients.map((client) => (
+          <ClientRegistryItemCard
+            key={client.clientId}
+            client={client}
+            tenantId={session.tenantId}
+            isBusy={actionBusyId === client.clientId}
+            bindings={bindingsByClient[client.clientId]}
+            onToggleStatus={handleToggleStatus}
+            onRotateSecret={handleRotateSecret}
+            onInspectBindings={handleInspectBindings}
+          />
+        ))}
       </div>
 
-      <div className="m3-card m3-card--tonal" style={{ padding: '1rem' }}>
-        <h3 style={{ fontSize: '0.95rem', marginBottom: '0.75rem' }}>
-          Validador en Vivo de Origen CORS
-        </h3>
-        <div className="m3-grid-2">
-          <M3TextField
-            id="cors-client-id"
-            label="Client ID"
-            value={validateClientId}
-            onChange={(e) => setValidateClientId(e.target.value)}
-          />
-          <M3TextField
-            id="cors-origin"
-            label="Origin"
-            value={validateOrigin}
-            onChange={(e) => setValidateOrigin(e.target.value)}
-          />
-        </div>
-        <div style={{ marginTop: '0.75rem' }}>
-          <M3Button variant="filled" onClick={handleValidateOrigin} disabled={validating}>
-            Validar Origen CORS
-          </M3Button>
-        </div>
-      </div>
-
-      {validationResult !== null && (
-        <M3JsonViewer
-          title="Resultado Validación CORS"
-          badge={validationTrace ?? 'CORS'}
-          data={validationResult}
-          testId="cors-validation-viewer"
-        />
-      )}
+      <ClientOriginProbeSection
+        validateClientId={validateClientId}
+        validateOrigin={validateOrigin}
+        validating={validating}
+        validationResult={validationResult}
+        validationTrace={validationTrace}
+        onClientIdChange={setValidateClientId}
+        onOriginChange={setValidateOrigin}
+        onValidate={handleValidateOrigin}
+      />
     </div>
   );
 }
