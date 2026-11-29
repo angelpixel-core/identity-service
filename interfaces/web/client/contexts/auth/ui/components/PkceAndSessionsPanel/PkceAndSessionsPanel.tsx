@@ -11,6 +11,7 @@ import {
   revokeRefreshSession,
   rotateRefreshToken,
 } from '../../../data/auth_portal.api';
+import { requireWebEnv } from '../../../../../shared/config/web_runtime_config';
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -44,9 +45,11 @@ async function generatePkcePair(): Promise<{ verifier: string; challenge: string
  * Ejecutor de flujo Authorization Code + PKCE S256 (US-08)
  * y gestión de rotación/revocación de Refresh Tokens (US-09).
  */
-export function PkceAndSessionsPanel() {
+export function PkceAndSessionsPanel(props?: { defaultRedirectUri?: string }) {
   const [clientId, setClientId] = useState('portal-web');
-  const [redirectUri, setRedirectUri] = useState('https://portal.angelpixel.io/callback');
+  const [redirectUri, setRedirectUri] = useState(() =>
+    requireWebEnv('VITE_FEDERATION_DEV_REDIRECT_URI', props?.defaultRedirectUri)
+  );
   const [verifier, setVerifier] = useState('');
   const [challenge, setChallenge] = useState('');
   const [authCode, setAuthCode] = useState('');

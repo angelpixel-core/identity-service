@@ -25,6 +25,7 @@ function mockJsonResponse(data: unknown, status = 200) {
 
 describe('Web UI E2E Spec: US-25 /tenant Console (Clients, M2M & RLS Lab)', () => {
   beforeEach(() => {
+    process.env.VITE_DEV_DEFAULT_ORIGIN = 'https://portal.angelpixel.io';
     localStorage.setItem(
       'identity_session',
       JSON.stringify({
@@ -39,6 +40,7 @@ describe('Web UI E2E Spec: US-25 /tenant Console (Clients, M2M & RLS Lab)', () =
   });
 
   afterEach(() => {
+    delete process.env.VITE_DEV_DEFAULT_ORIGIN;
     localStorage.clear();
   });
 

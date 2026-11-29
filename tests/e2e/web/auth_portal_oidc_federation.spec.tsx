@@ -27,6 +27,15 @@ describe('Web UI E2E Spec: US-24 /auth Portal (OIDC, PKCE, Refresh & Federation)
   beforeEach(() => {
     localStorage.clear();
     window.history.pushState({}, '', '/auth');
+    process.env.VITE_FEDERATION_DEV_REDIRECT_URI = 'https://portal.angelpixel.io/callback';
+    process.env.VITE_FEDERATION_DEV_CODE_GOOGLE = 'dev_google_jit_2026';
+    process.env.VITE_FEDERATION_DEV_CODE_MICROSOFT = 'dev_microsoft_jit_2026';
+  });
+
+  afterEach(() => {
+    delete process.env.VITE_FEDERATION_DEV_REDIRECT_URI;
+    delete process.env.VITE_FEDERATION_DEV_CODE_GOOGLE;
+    delete process.env.VITE_FEDERATION_DEV_CODE_MICROSOFT;
   });
 
   it('Scenario 1: defaults to Cuenta tab with RegisterForm for unauthenticated users', () => {

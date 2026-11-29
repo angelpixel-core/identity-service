@@ -9,12 +9,12 @@ import {
 } from '../../../data/auth_portal.api';
 import { AuthSession } from '../../../../identity/domain/types';
 import {
-  DEFAULT_DEV_REDIRECT_URI,
   buildLiveRedirectUri,
   defaultDevCodeForProvider,
   extractFederatedSession,
   isLiveProviderConfigured,
   readStoredFederationResult,
+  requireDevRedirectUri,
   resolveEffectiveRedirectUri,
   resolveFederationViewFlags,
 } from './federation_panel.helpers';
@@ -39,6 +39,8 @@ export interface FederationPanelProps {
   onFederatedSession: (session: AuthSession) => void;
   federatedProviders?: readonly DynamicFederatedProviderSummary[];
   defaultTenantId?: string;
+  defaultRedirectUri?: string;
+  defaultDevCodes?: Partial<Record<'google' | 'microsoft', string>>;
 }
 
 function useFederationEffects({
@@ -90,11 +92,15 @@ export function FederationPanel({
   onFederatedSession,
   federatedProviders,
   defaultTenantId = 'acme-corp',
+  defaultRedirectUri,
+  defaultDevCodes,
 }: FederationPanelProps) {
   const [provider, setProvider] = useState<string>('google');
   const [tenantId, setTenantId] = useState(defaultTenantId);
-  const [redirectUri, setRedirectUri] = useState(DEFAULT_DEV_REDIRECT_URI);
-  const [authCode, setAuthCode] = useState('dev_google_jit_2026');
+  const [redirectUri, setRedirectUri] = useState(() => requireDevRedirectUri(defaultRedirectUri));
+  const [authCode, setAuthCode] = useState(() =>
+    defaultDevCodeForProvider(false, 'google', defaultDevCodes?.google)
+  );
   const [stateToken, setStateToken] = useState('');
   const [authorizationUrl, setAuthorizationUrl] = useState<string | null>(null);
   const [result, setResult] = useState<unknown>(null);
@@ -140,7 +146,9 @@ export function FederationPanel({
       }
       setAuthorizationUrl(loginRes.authorizationUrl);
       if (loginRes.state) setStateToken(loginRes.state);
-      setAuthCode(defaultDevCodeForProvider(isLive, selectedProvider));
+      const codeOverride =
+        selectedProvider === 'google' ? defaultDevCodes?.google : defaultDevCodes?.microsoft;
+      setAuthCode(defaultDevCodeForProvider(isLive, selectedProvider, codeOverride));
     } finally {
       setBusy(false);
     }

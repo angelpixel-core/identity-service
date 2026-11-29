@@ -17,6 +17,7 @@ import {
   validateClientOriginProbe,
 } from '../../../data/tenant.api';
 import { AuthSession } from '../../../../identity/domain/types';
+import { requireWebEnv } from '../../../../../shared/config/web_runtime_config';
 
 export type { SafeOAuthClient };
 
@@ -29,6 +30,7 @@ interface OneTimeSecretNotice {
 
 export interface ClientRegistryPanelProps {
   session: AuthSession;
+  defaultOrigin?: string;
 }
 
 function splitTrimmedList(raw: string, separator: string | RegExp): string[] {
@@ -41,7 +43,7 @@ function splitTrimmedList(raw: string, separator: string | RegExp): string[] {
 /**
  * Dynamic Client Registry, Lifecycle & Secret Rotation (US-03 / US-28).
  */
-export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
+export function ClientRegistryPanel({ session, defaultOrigin }: ClientRegistryPanelProps) {
   const [clients, setClients] = useState<readonly SafeOAuthClient[]>([]);
   const [loading, setLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
@@ -61,7 +63,9 @@ export function ClientRegistryPanel({ session }: ClientRegistryPanelProps) {
   >({});
 
   const [validateClientId, setValidateClientId] = useState('portal-web');
-  const [validateOrigin, setValidateOrigin] = useState('https://portal.angelpixel.io');
+  const [validateOrigin, setValidateOrigin] = useState(() =>
+    requireWebEnv('VITE_DEV_DEFAULT_ORIGIN', defaultOrigin)
+  );
   const [validationResult, setValidationResult] = useState<unknown>(null);
   const [validationTrace, setValidationTrace] = useState<string | null>(null);
   const [validating, setValidating] = useState(false);

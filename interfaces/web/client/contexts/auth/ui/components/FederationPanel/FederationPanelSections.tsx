@@ -66,7 +66,7 @@ export function FederationStatusSection({
         <M3AlertBanner
           severity="info"
           title="Modo Emulador Dev Local"
-          message="No hay credenciales OIDC reales configuradas en .env; el backend usa el emulador local con códigos dev_google_jit_2026 / dev_microsoft_jit_2026."
+          message="No hay credenciales OIDC reales configuradas en .env; el backend usa el emulador local con los códigos configurados en VITE_FEDERATION_DEV_CODE_*."
         />
       )}
     </div>

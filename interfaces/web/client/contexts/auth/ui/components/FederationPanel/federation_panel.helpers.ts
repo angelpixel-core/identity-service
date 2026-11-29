@@ -4,11 +4,18 @@ import {
   ProviderStatusEntry,
 } from '../../../data/auth_portal.api';
 import { AuthSession } from '../../../../identity/domain/types';
+import { requireWebEnv } from '../../../../../shared/config/web_runtime_config';
 
-export const DEFAULT_DEV_REDIRECT_URI = 'https://portal.angelpixel.io/callback';
+export function requireDevRedirectUri(override?: string): string {
+  return requireWebEnv('VITE_FEDERATION_DEV_REDIRECT_URI', override);
+}
 
-export function buildLiveRedirectUri(selectedProvider: string): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+export function buildLiveRedirectUri(selectedProvider: string, originOverride?: string): string {
+  const origin =
+    originOverride ?? (typeof window !== 'undefined' ? window.location?.origin : undefined);
+  if (!origin) {
+    throw new Error('Cannot resolve live federation redirect URI without window.location.origin');
+  }
   return `${origin}/api/v1/auth/federation/${selectedProvider}/callback`;
 }
 
@@ -52,9 +59,17 @@ export function extractFederatedSession(
   };
 }
 
-export function defaultDevCodeForProvider(isLive: boolean, selectedProvider: string): string {
+export function defaultDevCodeForProvider(
+  isLive: boolean,
+  selectedProvider: string,
+  override?: string
+): string {
   if (isLive) return '';
-  return selectedProvider === 'google' ? 'dev_google_jit_2026' : 'dev_microsoft_jit_2026';
+  const envKey =
+    selectedProvider === 'google'
+      ? 'VITE_FEDERATION_DEV_CODE_GOOGLE'
+      : 'VITE_FEDERATION_DEV_CODE_MICROSOFT';
+  return requireWebEnv(envKey, override);
 }
 
 export function resolveEffectiveRedirectUri(
@@ -63,9 +78,7 @@ export function resolveEffectiveRedirectUri(
   selectedProvider: string
 ): string {
   const shouldSwitchToLive =
-    isLive &&
-    (currentRedirectUri === DEFAULT_DEV_REDIRECT_URI ||
-      currentRedirectUri.includes('/api/v1/auth/federation/'));
+    isLive && !currentRedirectUri.includes('/api/v1/auth/federation/');
   return shouldSwitchToLive ? buildLiveRedirectUri(selectedProvider) : currentRedirectUri;
 }
 
