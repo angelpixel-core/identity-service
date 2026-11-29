@@ -21,3 +21,55 @@ export const LoginUserSchema = z.object({
 });
 
 export type LoginUserPayload = z.infer<typeof LoginUserSchema>;
+
+// --- KYC Verification Schemas ---
+
+export const StartKycSessionSchema = z.object({
+  level: z.string().trim().min(1).optional(),
+});
+
+export const ProcessKycWebhookSchema = z
+  .object({
+    tenantId: z.string().trim().optional(),
+    tenant_id: z.string().trim().optional(),
+    providerRef: z.string().optional(),
+    provider_ref: z.string().optional(),
+    verdict: z.string().optional(),
+    status: z.string().optional(),
+    expiresAt: z.string().nullable().optional(),
+    expires_at: z.string().nullable().optional(),
+  })
+  .passthrough();
+
+// --- WebAuthn Passkeys Schemas ---
+
+export const BeginPasskeyRegistrationSchema = z.object({
+  email: z.string().trim().min(1).optional(),
+  clientId: z.string().trim().min(1).optional(),
+  client_id: z.string().trim().min(1).optional(),
+});
+
+export const VerifyPasskeyRegistrationSchema = z
+  .object({
+    response: z.unknown().optional(),
+    credential: z.unknown().optional(),
+    clientId: z.string().trim().min(1).optional(),
+    client_id: z.string().trim().min(1).optional(),
+  })
+  .passthrough();
+
+export const BeginPasskeyAuthenticationSchema = z.object({
+  email: z.string().trim().min(1).optional(),
+  clientId: z.string().trim().min(1).optional(),
+  client_id: z.string().trim().min(1).optional(),
+});
+
+export const VerifyPasskeyAuthenticationSchema = z
+  .object({
+    response: z.unknown().optional(),
+    credential: z.unknown().optional(),
+    challenge: z.string().optional(),
+    clientId: z.string().trim().min(1).optional(),
+    client_id: z.string().trim().min(1).optional(),
+  })
+  .passthrough();

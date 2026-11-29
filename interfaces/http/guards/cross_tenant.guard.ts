@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
+import { extractRequestTrace } from '../rest/v1/shared/request_trace';
 
 function readTrimmedString(value: unknown): string | undefined {
   return typeof value === 'string' ? value.trim() : undefined;
@@ -18,14 +19,6 @@ function isRootSuperadminActor(req: Request, activeTenantId: string): boolean {
   const isRootScope =
     req.isRootAdmin === true || activeTenantId === TenantId.ROOT_TENANT_ID;
   return isRootScope && Boolean(req.userRoles?.includes('superadmin'));
-}
-
-function extractGuardTrace(req: Request): { requestId?: string; correlationId?: string } {
-  const requestId =
-    (req.headers && (req.headers['x-request-id'] as string | undefined)) ||
-    (req as Request & { id?: string }).id;
-  const correlationId = req.headers && (req.headers['x-correlation-id'] as string | undefined);
-  return { requestId, correlationId };
 }
 
 function buildCrossTenantDescriptor(
@@ -72,7 +65,7 @@ async function logCrossTenantEvent(
     ...descriptor,
     timestamp: new Date(),
     actor: { userId: req.userId, type: 'USER', ip: req.ip },
-    trace: extractGuardTrace(req),
+    trace: extractRequestTrace(req),
     ip: req.ip,
   });
 }

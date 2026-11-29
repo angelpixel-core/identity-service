@@ -49,7 +49,7 @@ import {
   resolveAsymmetricKeyProvider,
   resolveDatabaseRuntime,
   resolveSecretWatcher,
-} from './secrets_wiring';
+} from './secrets.wiring';
 import type { AppDependencies, InfrastructureContainer } from './types';
 
 function resolveRepository<T>(

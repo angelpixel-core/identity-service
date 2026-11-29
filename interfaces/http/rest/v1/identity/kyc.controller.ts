@@ -5,7 +5,7 @@ import { StartKycVerificationCommandHandler } from '../../../../../src/contexts/
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { parseBodyWithSchema } from '../shared/caller_context';
-import { ProcessKycWebhookSchema, StartKycSessionSchema } from './kyc.schemas';
+import { ProcessKycWebhookSchema, StartKycSessionSchema } from './identity.schemas';
 
 /**
  * REST Driver Controller: KycController (US-37)

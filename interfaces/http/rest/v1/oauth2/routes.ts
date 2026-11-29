@@ -1,7 +1,7 @@
 import type { Express } from 'express';
 import type { HttpContainer } from '../../../container';
 import { tenantContextMiddleware } from '../../../middlewares/tenant_context.middleware';
-import { clientAuthorizationMiddleware } from '../../../middlewares/client_authorization.middleware';
+import { createClientAuthorizationGuard } from '../../../guards/client_authorization.guard';
 
 export function registerOAuth2Routes(app: Express, container: HttpContainer): void {
   const {
@@ -30,7 +30,7 @@ export function registerOAuth2Routes(app: Express, container: HttpContainer): vo
   );
   app.post(
     '/api/v1/oauth2/clients/validate',
-    clientAuthorizationMiddleware(validateClientOriginHandler),
+    createClientAuthorizationGuard(validateClientOriginHandler),
     oauth2ClientController.validateClientOrigin
   );
 

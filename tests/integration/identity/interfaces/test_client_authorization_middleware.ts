@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import request from 'supertest';
-import { clientAuthorizationMiddleware } from '../../../../interfaces/http/middlewares/client_authorization.middleware';
+import { createClientAuthorizationGuard as clientAuthorizationMiddleware } from '../../../../interfaces/http/guards/client_authorization.guard';
 import { ClientApplicationRepositoryPort } from '../../../../src/contexts/identity/domain/ports/repositories/client_application_repository_port';
 import { ClientApplication } from '../../../../src/contexts/identity/domain/entities/client_application/aggregate';
 import { ClientId } from '../../../../src/contexts/identity/domain/value_objects/client_id/value';

@@ -1,9 +1,9 @@
 ---
 id: REFACTOR-03
 title: "Auditoría de Simetrías, Nomenclatura, Cohesión Estructural y Refinamiento Atómico"
-status: subetapa_2_0_completed
+status: subetapa_2_1_completed
 created_at: "2026-11-28T23:50:00-03:00"
-updated_at: "2026-11-28T23:56:00-03:00"
+updated_at: "2026-11-29T01:03:00-03:00"
 source_tree: "../TREE.txt"
 previous_roadmap: "./ROADMAP_V2.md"
 bounded_contexts:
@@ -183,11 +183,11 @@ No se debe iniciar la fase **Micro / Atómica** (edición de funciones, refactor
   - [x] Limpieza de los 9 `.DS_Store` dentro de `.agent/`.
   - [x] Corrección de `@shared/*` -> `src/contexts/shared/*` en `tsconfig.json`, `jest.config.js` e `IMPORT_CONVENTIONS.md`.
   - [x] Consolidación de referencias de árbol hacia `.agent/TREE.txt`.
-- [ ] **Sub-etapa 2.1 — Capa HTTP (`interfaces/http/`):**
-  - [ ] Reestructuración de `container.ts` + `container/` hacia `container/build_container.ts`, `container/index.ts` y `*.wiring.ts` + `types.ts`.
-  - [ ] Migración de `client_authorization.middleware.ts` -> `guards/client_authorization.guard.ts` + `createClientAuthorizationGuard` y desacoplamiento de helpers de `client.controller.ts`.
-  - [ ] Extracción de helper compartido de `request_trace` en guards y eliminación de `(req as any).id` en `secrets.controller.ts`.
-  - [ ] Renombres en `rest/v1/tenants/` (`policy.controller.ts`, `federation.controller.ts`), consolidación `identity.schemas.ts` y creación de `audit.schemas.ts` + `secrets.schemas.ts`.
+- [x] **Sub-etapa 2.1 — Capa HTTP (`interfaces/http/`):**
+  - [x] Reestructuración de `container.ts` + `container/` hacia `container/build_container.ts`, `container/index.ts` y `*.wiring.ts` + `types.ts`.
+  - [x] Migración de `client_authorization.middleware.ts` -> `guards/client_authorization.guard.ts` + `createClientAuthorizationGuard` y desacoplamiento de helpers de `client.controller.ts`.
+  - [x] Extracción de helper compartido de `request_trace` en guards y eliminación de `(req as any).id` en `secrets.controller.ts`.
+  - [x] Renombres en `rest/v1/tenants/` (`policy.controller.ts`, `federation.controller.ts`), consolidación `identity.schemas.ts` y creación de `audit.schemas.ts` + `secrets.schemas.ts`.
 - [ ] **Sub-etapa 2.2 — Frontend (`interfaces/web/client/`):**
   - [ ] Renombre unificado a `*.api.ts` en `contexts/*/data/`.
   - [ ] Agrupación `ui/views/<Name>View/{<Name>View.tsx, <Name>View.stories.tsx, index.ts}`.

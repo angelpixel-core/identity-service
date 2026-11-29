@@ -6,7 +6,7 @@ import { ClientValidationResultDTO } from '../../../src/contexts/identity/applic
 import {
   extractClientValidationParams,
   mapValidationErrorToHttpStatus,
-} from '../rest/v1/oauth2/client.controller';
+} from '../rest/v1/oauth2/client_validation.helper';
 
 /**
  * Adaptador de caché nulo (Pass-Through) utilizado cuando el middleware recibe
@@ -27,11 +27,11 @@ class PassThroughCacheAdapter implements CacheProviderPort {
 }
 
 /**
- * Middleware de Autorización de Aplicaciones Cliente.
+ * Guard de Autorización de Aplicaciones Cliente.
  * Delega la verificación de existencia, estado activo y concordancia de orígenes
  * al caso de uso `ValidateClientOriginQueryHandler`.
  */
-export function clientAuthorizationMiddleware(
+export function createClientAuthorizationGuard(
   repositoryOrHandler: ClientApplicationRepositoryPort | ValidateClientOriginQueryHandler
 ) {
   const handler =
@@ -70,3 +70,5 @@ export function clientAuthorizationMiddleware(
     }
   };
 }
+
+export const clientAuthorizationMiddleware = createClientAuthorizationGuard;

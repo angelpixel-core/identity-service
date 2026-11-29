@@ -1,12 +1,12 @@
 import type { Express } from 'express';
-import { createAuthMiddleware } from './middlewares/auth.middleware';
-import { createCrossTenantGuard } from './guards/cross_tenant.guard';
-import { createRootAdminGuard } from './guards/root_admin.guard';
-import { createInfrastructureContainer } from './container/infrastructure';
-import { buildIdentityControllers } from './container/identity_controllers';
-import { buildPlatformAndOAuth2Controllers } from './container/platform_controllers';
-import type { AppDependencies, HttpContainer, InfrastructureContainer } from './container/types';
-import type { LinkOrProvisionFederatedUserCommandHandler } from '../../src/contexts/identity/application/slices/federation/commands/link_or_provision_federated_user/handler';
+import { createAuthMiddleware } from '../middlewares/auth.middleware';
+import { createCrossTenantGuard } from '../guards/cross_tenant.guard';
+import { createRootAdminGuard } from '../guards/root_admin.guard';
+import { createInfrastructureContainer } from './infrastructure.wiring';
+import { buildIdentityControllers } from './identity_controllers.wiring';
+import { buildPlatformAndOAuth2Controllers } from './platform_controllers.wiring';
+import type { AppDependencies, HttpContainer, InfrastructureContainer } from './types';
+import type { LinkOrProvisionFederatedUserCommandHandler } from '../../../src/contexts/identity/application/slices/federation/commands/link_or_provision_federated_user/handler';
 
 export type {
   AppDependencies,
@@ -14,7 +14,7 @@ export type {
   HttpControllers,
   HttpSecurityHandlers,
   InfrastructureContainer,
-} from './container/types';
+} from './types';
 
 function bindAppLocals(
   app: Express,
@@ -46,7 +46,7 @@ function bindAppLocals(
  * Construye infraestructura, handlers, controladores, middlewares y guards,
  * y registra las dependencias esperadas en `app.locals`.
  */
-export function createContainer(app: Express, deps?: AppDependencies): HttpContainer {
+export function buildContainer(app: Express, deps?: AppDependencies): HttpContainer {
   const infrastructure = createInfrastructureContainer(app, deps);
   const identity = buildIdentityControllers(infrastructure, deps);
   const platform = buildPlatformAndOAuth2Controllers(
@@ -89,3 +89,5 @@ export function createContainer(app: Express, deps?: AppDependencies): HttpConta
     linkOrProvisionFederatedUserHandler: identity.linkOrProvisionFederatedUserHandler,
   };
 }
+
+export const createContainer = buildContainer;

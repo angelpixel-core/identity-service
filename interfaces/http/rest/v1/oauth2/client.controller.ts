@@ -1,70 +1,19 @@
 import { Request, Response, NextFunction } from 'express';
 import { ValidateClientOriginQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/validate_client_origin/handler';
 import { ListClientsQueryHandler } from '../../../../../src/contexts/identity/application/slices/clients/queries/list_clients/handler';
-import {
-  ClientValidationErrorCode,
-  ClientValidationResultDTO,
-} from '../../../../../src/contexts/identity/application/slices/clients/dtos/client_validation/dto';
+import { ClientValidationResultDTO } from '../../../../../src/contexts/identity/application/slices/clients/dtos/client_validation/dto';
 import { RegisterClientCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/register_client/handler';
 import { UpdateClientCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/update_client/handler';
 import { RotateClientSecretCommandHandler } from '../../../../../src/contexts/identity/application/slices/clients/commands/rotate_client_secret/handler';
 import { DomainValidationError } from '../../../../../src/contexts/identity/domain/exceptions/user/error';
 import { OAuth2AuthenticationError } from '../../../../../src/contexts/identity/domain/exceptions/oauth2/error';
-
-/**
- * Mapa de traducción de códigos de error de aplicación a códigos de estado HTTP estándar OAuth2/OIDC.
- */
-export function mapValidationErrorToHttpStatus(errorCode?: ClientValidationErrorCode): number {
-  switch (errorCode) {
-    case 'missing_client_id':
-    case 'invalid_client_id':
-      return 400;
-    case 'client_deactivated':
-      return 401;
-    case 'unauthorized_client_origin':
-      return 403;
-    case 'client_not_found':
-      return 404;
-    default:
-      return 400;
-  }
-}
-
-function resolveHeaderOrRefererOrigin(req: Request): string | undefined {
-  const bodyOrigin = req.body?.origin;
-  if (typeof bodyOrigin === 'string' && bodyOrigin.trim().length > 0) {
-    return bodyOrigin.trim();
-  }
-  if (typeof req.headers.origin === 'string') {
-    return req.headers.origin;
-  }
-  if (!req.headers.referer) return undefined;
-  try {
-    return new URL(req.headers.referer).origin;
-  } catch {
-    return req.headers.referer;
-  }
-}
-
-/**
- * Extrae el clientId y el origin desde los headers, body o query params de una petición Express.
- */
-export function extractClientValidationParams(req: Request): {
-  clientId?: string;
-  origin?: string;
-} {
-  const clientId =
-    (req.headers['x-client-id'] as string | undefined) ||
-    req.body?.clientId ||
-    (req.query?.client_id as string | undefined);
-
-  return {
-    clientId,
-    origin: resolveHeaderOrRefererOrigin(req),
-  };
-}
-
 import { getCallerContext } from '../shared/caller_context';
+import {
+  extractClientValidationParams,
+  mapValidationErrorToHttpStatus,
+} from './client_validation.helper';
+
+export { extractClientValidationParams, mapValidationErrorToHttpStatus };
 
 /**
  * REST Driver Controller: OAuth2ClientController

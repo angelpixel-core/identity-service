@@ -13,7 +13,7 @@ import {
   BeginPasskeyRegistrationSchema,
   VerifyPasskeyAuthenticationSchema,
   VerifyPasskeyRegistrationSchema,
-} from './passkey.schemas';
+} from './identity.schemas';
 
 /**
  * REST Driver Controller: PasskeyController (US-35)

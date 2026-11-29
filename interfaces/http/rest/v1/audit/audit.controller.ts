@@ -5,25 +5,14 @@ import type {
   SecurityAuditSeverity,
 } from '../../../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import type { ListSecurityAuditEventsQueryHandler } from '../../../../../src/contexts/identity/application/slices/governance_security/queries/list_security_audit_events/handler';
+import {
+  ALLOWED_AUDIT_FORMATS,
+  ALLOWED_AUDIT_SEVERITIES,
+  AuditEventsQuerySchema,
+} from './audit.schemas';
 
-const ALLOWED_SEVERITIES: ReadonlySet<string> = new Set([
-  'INFO',
-  'WARN',
-  'ERROR',
-  'ALERT',
-  'CRITICAL',
-]);
-
-function readTrimmedQuery(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function parseQueryLimit(rawValue: unknown): number {
-  const rawLimit = typeof rawValue === 'string' ? parseInt(rawValue, 10) : 50;
-  return Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, rawLimit)) : 50;
-}
+const SEVERITY_SET: ReadonlySet<string> = new Set(ALLOWED_AUDIT_SEVERITIES);
+const FORMAT_SET: ReadonlySet<string> = new Set(ALLOWED_AUDIT_FORMATS);
 
 function buildActiveFilterSummary(filters: SecurityAuditQueryFilters) {
   return {
@@ -51,38 +40,45 @@ function sendNdjsonResponse(res: Response, events: readonly CanonicalSecurityAud
 export class AuditController {
   constructor(private readonly listAuditEventsHandler: ListSecurityAuditEventsQueryHandler) {}
 
-  private parseQueryFilters(req: Request, res: Response): SecurityAuditQueryFilters | null {
-    const rawSeverity = readTrimmedQuery(req.query.severity)?.toUpperCase();
-    if (rawSeverity && !ALLOWED_SEVERITIES.has(rawSeverity)) {
+  private parseQueryParams(
+    req: Request,
+    res: Response
+  ): { filters: SecurityAuditQueryFilters; format: string } | null {
+    const parsed = AuditEventsQuerySchema.parse(req.query);
+
+    if (parsed.severity && !SEVERITY_SET.has(parsed.severity)) {
       res.status(400).json({
         error: 'invalid_severity',
-        message: `Invalid severity '${rawSeverity}'. Allowed values: INFO, WARN, ERROR, ALERT, CRITICAL`,
+        message: `Invalid severity '${parsed.severity}'. Allowed values: INFO, WARN, ERROR, ALERT, CRITICAL`,
+      });
+      return null;
+    }
+
+    if (!FORMAT_SET.has(parsed.format)) {
+      res.status(400).json({
+        error: 'invalid_format',
+        message: `Invalid format '${parsed.format}'. Allowed values: json, ndjson`,
       });
       return null;
     }
 
     return {
-      tenantId: readTrimmedQuery(req.query.tenantId),
-      severity: rawSeverity as SecurityAuditSeverity | undefined,
-      eventType: readTrimmedQuery(req.query.eventType)?.toUpperCase(),
-      traceId: readTrimmedQuery(req.query.traceId),
-      limit: parseQueryLimit(req.query.limit),
+      format: parsed.format,
+      filters: {
+        tenantId: parsed.tenantId,
+        severity: parsed.severity as SecurityAuditSeverity | undefined,
+        eventType: parsed.eventType,
+        traceId: parsed.traceId,
+        limit: parsed.limit,
+      },
     };
   }
 
   public getEvents = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const filters = this.parseQueryFilters(req, res);
-      if (!filters) return;
-
-      const format = (readTrimmedQuery(req.query.format) ?? 'json').toLowerCase();
-      if (format !== 'json' && format !== 'ndjson') {
-        res.status(400).json({
-          error: 'invalid_format',
-          message: `Invalid format '${format}'. Allowed values: json, ndjson`,
-        });
-        return;
-      }
+      const parsed = this.parseQueryParams(req, res);
+      if (!parsed) return;
+      const { filters, format } = parsed;
 
       const { events, bufferCapacity } = this.listAuditEventsHandler.execute(filters);
       if (format === 'ndjson') {
@@ -110,8 +106,9 @@ export class AuditController {
 
   public streamEvents = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const filters = this.parseQueryFilters(req, res);
-      if (!filters) return;
+      const parsed = this.parseQueryParams(req, res);
+      if (!parsed) return;
+      const { filters } = parsed;
 
       res.status(200);
       res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');

@@ -1,14 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import type { SecurityAuditLoggerPort } from '../../../src/contexts/identity/application/ports/security/audit_logger_port';
 import { TenantId } from '../../../src/contexts/identity/domain/value_objects/tenant_id/value';
-
-function extractRootGuardTrace(req: Request): { requestId?: string; correlationId?: string } {
-  const requestId =
-    (req.headers && (req.headers['x-request-id'] as string | undefined)) ||
-    (req as Request & { id?: string }).id;
-  const correlationId = req.headers && (req.headers['x-correlation-id'] as string | undefined);
-  return { requestId, correlationId };
-}
+import { extractRequestTrace } from '../rest/v1/shared/request_trace';
 
 async function logGovernanceDenied(
   auditLogger: SecurityAuditLoggerPort | undefined,
@@ -28,7 +21,7 @@ async function logGovernanceDenied(
       type: 'USER',
       ip: req.ip,
     },
-    trace: extractRootGuardTrace(req),
+    trace: extractRequestTrace(req),
     compliance: {
       pciRequirement: '10.2.5',
       soc2Criteria: 'CC6.1',

@@ -390,18 +390,19 @@
 ├── interfaces
 │   ├── http
 │   │   ├── container
-│   │   │   ├── identity_controllers.ts
-│   │   │   ├── infrastructure.ts
-│   │   │   ├── platform_controllers.ts
-│   │   │   ├── secrets_wiring.ts
+│   │   │   ├── build_container.ts
+│   │   │   ├── identity_controllers.wiring.ts
+│   │   │   ├── index.ts
+│   │   │   ├── infrastructure.wiring.ts
+│   │   │   ├── platform_controllers.wiring.ts
+│   │   │   ├── secrets.wiring.ts
 │   │   │   └── types.ts
-│   │   ├── container.ts
 │   │   ├── guards
+│   │   │   ├── client_authorization.guard.ts
 │   │   │   ├── cross_tenant.guard.ts
 │   │   │   └── root_admin.guard.ts
 │   │   ├── middlewares
 │   │   │   ├── auth.middleware.ts
-│   │   │   ├── client_authorization.middleware.ts
 │   │   │   ├── cookies.middleware.ts
 │   │   │   ├── tenant_context.middleware.ts
 │   │   │   └── trace_context.middleware.ts
@@ -409,6 +410,7 @@
 │   │   │   └── v1
 │   │   │       ├── audit
 │   │   │       │   ├── audit.controller.ts
+│   │   │       │   ├── audit.schemas.ts
 │   │   │       │   └── routes.ts
 │   │   │       ├── docs
 │   │   │       │   └── routes.ts
@@ -424,15 +426,14 @@
 │   │   │       │   ├── auth.controller.ts
 │   │   │       │   ├── identity.schemas.ts
 │   │   │       │   ├── kyc.controller.ts
-│   │   │       │   ├── kyc.schemas.ts
 │   │   │       │   ├── passkey.controller.ts
-│   │   │       │   ├── passkey.schemas.ts
 │   │   │       │   ├── routes.ts
 │   │   │       │   └── user.controller.ts
 │   │   │       ├── oauth2
 │   │   │       │   ├── authorize.controller.ts
 │   │   │       │   ├── client.controller.ts
 │   │   │       │   ├── client_bindings.controller.ts
+│   │   │       │   ├── client_validation.helper.ts
 │   │   │       │   ├── oauth2.schemas.ts
 │   │   │       │   ├── routes.ts
 │   │   │       │   ├── session.controller.ts
@@ -449,13 +450,15 @@
 │   │   │       ├── routes.ts
 │   │   │       ├── secrets
 │   │   │       │   ├── routes.ts
-│   │   │       │   └── secrets.controller.ts
+│   │   │       │   ├── secrets.controller.ts
+│   │   │       │   └── secrets.schemas.ts
 │   │   │       ├── shared
-│   │   │       │   └── caller_context.ts
+│   │   │       │   ├── caller_context.ts
+│   │   │       │   └── request_trace.ts
 │   │   │       └── tenants
+│   │   │           ├── federation.controller.ts
+│   │   │           ├── policy.controller.ts
 │   │   │           ├── routes.ts
-│   │   │           ├── tenant_federation.controller.ts
-│   │   │           ├── tenant_policy.controller.ts
 │   │   │           └── tenants.schemas.ts
 │   │   └── server.ts
 │   └── web
@@ -1305,4 +1308,4 @@
 ├── tsconfig.json
 └── vite.config.mts
 
-386 directories, 920 files
+386 directories, 923 files
