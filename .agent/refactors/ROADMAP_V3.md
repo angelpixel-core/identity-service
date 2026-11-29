@@ -1,9 +1,9 @@
 ---
 id: REFACTOR-03
 title: "Auditoría de Simetrías, Nomenclatura, Cohesión Estructural y Refinamiento Atómico"
-status: etapa_2_completed
+status: completed
 created_at: "2026-11-28T23:50:00-03:00"
-updated_at: "2026-11-29T03:33:00-03:00"
+updated_at: "2026-11-29T14:40:00-03:00"
 source_tree: "../TREE.txt"
 previous_roadmap: "./ROADMAP_V2.md"
 bounded_contexts:
@@ -204,5 +204,8 @@ No se debe iniciar la fase **Micro / Atómica** (edición de funciones, refactor
 - [x] **Sub-etapa 2.5 — Endurecimiento ESLint, Adopción Masiva de `@aliases` y Sincronización Final:**
   - [x] Adopción masiva de `@aliases` (`ADR-0008`) en `src/`, `interfaces/` y `tests/`.
   - [x] Activación de `@typescript-eslint/no-explicit-any: 'error'` en `eslint.config.mjs` (84 errores expuestos como backlog de Etapa 3; `max-lines`/`complexity` en `'error'` en `sdks/`), regeneración de `.agent/TREE.txt` y gate de transición completo.
-- [ ] **Etapa 3 — Pase Micro / Atómico:**
-  - [ ] Erradicación de los `: any` residuales en `interfaces/`, `sdks/` y `src/`, simplificación de funciones por complejidad/longitud y revisión de casos borde por *slice*.
+- [x] **Etapa 3 — Pase Micro / Atómico:**
+  - [x] **Sub-etapa 3.1:** Erradicados los 50 `: any` en `interfaces/http/`, `interfaces/web/` y `sdks/typescript/src/`.
+  - [x] **Sub-etapa 3.2:** Erradicados los 34 `: any` en `src/contexts/identity/` (`npm run lint` con **0 errores**).
+  - [x] **Sub-etapa 3.3:** Resueltos todos los warnings (`complexity`, `max-lines`, `no-unused-vars`) en `src/` y `tests/`, incluyendo mejoras `/grill-me` (fixtures sin hardcodeo, errores explícitos en lugar de `null` silencioso, logging en `catch`).
+  - [x] **Sub-etapa 3.4:** Resueltos los warnings en `interfaces/web/client/` (`auth/`, `identity/`, `platform/`, `tenant/`), configuración web **fail-closed** sin URIs/códigos dev hardcodeados, endurecimiento ESLint (`'error'` en `src/` e `interfaces/web/`), sincronización de `.agent/TREE.txt` y Gate Final completo.
